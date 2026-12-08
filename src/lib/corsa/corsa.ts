@@ -154,11 +154,15 @@ export const PROGRAMMI: Programma[] = [
   },
 ]
 
-/** Il programma attivo: quale e da che lunedì è partito. */
+/** Il programma attivo: quale e da che lunedì è partito. Se è tuo (importato), è salvato qui dentro. */
 export interface ProgrammaAttivo {
   id: string
   inizio: string
+  programma?: Programma
 }
+
+/** Il programma vero e proprio: quello tuo o uno di quelli pronti. */
+export const programmaDi = (a: ProgrammaAttivo | null | undefined): Programma | undefined => (a ? (a.programma ?? PROGRAMMI.find((x) => x.id === a.id)) : undefined)
 
 /** La settimana del programma per una data (0 = prima), o null se non è ancora iniziato o è finito. */
 export function settimanaProgramma(p: Programma, inizio: Date, oggi: Date): number | null {

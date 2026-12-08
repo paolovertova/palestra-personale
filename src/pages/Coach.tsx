@@ -29,6 +29,7 @@ async function applica(p: Punto) {
   const { esercizio, giorno } = p.azione
   const piano = await leggiPiano()
   await salvaPiano({
+    ...piano,
     giorni: piano.giorni.map((g, i) => (i !== giorno ? g : { ...g, esercizi: g.esercizi.map((v) => (v.esercizio === esercizio ? { ...v, serie: v.serie + 1, rip: Math.max(5, v.rip - 2) } : v)) })),
   })
 }

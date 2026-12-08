@@ -6,6 +6,19 @@ import { daJson, trovaJson } from './formato'
 const oggi = new Date(2026, 11, 8, 12)
 const leggi = (t: string) => leggiRighe(righeDaTesto(t), oggi)
 
+describe('piano delle corse', () => {
+  it('settimane e corse', async () => {
+    const { inizioSettimana, sedutaCorsa } = await import('./leggiTesto')
+    expect(inizioSettimana('7-13 dicembre', oggi)).toBe('2026-12-07')
+    expect(inizioSettimana('28 dic - 3 gen', oggi)).toBe('2026-12-28')
+    expect(inizioSettimana('18-24 gennaio', oggi)).toBe('2027-01-18')
+    expect(sedutaCorsa('Ripetute 5 x 400 m')).toEqual({ tipo: 'ripetute', km: 4, testo: 'Ripetute 5 × 400 m, con 1 km lento prima e dopo' })
+    expect(sedutaCorsa('Domenica 31: gara 10 km', true)).toEqual({ tipo: 'gara', km: 10, testo: 'Gara: 10 km' })
+    expect(sedutaCorsa('3 km facili (fatto: 3,5 km)')).toMatchObject({ tipo: 'facile', km: 3 })
+    expect(sedutaCorsa('–')).toBeNull()
+  })
+})
+
 describe('pezzi', () => {
   it('date', () => {
     expect(trovaData('3/11', oggi)).toBe('2026-11-03')
@@ -38,6 +51,13 @@ describe('pezzi', () => {
     expect(riconosci('Leg curl sdraiato')).toBe('leg-curl')
     expect(riconosci('Hip thrust')).toBe('hip-thrust')
     expect(riconosci('Face pull')).toBeUndefined()
+    expect(riconosci('Spinte inclinate alla macchina')).toBe('spinte-inclinate')
+    expect(riconosci('Step-up su step da 50 cm, manubri')).toBe('step-up')
+    expect(riconosci('Camminata laterale con elastico')).toBe('camminata-laterale')
+    expect(riconosci('Leg raise appeso alla sbarra')).toBe('leg-raise')
+    expect(riconosci('Plank laterale')).toBe('plank-laterale')
+    expect(riconosci('Ponte glutei, 2" di tenuta')).toBe('ponte-glutei')
+    expect(riconosci('Alzate laterali con manubri')).toBe('alzate')
   })
 })
 
@@ -186,15 +206,21 @@ describe('scheda a fasi con tabelle (come quelle fatte con Claude)', () => {
       [0, 'corsa', 1, 0],
       [1, 'palestra', 1, 4],
       [2, 'riposo', 1, 0],
+      [0, 'corsa', 2, 0],
       [1, 'palestra', 2, 1],
+      [2, 'riposo', 2, 0],
     ])
+    expect(r.fasi).toEqual({ 1: '2026-12-08', 2: '2026-12-28' })
     expect(r.giorni[1].esercizi).toEqual([
       { nome: 'Leg press', serie: 3, rip: 10, recupero: 120 },
       { nome: 'Spinte inclinate alla macchina', serie: 3, rip: 8, kg: 30, superserie: 'A' },
       { nome: 'Calf raise lenti', serie: 3, rip: 15, recupero: 90, superserie: 'A' },
       { nome: 'Plank', serie: 3, rip: 40, recupero: 60 },
     ])
-    expect(giorniIniziali(r.giorni)).toEqual([0, 1, 2, null])
+    expect(giorniIniziali(r.giorni)).toEqual([0, 1, 2, null, null, null])
+    expect(r.settimaneCorsa).toEqual([
+      { dal: '2026-12-07', corse: [{ tipo: 'facile', km: 3, testo: '3 km facili' }, { tipo: 'lunga', km: 4.5, testo: 'Corsa lunga: 4,5 km lenti' }] },
+    ])
     expect(r.corse).toEqual([
       { data: '2026-11-27', km: 4, minuti: 30, tipo: 'lunga' },
       { data: '2026-12-07', km: 3.5, minuti: 28.6, tipo: 'facile' },

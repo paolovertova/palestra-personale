@@ -1,5 +1,7 @@
 import { db, type Corsa, type EsercizioPersonale, type Misure, type Seduta } from '../../db/db'
-import { leggiPiano, salvaPiano, type GiornoPiano, type VocePiano } from '../allenamento/piano'
+import { leggiProgramma, salvaProgramma } from '../allenamento/oggi'
+import { daGiorno, giorno, leggiPiano, lunediDi, salvaPiano, type GiornoPiano, type Piano, type VocePiano } from '../allenamento/piano'
+import { settimanaProgramma, type Programma, type SedutaProgramma } from '../corsa/corsa'
 import { chiediGemini } from '../assistente/gemini'
 import { trovaEsercizio } from '../esercizi/catalogo'
 import type { Documento } from './file'
@@ -98,11 +100,26 @@ const DISTRIBUZIONE: Record<number, number[]> = {
   7: [0, 1, 2, 3, 4, 5, 6],
 }
 
-/** Il giorno della settimana per ogni giorno importato (null = non usarlo). */
-export function giorniIniziali(giorni: GiornoImportato[]): (number | null)[] {
-  // con più fasi si parte dalla prima: le altre si possono scegliere a mano
-  const fasi = giorni.map((g) => g.fase).filter((f): f is number => f !== undefined)
-  const prima = fasi.length ? Math.min(...fasi) : undefined
+/** La fase da cui partire: l'ultima già cominciata (secondo le date della scheda), altrimenti la prima. */
+export function faseAttuale(imp: Pick<Importazione, 'giorni' | 'fasi'>, oggi = giorno()): number | undefined {
+  const fasi = [...new Set(imp.giorni.map((g) => g.fase).filter((f): f is number => f !== undefined))].sort((x, y) => x - y)
+  if (!fasi.length) return undefined
+  const iniziate = fasi.filter((f) => imp.fasi?.[f] && imp.fasi[f] <= oggi)
+  return iniziate.length ? iniziate[iniziate.length - 1] : fasi[0]
+}
+
+/** La fase dopo quella attuale, se la scheda dice quando comincia. */
+export function faseProssima(imp: Pick<Importazione, 'giorni' | 'fasi'>, oggi = giorno()): { fase: number; dal: string } | undefined {
+  const attuale = faseAttuale(imp, oggi)
+  if (attuale === undefined) return undefined
+  const dopo = [...new Set(imp.giorni.map((g) => g.fase).filter((f): f is number => f !== undefined && f > attuale))].sort((x, y) => x - y)[0]
+  const dal = dopo !== undefined ? imp.fasi?.[dopo] : undefined
+  return dopo !== undefined && dal && dal > oggi ? { fase: dopo, dal } : undefined
+}
+
+/** Il giorno della settimana per ogni giorno importato (null = non usarlo). Con più fasi, solo quella attuale. */
+export function giorniIniziali(giorni: GiornoImportato[], fase?: number): (number | null)[] {
+  const prima = fase ?? faseAttuale({ giorni })
   const presi = new Set<number>()
   const fuori = (g: GiornoImportato) => prima !== undefined && g.fase !== undefined && g.fase !== prima
   const ris: (number | null)[] = giorni.map((g) => {
@@ -128,10 +145,38 @@ export interface Scelte {
   storico: boolean
   /** I giorni della settimana non usati dal piano importato diventano di riposo. */
   altriRiposo: boolean
+  /** Usa il piano delle corse settimana per settimana. */
+  corse: boolean
+}
+
+/** Il piano delle corse importato come programma (una settimana dopo l'altra, dal primo lunedì). */
+export function programmaDaSettimane(imp: Importazione): { inizio: string; programma: Programma } | null {
+  const sett = [...imp.settimaneCorsa].sort((a, b) => a.dal.localeCompare(b.dal))
+  if (!sett.length) return null
+  const inizio = giorno(lunediDi(daGiorno(sett[0].dal)))
+  const settimane: SedutaProgramma[][] = []
+  for (const w of sett) {
+    const n = Math.round((daGiorno(w.dal).getTime() - daGiorno(inizio).getTime()) / (7 * 86_400_000))
+    if (n < 0 || n > 104) continue
+    while (settimane.length <= n) settimane.push([])
+    settimane[n] = w.corse
+  }
+  const gara = settimane.flat().find((x) => x.tipo === 'gara')
+  return {
+    inizio,
+    programma: {
+      id: 'personale',
+      nome: 'Il tuo piano delle corse',
+      livello: 'Dalla tua scheda',
+      obiettivo: gara ? `${settimane.length} settimane, fino alla gara di ${String(gara.km).replace('.', ',')} km.` : `${settimane.length} settimane, ogni corsa con i suoi km.`,
+      settimane,
+    },
+  }
 }
 
 export interface Risultato {
   giorni: number
+  settimaneCorsa: number
   sedute: number
   corse: number
   misure: number
@@ -139,6 +184,19 @@ export interface Risultato {
 }
 
 const recuperoPredefinito = (rip: number) => (rip <= 6 ? 150 : rip <= 12 ? 90 : 60)
+
+/** I km dei giorni di corsa: quelli della settimana del piano delle corse che contiene «quando». */
+function kmDellaSettimana(giorni: GiornoPiano[], prog: { inizio: string; programma: Programma } | null, quando: Date) {
+  if (!prog) return
+  const n = settimanaProgramma(prog.programma, daGiorno(prog.inizio), quando) ?? 0
+  const questa = prog.programma.settimane[n] ?? []
+  giorni
+    .filter((g) => g.tipo === 'corsa')
+    .forEach((g, k) => {
+      const x = questa[k]
+      if (x && x.km > 0) g.corsa = { tipo: x.tipo, km: x.km }
+    })
+}
 
 /** Scrive piano, diario, corse e misure. Gli esercizi che non esistono diventano esercizi tuoi. */
 export async function importa(imp: Importazione, s: Scelte): Promise<Risultato> {
@@ -164,17 +222,15 @@ export async function importa(imp: Importazione, s: Scelte): Promise<Risultato> 
   const daCreare = nuovi.filter((n) => usati.has(n.id))
 
   let giorni = 0
+  const prog = s.corse ? programmaDaSettimane(imp) : null
   await db.transaction('rw', [db.esercizi, db.sedute, db.corse, db.misure, db.meta], async () => {
+    if (prog) await salvaProgramma({ id: 'personale', inizio: prog.inizio, programma: prog.programma })
     if (daCreare.length) await db.esercizi.bulkPut(daCreare)
 
     if (s.piano && imp.giorni.length) {
       const attuale = await leggiPiano()
       const nuovo: GiornoPiano[] = attuale.giorni.map((g, d) => (s.altriRiposo && !s.settimana.includes(d) ? { tipo: 'riposo', nome: 'Riposo', esercizi: [] } : g))
-      imp.giorni.forEach((g, i) => {
-        const d = s.settimana[i]
-        if (d === null || d === undefined) return
-        giorni++
-        nuovo[d] = {
+      const converti = (g: GiornoImportato, d: number): GiornoPiano => ({
           tipo: g.tipo,
           nome: g.nome,
           esercizi: g.esercizi.map(
@@ -189,9 +245,26 @@ export async function importa(imp: Importazione, s: Scelte): Promise<Risultato> 
           ),
           ...(g.corsa ? { corsa: g.corsa } : {}),
           ...(g.tipo === 'mobilita' ? { routine: attuale.giorni[d].routine ?? 'mobilita-1' } : {}),
-        }
       })
-      await salvaPiano({ giorni: nuovo })
+      imp.giorni.forEach((g, i) => {
+        const d = s.settimana[i]
+        if (d === null || d === undefined) return
+        giorni++
+        nuovo[d] = converti(g, d)
+      })
+      const attivo = prog ?? (await leggiProgramma().then((a) => (a?.programma ? { inizio: a.inizio, programma: a.programma } : null)))
+      kmDellaSettimana(nuovo, attivo, new Date())
+
+      // la fase dopo parte da sola nel suo giorno
+      const pross = faseProssima(imp)
+      let prossimo: Piano['prossimo']
+      if (pross) {
+        const dopo: GiornoPiano[] = Array.from({ length: 7 }, () => ({ tipo: 'riposo', nome: 'Riposo', esercizi: [] }))
+        for (const g of imp.giorni) if (g.fase === pross.fase && g.giorno !== undefined) dopo[g.giorno] = converti(g, g.giorno)
+        kmDellaSettimana(dopo, attivo, daGiorno(pross.dal))
+        prossimo = { dal: pross.dal, nome: `Fase ${pross.fase}`, giorni: dopo }
+      }
+      await salvaPiano({ giorni: nuovo, ...(prossimo ? { prossimo } : {}) })
     }
 
     if (s.storico) {
@@ -228,6 +301,7 @@ export async function importa(imp: Importazione, s: Scelte): Promise<Risultato> 
 
   return {
     giorni,
+    settimaneCorsa: prog ? prog.programma.settimane.length : 0,
     sedute: s.storico ? new Set(imp.sedute.map((x) => `${x.data}|${idDi(x.nome)}`)).size : 0,
     corse: s.storico ? imp.corse.length : 0,
     misure: s.storico ? imp.misure.length : 0,

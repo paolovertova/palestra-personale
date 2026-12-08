@@ -1,5 +1,5 @@
 import { db, leggiMeta, scriviMeta, type Benessere } from '../../db/db'
-import { PROGRAMMI, settimanaProgramma, type ProgrammaAttivo, type SedutaProgramma } from '../corsa/corsa'
+import { programmaDi, settimanaProgramma, type ProgrammaAttivo, type SedutaProgramma } from '../corsa/corsa'
 import { trovaEsercizio } from '../esercizi/catalogo'
 import { daGiorno, giornoSettimana, type GiornoPiano, type Piano } from './piano'
 
@@ -9,7 +9,7 @@ export const salvaProgramma = (p: ProgrammaAttivo | null) => scriviMeta('program
 /** La corsa del giorno dal programma attivo (se c'è): la n-esima corsa della settimana nel piano. */
 export function corsaDelProgramma(piano: Piano, data: string, attivo: ProgrammaAttivo | null): { seduta: SedutaProgramma; settimana: number; totale: number; nome: string } | null {
   if (!attivo) return null
-  const p = PROGRAMMI.find((x) => x.id === attivo.id)
+  const p = programmaDi(attivo)
   if (!p) return null
   const d = daGiorno(data)
   const n = settimanaProgramma(p, daGiorno(attivo.inizio), d)

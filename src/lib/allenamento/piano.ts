@@ -27,6 +27,8 @@ export interface GiornoPiano {
 
 export interface Piano {
   giorni: GiornoPiano[]
+  /** La fase dopo della scheda: da quel giorno prende il posto del piano (es. «Fase 2» dal 28 dicembre). */
+  prossimo?: { dal: string; nome: string; giorni: GiornoPiano[] }
 }
 
 export const NOMI_GIORNI = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica']
@@ -47,7 +49,15 @@ export const PIANO_INIZIALE: Piano = {
   ],
 }
 
-export const leggiPiano = () => leggiMeta<Piano>('piano', PIANO_INIZIALE)
+/** Il piano di adesso: se è arrivato il giorno della fase dopo, passa a quella (e la salva). */
+export async function leggiPiano(): Promise<Piano> {
+  const p = await leggiMeta<Piano>('piano', PIANO_INIZIALE)
+  if (!p.prossimo || p.prossimo.dal > giorno()) return p
+  const nuovo: Piano = { giorni: p.prossimo.giorni }
+  // fuori dalla lettura in corso (le letture «dal vivo» non possono scrivere)
+  setTimeout(() => void salvaPiano(nuovo), 0)
+  return nuovo
+}
 export const salvaPiano = (p: Piano) => scriviMeta('piano', p)
 
 /* ---------- date (sempre l'ora locale, mai UTC) ---------- */

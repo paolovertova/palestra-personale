@@ -9,8 +9,8 @@ import { IntestazionePagina } from '../components/ui/IntestazionePagina'
 import { Segmentato } from '../components/ui/Segmentato'
 import type { TipoCorsa } from '../db/db'
 import { leggiProgramma, salvaProgramma } from '../lib/allenamento/oggi'
-import { giorno, leggiPiano, lunediDi, NOMI_GIORNI, NOMI_TIPO_GIORNO, PIANO_INIZIALE, salvaPiano, type GiornoPiano, type Piano as TPiano, type TipoGiorno, type VocePiano } from '../lib/allenamento/piano'
-import { NOMI_CORSA, PROGRAMMI, settimanaProgramma } from '../lib/corsa/corsa'
+import { dataBreve, giorno, leggiPiano, lunediDi, numero, piuGiorni, NOMI_GIORNI, NOMI_TIPO_GIORNO, PIANO_INIZIALE, salvaPiano, type GiornoPiano, type Piano as TPiano, type TipoGiorno, type VocePiano } from '../lib/allenamento/piano'
+import { NOMI_CORSA, PROGRAMMI, programmaDi, settimanaProgramma } from '../lib/corsa/corsa'
 import { GRUPPI, trovaEsercizio, tuttiGliEsercizi } from '../lib/esercizi/catalogo'
 import { tutteLeRoutine } from '../lib/mobilita/routine'
 import { daGiorno } from '../lib/allenamento/piano'
@@ -28,7 +28,7 @@ export default function Piano() {
   const [aperto, setAperto] = useState<number | null>(null)
   if (!piano || programma === undefined || !routine) return null
 
-  const salvaGiorno = (i: number, g: GiornoPiano) => void salvaPiano({ giorni: piano.giorni.map((x, j) => (j === i ? g : x)) } satisfies TPiano)
+  const salvaGiorno = (i: number, g: GiornoPiano) => void salvaPiano({ ...piano, giorni: piano.giorni.map((x, j) => (j === i ? g : x)) } satisfies TPiano)
 
   const scaricaIcs = () => {
     const testo = promemoriaIcs(piano, oraPromemoria)
@@ -40,7 +40,7 @@ export default function Piano() {
     setTimeout(() => URL.revokeObjectURL(url), 2000)
   }
 
-  const attivo = programma && PROGRAMMI.find((p) => p.id === programma.id)
+  const attivo = programmaDi(programma)
   const settimanaAttiva = attivo && programma ? settimanaProgramma(attivo, daGiorno(programma.inizio), new Date()) : null
 
   return (
@@ -75,10 +75,35 @@ export default function Piano() {
         ))}
       </ol>
 
+      {piano.prossimo && (
+        <Card className="mt-4 grid gap-2 border-acct/40">
+          <p className="font-titolo text-lg font-bold">
+            Dal {dataBreve(piano.prossimo.dal)}: {piano.prossimo.nome}
+          </p>
+          <p className="text-[15px] text-mut">Quel giorno il piano cambia da solo:</p>
+          <ul className="grid gap-1 text-[15px]">
+            {piano.prossimo.giorni.map((g, i) => (
+              <li key={i} className="flex gap-2">
+                <span className="w-[86px] shrink-0 font-semibold">{NOMI_GIORNI[i]}</span>
+                <span className="min-w-0 flex-1 truncate">{g.nome}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap gap-2">
+            <Bottone piccolo onClick={() => void salvaPiano({ giorni: piano.prossimo!.giorni })}>
+              Passa adesso
+            </Bottone>
+            <Bottone piccolo variante="trasparente" onClick={() => void salvaPiano({ giorni: piano.giorni })}>
+              Non cambiare
+            </Bottone>
+          </div>
+        </Card>
+      )}
+
       <h2 className="mt-8 mb-3 text-2xl font-bold">Programmi di corsa</h2>
       <p className="mb-3 text-mut">Un programma guidato riempie i giorni di corsa del piano, settimana dopo settimana.</p>
       <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-        {PROGRAMMI.map((p) => {
+        {[...(programma?.programma ? [programma.programma] : []), ...PROGRAMMI].map((p) => {
           const questo = programma?.id === p.id
           return (
             <Card key={p.id} className={clsx(questo && 'border-corsa')}>
@@ -90,6 +115,19 @@ export default function Piano() {
               {questo ? (
                 <>
                   <p className="mt-3 font-semibold text-corsa">{settimanaAttiva !== null ? `In corso: settimana ${settimanaAttiva + 1}` : 'Finito o non ancora iniziato'}</p>
+                  {programma?.programma && (
+                    <details className="mt-2 text-[15px]">
+                      <summary className="cursor-pointer font-semibold text-acct">Settimana per settimana</summary>
+                      <ol className="mt-2 grid gap-2">
+                        {p.settimane.map((sett, n) => (
+                          <li key={n} className={clsx('rounded-lg p-2', n === settimanaAttiva ? 'bg-corsa-bg' : 'bg-s2')}>
+                            <span className="text-[13px] text-mut">Settimana {n + 1}{programma ? ` · dal ${dataBreve(giorno(piuGiorni(daGiorno(programma.inizio), n * 7)))}` : ''}</span>
+                            <span className="block">{sett.map((x) => x.testo).join(' · ') || 'Nessuna corsa'}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    </details>
+                  )}
                   <Bottone piccolo className="mt-2" onClick={() => void salvaProgramma(null)}>
                     Ferma il programma
                   </Bottone>
@@ -135,7 +173,7 @@ export default function Piano() {
 
 function riassunto(g: GiornoPiano, nomeRoutine?: string): string {
   if (g.tipo === 'palestra') return g.esercizi.map((v) => trovaEsercizio(v.esercizio)?.nome ?? v.esercizio).join(' · ') || 'Nessun esercizio'
-  if (g.tipo === 'corsa') return `${NOMI_CORSA[g.corsa?.tipo ?? 'facile']}, ${g.corsa?.km ?? 5} km · stretching prima e dopo`
+  if (g.tipo === 'corsa') return `${NOMI_CORSA[g.corsa?.tipo ?? 'facile']}, ${numero(g.corsa?.km ?? 5)} km · stretching prima e dopo`
   if (g.tipo === 'mobilita') return nomeRoutine ?? 'Mobilità'
   return 'Recupero'
 }

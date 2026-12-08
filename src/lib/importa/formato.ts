@@ -1,4 +1,5 @@
 import type { TipoCorsa } from '../../db/db'
+import type { SedutaProgramma } from '../corsa/corsa'
 import type { TipoGiorno } from '../allenamento/piano'
 
 /* ---------- Il piano letto da un file o da un testo, prima di entrare nell'app ---------- */
@@ -47,15 +48,25 @@ export interface MisuraImportata {
   fianchi?: number
 }
 
+/** Una settimana del piano delle corse: da che lunedì e le corse in ordine. */
+export interface SettimanaCorsa {
+  dal: string
+  corse: SedutaProgramma[]
+}
+
 export interface Importazione {
   giorni: GiornoImportato[]
+  /** Se la scheda è divisa in fasi: da che giorno parte ognuna («Fase 2: dal 28 dicembre»). */
+  fasi?: Record<number, string>
+  /** Il piano delle corse settimana per settimana (km diversi ogni settimana). */
+  settimaneCorsa: SettimanaCorsa[]
   sedute: SedutaImportata[]
   corse: CorsaImportata[]
   misure: MisuraImportata[]
 }
 
-export const vuota = (): Importazione => ({ giorni: [], sedute: [], corse: [], misure: [] })
-export const eVuota = (i: Importazione) => !i.giorni.length && !i.sedute.length && !i.corse.length && !i.misure.length
+export const vuota = (): Importazione => ({ giorni: [], settimaneCorsa: [], sedute: [], corse: [], misure: [] })
+export const eVuota = (i: Importazione) => !i.giorni.length && !i.settimaneCorsa.length && !i.sedute.length && !i.corse.length && !i.misure.length
 
 /* ---------- Il formato JSON: lo usano sia Gemini sia la richiesta da incollare in Claude ---------- */
 
@@ -80,6 +91,9 @@ export const SCHEMA_JSON = `{
       ]
     }
   ],
+  "programma_corsa": [
+    { "settimana_dal": "2026-12-07", "corse": [ { "tipo": "facile", "km": 3, "testo": "3 km facili" }, { "tipo": "lunga", "km": 4.5, "testo": "Corsa lunga 4,5 km" } ] }
+  ],
   "corse": [ { "data": "2026-11-04", "km": 5.2, "minuti": 31.5, "tipo": "facile" } ],
   "misure": [ { "data": "2026-11-01", "peso": 78.5, "vita": 85 } ]
 }`
@@ -94,6 +108,7 @@ export const REGOLE_JSON = `Regole:
   "corsa_tipo": uno tra facile, lunga, ripetute, tempo, gara.
 - "allenamenti": tutto quello che è stato segnato come fatto, giorno per giorno, con date AAAA-MM-GG e ogni serie con kg e ripetizioni.
   Se è scritto "3x10 a 40 kg" metti tre serie uguali. Se l'anno manca, usa l'anno più recente che non sia nel futuro.
+- "programma_corsa": se le corse cambiano di settimana in settimana, una voce per settimana con il lunedì ("settimana_dal") e le corse di quella settimana in ordine di giorno (tipo, km totali compresi riscaldamento e defaticamento, testo breve con cosa fare). Lista vuota se non c'è.
 - "corse": le corse fatte, con km e minuti totali. "misure": peso (kg) e misure (cm) di vita, petto, braccio, coscia, fianchi.
 - Usa liste vuote per le parti che non ci sono. Non inventare dati che non ci sono. Nomi degli esercizi in italiano, come li scriveresti tu.`
 
@@ -239,5 +254,16 @@ export function daJson(dati: unknown): Importazione {
     return Object.keys(r).length > 1 ? [r] : []
   })
 
-  return { giorni, sedute, corse, misure }
+  const settimaneCorsa = lista(o.programma_corsa).flatMap((w) => {
+    const dal = dataValida(w.settimana_dal)
+    if (!dal) return []
+    const corse = lista(w.corse).map((c) => {
+      const km = numeroDa(c.km) ?? 0
+      const tipo = tipoCorsa(c.tipo) ?? 'facile'
+      return { tipo, km, testo: testo(c.testo) || `${String(km).replace('.', ',')} km` }
+    })
+    return [{ dal, corse }]
+  })
+
+  return { giorni, settimaneCorsa, sedute, corse, misure }
 }
