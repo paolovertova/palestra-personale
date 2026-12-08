@@ -9,7 +9,7 @@ import { Card } from '../components/ui/Card'
 import { db, type Serie } from '../db/db'
 import { consiglioCarico, dischi, massimale, record, serieLavoro, serieProposte } from '../lib/allenamento/calcoli'
 import { avvisoDolore, leggiLeggera } from '../lib/allenamento/oggi'
-import { dataBreve, daGiorno, giorno, giornoSettimana, leggiPiano, numero } from '../lib/allenamento/piano'
+import { dataBreve, giorno, giornoDelPiano, leggiPiano, numero } from '../lib/allenamento/piano'
 import { parla } from '../lib/assistente/voce'
 import { trovaEsercizio } from '../lib/esercizi/catalogo'
 import { haDuePosizioni } from '../lib/esercizi/figure'
@@ -27,7 +27,7 @@ export default function Allenamento() {
 
   const info = useLiveQuery(async () => {
     const piano = await leggiPiano()
-    const g = piano.giorni[giornoSettimana(daGiorno(data))]
+    const g = giornoDelPiano(piano, data)
     const voce = g.esercizi[i]
     if (!voce) return { g, voce: undefined }
     const [storico, seduta, leggera, b, foto] = await Promise.all([

@@ -1,7 +1,7 @@
 import { db, leggiMeta, scriviMeta, type Benessere } from '../../db/db'
 import { programmaDi, settimanaProgramma, type ProgrammaAttivo, type SedutaProgramma } from '../corsa/corsa'
 import { trovaEsercizio } from '../esercizi/catalogo'
-import { daGiorno, giornoSettimana, type GiornoPiano, type Piano } from './piano'
+import { daGiorno, fonteDelGiorno, RIPOSO, type Piano } from './piano'
 
 export const leggiProgramma = () => leggiMeta<ProgrammaAttivo | null>('programma-corsa', null)
 export const salvaProgramma = (p: ProgrammaAttivo | null) => scriviMeta('programma-corsa', p)
@@ -14,14 +14,15 @@ export function corsaDelProgramma(piano: Piano, data: string, attivo: ProgrammaA
   const d = daGiorno(data)
   const n = settimanaProgramma(p, daGiorno(attivo.inizio), d)
   if (n === null) return null
-  const gi = giornoSettimana(d)
-  if (piano.giorni[gi].tipo !== 'corsa') return null
+  // con un cambio, vale la corsa del giorno da cui arriva (es. la lunga del venerdì fatta giovedì)
+  const gi = fonteDelGiorno(piano, data)
+  if (gi === RIPOSO || piano.giorni[gi].tipo !== 'corsa') return null
   const indice = piano.giorni.slice(0, gi).filter((g) => g.tipo === 'corsa').length
   const seduta = p.settimane[n][indice]
   return seduta ? { seduta, settimana: n + 1, totale: p.settimane.length, nome: p.nome } : null
 }
 
-export const giornoDelPiano = (piano: Piano, data: string): GiornoPiano => piano.giorni[giornoSettimana(daGiorno(data))]
+export { giornoDelPiano } from './piano'
 
 /** Giornata leggera: il coach la propone quando sei stanco o hai dormito poco. */
 export const leggiLeggera = (data: string) => leggiMeta<boolean>(`leggera:${data}`, false)

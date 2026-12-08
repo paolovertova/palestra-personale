@@ -1,6 +1,6 @@
 import type { Benessere, Corsa, Misure, Seduta } from '../../db/db'
 import { kgMassimo, record, serieLavoro, volumeSeduta } from '../allenamento/calcoli'
-import { daGiorno, giorno, giornoSettimana, lunediDi, NOMI_GIORNI, numero, piuGiorni, type Piano, type VocePiano } from '../allenamento/piano'
+import { daGiorno, giorno, giornoDelPiano, giornoSettimana, lunediDi, NOMI_GIORNI, numero, piuGiorni, type Piano, type VocePiano } from '../allenamento/piano'
 import { formatoRitmo, ritmo } from '../corsa/corsa'
 import { trovaEsercizio } from '../esercizi/catalogo'
 
@@ -18,7 +18,7 @@ export interface Dati {
 
 /** Cosa c'era in programma in un giorno e se l'hai fatto. */
 export function fattoIl(d: Dati, data: string): { previsto: boolean; fatto: boolean } {
-  const g = d.piano.giorni[giornoSettimana(daGiorno(data))]
+  const g = giornoDelPiano(d.piano, data)
   const palestra = d.sedute.some((s) => s.data === data && serieLavoro(s).length > 0)
   const corsa = d.corse.some((c) => c.data === data)
   const mob = d.mobilita.some((m) => m.data === data)

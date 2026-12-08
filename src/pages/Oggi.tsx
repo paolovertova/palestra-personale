@@ -1,16 +1,35 @@
 import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronRight, Flame, Footprints, Moon, PersonStanding, Sparkles, TriangleAlert } from 'lucide-react'
+import { ArrowLeftRight, ChevronRight, Flame, Footprints, Moon, PersonStanding, Sparkles, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { FotoOFigura } from '../components/figure/Figura'
 import { CheckIn } from '../components/oggi/CheckIn'
-import { classiBottone } from '../components/ui/Bottone'
+import { Bottone, classiBottone } from '../components/ui/Bottone'
+import { Finestra } from '../components/ui/Finestra'
 import { Card } from '../components/ui/Card'
 import { db } from '../db/db'
 import { consiglioCarico, serieLavoro } from '../lib/allenamento/calcoli'
 import { avvisoDolore, corsaDelProgramma, impostaLeggera, leggiLeggera, leggiProgramma, serveLeggera } from '../lib/allenamento/oggi'
-import { daGiorno, dataLunga, giorno, giornoSettimana, leggiPiano, lunediDi, NOMI_GIORNI, numero, piuGiorni, type GiornoPiano } from '../lib/allenamento/piano'
+import {
+  conCambio,
+  daGiorno,
+  dataLunga,
+  fonteDelGiorno,
+  giorno,
+  giornoDelPiano,
+  giornoSettimana,
+  leggiPiano,
+  lunediDi,
+  NOMI_GIORNI,
+  numero,
+  piuGiorni,
+  RIPOSO,
+  salvaPiano,
+  scambia,
+  type GiornoPiano,
+  type Piano,
+} from '../lib/allenamento/piano'
 import { cosaMigliorare, fattoIl, serieDiGiorni } from '../lib/coach/analisi'
 import { caricaDati, leggiMobilita } from '../lib/coach/dati'
 import { formatoRitmo, NOMI_CORSA, ritmo } from '../lib/corsa/corsa'
@@ -19,7 +38,12 @@ import { routinePronte } from '../lib/mobilita/movimenti'
 import { tutteLeRoutine } from '../lib/mobilita/routine'
 import { useImpostazioni } from '../store/impostazioni'
 
-const COLORE_TIPO = { palestra: 'bg-acc', corsa: 'bg-corsa', mobilita: 'bg-[#a78bfa]', riposo: 'bg-s3' }
+const COLORE_TIPO = {
+  palestra: 'bg-acc',
+  corsa: 'bg-corsa',
+  mobilita: 'bg-[#a78bfa]',
+  riposo: 'bg-s3',
+}
 
 export default function Oggi() {
   const nome = useImpostazioni((s) => s.nome)
@@ -30,7 +54,11 @@ export default function Oggi() {
 
   const dati = useLiveQuery(async () => {
     const d = await caricaDati()
-    return { d, serie: serieDiGiorni(d), migliorare: cosaMigliorare(d).slice(0, 3) }
+    return {
+      d,
+      serie: serieDiGiorni(d),
+      migliorare: cosaMigliorare(d).slice(0, 3),
+    }
   }, [])
   const caricato = useLiveQuery(async () => ({ b: await db.benessere.get(oggi) }), [oggi])
   const ora = new Date().getHours()
@@ -59,7 +87,7 @@ export default function Oggi() {
         {dati && (
           <div role="group" aria-label="Giorni della settimana" className="grid grid-cols-7 gap-1.5">
             {settimana.map((data, i) => {
-              const g = dati.d.piano.giorni[i]
+              const g = giornoDelPiano(dati.d.piano, data)
               const f = fattoIl(dati.d, data)
               return (
                 <button
@@ -83,7 +111,7 @@ export default function Oggi() {
           </div>
         )}
 
-        {dati && <Giorno data={scelto} g={dati.d.piano.giorni[giornoSettimana(daGiorno(scelto))]} />}
+        {dati && <Giorno data={scelto} g={giornoDelPiano(dati.d.piano, scelto)} piano={dati.d.piano} settimana={settimana} />}
 
         {dati && dati.migliorare.length > 0 && (
           <Card>
@@ -116,18 +144,31 @@ export default function Oggi() {
   )
 }
 
-function Giorno({ data, g }: { data: string; g: GiornoPiano }) {
+function Giorno({ data, g, piano, settimana }: { data: string; g: GiornoPiano; piano: Piano; settimana: string[] }) {
+  const [cambia, setCambia] = useState(false)
   const titolo = data === giorno() ? 'Oggi' : NOMI_GIORNI[giornoSettimana(daGiorno(data))]
+  const fonte = fonteDelGiorno(piano, data)
+  const spostato = fonte !== giornoSettimana(daGiorno(data))
   return (
     <section aria-labelledby="titolo-giorno">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="titolo-giorno" className="text-2xl font-bold">
           {titolo}: {g.nome}
         </h2>
-        <Link to="/piano" className="text-sm font-semibold text-acct">
-          Cambia il piano
-        </Link>
+        <button type="button" onClick={() => setCambia(true)} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-acct">
+          <ArrowLeftRight className="size-4" aria-hidden="true" /> Cambia questo giorno
+        </button>
       </div>
+      {spostato && (
+        <p className="-mt-1 mb-3 text-sm text-mut">
+          Spostato solo per questa data
+          {fonte !== RIPOSO ? ` (nel piano è di ${NOMI_GIORNI[fonte].toLowerCase()})` : ''}.{' '}
+          <button type="button" className="font-semibold text-acct underline" onClick={() => void salvaPiano(conCambio(piano, { [data]: null }))}>
+            Rimetti come da piano
+          </button>
+        </p>
+      )}
+      {cambia && <CambiaGiorno data={data} piano={piano} settimana={settimana} onChiudi={() => setCambia(false)} />}
       {g.tipo === 'palestra' && <GiornoPalestra data={data} g={g} />}
       {g.tipo === 'corsa' && <GiornoCorsa data={data} g={g} />}
       {g.tipo === 'mobilita' && <GiornoMobilita g={g} />}
@@ -147,11 +188,70 @@ function Giorno({ data, g }: { data: string; g: GiornoPiano }) {
   )
 }
 
+/** Cambiare un giorno solo per questa volta: scambiarlo con un altro della settimana, o scegliere cosa fare. */
+function CambiaGiorno({ data, piano, settimana, onChiudi }: { data: string; piano: Piano; settimana: string[]; onChiudi: () => void }) {
+  const fonte = fonteDelGiorno(piano, data)
+  const salva = async (p: Piano) => {
+    await salvaPiano(p)
+    onChiudi()
+  }
+  const nomeData = (d: string) => `${NOMI_GIORNI[giornoSettimana(daGiorno(d))]} ${daGiorno(d).getDate()}`
+  const riga = 'flex w-full min-w-0 items-center gap-3 rounded-xl bg-s2 p-3 text-left hover:bg-s3'
+  return (
+    <Finestra titolo={`Cambia ${nomeData(data).toLowerCase()}`} onChiudi={onChiudi}>
+      <p className="mb-3 text-[15px] text-mut">Vale solo per questa data: la tua settimana tipo nel piano non cambia.</p>
+      <h3 className="mb-2 font-semibold">Scambia con un altro giorno</h3>
+      <ul className="grid grid-cols-1 gap-2">
+        {settimana
+          .filter((d) => d !== data)
+          .map((d) => {
+            const g = giornoDelPiano(piano, d)
+            return (
+              <li key={d}>
+                <button type="button" className={riga} onClick={() => void salva(scambia(piano, data, d))}>
+                  <span className={clsx('size-2.5 shrink-0 rounded-full', COLORE_TIPO[g.tipo])} aria-hidden="true" />
+                  <span className="w-[104px] shrink-0 font-semibold whitespace-nowrap">{nomeData(d)}</span>
+                  <span className="min-w-0 flex-1 truncate">{g.nome}</span>
+                </button>
+              </li>
+            )
+          })}
+      </ul>
+      <h3 className="mt-4 mb-2 font-semibold">Oppure fai</h3>
+      <ul className="grid grid-cols-1 gap-2">
+        {[
+          ...piano.giorni.map((g, i) => ({ g, i })).filter(({ g }) => g.tipo !== 'riposo'),
+          {
+            g: { tipo: 'riposo' as const, nome: 'Riposo', esercizi: [] },
+            i: RIPOSO,
+          },
+        ].map(({ g, i }) => (
+          <li key={i}>
+            <button type="button" aria-pressed={fonte === i} className={clsx(riga, fonte === i && 'ring-2 ring-acc')} onClick={() => void salva(conCambio(piano, { [data]: i }))}>
+              <span className={clsx('size-2.5 shrink-0 rounded-full', COLORE_TIPO[g.tipo])} aria-hidden="true" />
+              <span className="min-w-0 flex-1 truncate">{g.nome}</span>
+              {i !== RIPOSO && <span className="shrink-0 text-sm text-mut">del {NOMI_GIORNI[i].toLowerCase()}</span>}
+            </button>
+          </li>
+        ))}
+      </ul>
+      {fonte !== giornoSettimana(daGiorno(data)) && (
+        <Bottone className="mt-4" onClick={() => void salva(conCambio(piano, { [data]: null }))}>
+          Rimetti come da piano
+        </Bottone>
+      )}
+    </Finestra>
+  )
+}
+
 function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
   const info = useLiveQuery(async () => {
     const [sedute, storico, leggera, b, foto] = await Promise.all([
       db.sedute.where('data').equals(data).toArray(),
-      db.sedute.where('esercizio').anyOf(g.esercizi.map((v) => v.esercizio)).toArray(),
+      db.sedute
+        .where('esercizio')
+        .anyOf(g.esercizi.map((v) => v.esercizio))
+        .toArray(),
       leggiLeggera(data),
       db.benessere.get(data),
       db.foto.where('tipo').equals('esercizio').toArray(),
@@ -168,9 +268,7 @@ function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
       {(motivo || info.leggera) && (
         <Card className={clsx('flex flex-wrap items-center gap-3 py-4', info.leggera && 'border-acc')}>
           <TriangleAlert className="size-5 text-corsa" aria-hidden="true" />
-          <p className="min-w-0 flex-1 text-[15px]">
-            {info.leggera ? 'Giornata leggera attiva: pesi al 85% e una serie in meno.' : `${motivo}: il coach consiglia una giornata leggera.`}
-          </p>
+          <p className="min-w-0 flex-1 text-[15px]">{info.leggera ? 'Giornata leggera attiva: pesi al 85% e una serie in meno.' : `${motivo}: il coach consiglia una giornata leggera.`}</p>
           <button type="button" onClick={() => void impostaLeggera(data, !info.leggera)} className={classiBottone(info.leggera ? 'normale' : 'primario', true)}>
             {info.leggera ? 'Torna normale' : 'Fai la giornata leggera'}
           </button>
@@ -184,7 +282,12 @@ function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
           <p className="font-titolo text-2xl font-extrabold tabular-nums">{totali ? Math.round((Math.min(fatte, totali) / totali) * 100) : 0}%</p>
         </div>
         <div className="mt-2 h-2.5 rounded-full bg-s2">
-          <div className="h-full rounded-full bg-acc transition-[width]" style={{ width: `${totali ? Math.min(100, (fatte / totali) * 100) : 0}%` }} />
+          <div
+            className="h-full rounded-full bg-acc transition-[width]"
+            style={{
+              width: `${totali ? Math.min(100, (fatte / totali) * 100) : 0}%`,
+            }}
+          />
         </div>
       </Card>
       <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -193,7 +296,12 @@ function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
           if (!e) return null
           const seduta = info.sedute.find((s) => s.esercizio === v.esercizio)
           const lavoro = seduta ? serieLavoro(seduta) : []
-          const c = consiglioCarico(e, v, info.storico.filter((s) => s.esercizio === v.esercizio && s.data < data), info.leggera)
+          const c = consiglioCarico(
+            e,
+            v,
+            info.storico.filter((s) => s.esercizio === v.esercizio && s.data < data),
+            info.leggera,
+          )
           const foto = info.foto.filter((f) => f.rif === e.id).sort((a, b) => b.data.localeCompare(a.data))[0]
           const dolore = info.b ? avvisoDolore(e.id, info.b.dolori) : null
           const nSerie = Math.max(1, v.serie - (info.leggera ? 1 : 0))
@@ -242,7 +350,11 @@ function GiornoCorsa({ data, g }: { data: string; g: GiornoPiano }) {
   const livello = useImpostazioni((s) => s.livelloMobilita)
   const info = useLiveQuery(async () => {
     const [corse, piano, prog, mob] = await Promise.all([db.corse.where('data').equals(data).toArray(), leggiPiano(), leggiProgramma(), leggiMobilita()])
-    return { corse, prog: corsaDelProgramma(piano, data, prog), mob: mob.filter((m) => m.data === data).map((m) => m.routine) }
+    return {
+      corse,
+      prog: corsaDelProgramma(piano, data, prog),
+      mob: mob.filter((m) => m.data === data).map((m) => m.routine),
+    }
   }, [data])
   if (!info) return null
   const fatta = info.corse[0]

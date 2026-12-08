@@ -29,22 +29,94 @@ export interface Piano {
   giorni: GiornoPiano[]
   /** La fase dopo della scheda: da quel giorno prende il posto del piano (es. «Fase 2» dal 28 dicembre). */
   prossimo?: { dal: string; nome: string; giorni: GiornoPiano[] }
+  /**
+   * Cambi solo per una data, senza toccare la settimana tipo: data → quale giorno del piano fare
+   * (0 = quello del lunedì … 6 = quello della domenica, 7 = riposo).
+   */
+  cambi?: Record<string, number>
 }
 
-export const NOMI_GIORNI = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica']
-export const NOMI_TIPO_GIORNO: Record<TipoGiorno, string> = { palestra: 'Palestra', corsa: 'Corsa', mobilita: 'Mobilità', riposo: 'Riposo' }
+export const RIPOSO = 7
+const GIORNO_RIPOSO: GiornoPiano = {
+  tipo: 'riposo',
+  nome: 'Riposo',
+  esercizi: [],
+}
 
-const v = (esercizio: string, serie: number, rip: number, recupero = 90, superserie?: string): VocePiano => ({ esercizio, serie, rip, recupero, ...(superserie ? { superserie } : {}) })
+/** Quale giorno del piano si fa in una data (7 = riposo), tenendo conto dei cambi. */
+export const fonteDelGiorno = (piano: Piano, data: string): number => piano.cambi?.[data] ?? giornoSettimana(daGiorno(data))
+
+/** L'allenamento di una data: quello del suo giorno della settimana, o quello scelto al suo posto. */
+export function giornoDelPiano(piano: Piano, data: string): GiornoPiano {
+  const f = fonteDelGiorno(piano, data)
+  return f === RIPOSO ? GIORNO_RIPOSO : piano.giorni[f]
+}
+
+/** Cambia cosa fare in una data (null = torna al piano). Tiene solo i cambi degli ultimi due mesi. */
+export function conCambio(piano: Piano, cambi: Record<string, number | null>): Piano {
+  const limite = giorno(piuGiorni(new Date(), -60))
+  const tutti: Record<string, number> = {}
+  for (const [d, f] of Object.entries({ ...piano.cambi, ...cambi })) {
+    if (f === null || f === undefined || d < limite || f === giornoSettimana(daGiorno(d))) continue
+    tutti[d] = f
+  }
+  return { ...piano, cambi: tutti }
+}
+
+/** Scambia gli allenamenti di due date (es. palestra di giovedì ↔ corsa di venerdì). */
+export const scambia = (piano: Piano, a: string, b: string) =>
+  conCambio(piano, {
+    [a]: fonteDelGiorno(piano, b),
+    [b]: fonteDelGiorno(piano, a),
+  })
+
+export const NOMI_GIORNI = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica']
+export const NOMI_TIPO_GIORNO: Record<TipoGiorno, string> = {
+  palestra: 'Palestra',
+  corsa: 'Corsa',
+  mobilita: 'Mobilità',
+  riposo: 'Riposo',
+}
+
+const v = (esercizio: string, serie: number, rip: number, recupero = 90, superserie?: string): VocePiano => ({
+  esercizio,
+  serie,
+  rip,
+  recupero,
+  ...(superserie ? { superserie } : {}),
+})
 
 /** Il piano di partenza: tre giorni di palestra, due di corsa, uno di mobilità, uno di riposo. */
 export const PIANO_INIZIALE: Piano = {
   giorni: [
-    { tipo: 'palestra', nome: 'Petto e tricipiti', esercizi: [v('chest', 3, 10), v('panca-inclinata', 3, 10), v('croci', 3, 12, 60, 'A'), v('push', 3, 12, 60, 'A'), v('plank', 3, 30, 45)] },
-    { tipo: 'corsa', nome: 'Corsa facile', esercizi: [], corsa: { tipo: 'facile', km: 5 } },
-    { tipo: 'palestra', nome: 'Schiena e bicipiti', esercizi: [v('lat', 3, 10), v('pulley', 3, 10), v('rem', 3, 10), v('curl', 3, 12, 60, 'A'), v('curl-martello', 3, 12, 60, 'A')] },
+    {
+      tipo: 'palestra',
+      nome: 'Petto e tricipiti',
+      esercizi: [v('chest', 3, 10), v('panca-inclinata', 3, 10), v('croci', 3, 12, 60, 'A'), v('push', 3, 12, 60, 'A'), v('plank', 3, 30, 45)],
+    },
+    {
+      tipo: 'corsa',
+      nome: 'Corsa facile',
+      esercizi: [],
+      corsa: { tipo: 'facile', km: 5 },
+    },
+    {
+      tipo: 'palestra',
+      nome: 'Schiena e bicipiti',
+      esercizi: [v('lat', 3, 10), v('pulley', 3, 10), v('rem', 3, 10), v('curl', 3, 12, 60, 'A'), v('curl-martello', 3, 12, 60, 'A')],
+    },
     { tipo: 'mobilita', nome: 'Mobilità', esercizi: [], routine: 'mobilita-1' },
-    { tipo: 'palestra', nome: 'Gambe e spalle', esercizi: [v('leg', 4, 10, 120), v('leg-curl', 3, 12), v('polpacci', 3, 15, 60), v('spalle', 3, 10), v('alzate', 3, 12, 60)] },
-    { tipo: 'corsa', nome: 'Corsa lunga', esercizi: [], corsa: { tipo: 'lunga', km: 7 } },
+    {
+      tipo: 'palestra',
+      nome: 'Gambe e spalle',
+      esercizi: [v('leg', 4, 10, 120), v('leg-curl', 3, 12), v('polpacci', 3, 15, 60), v('spalle', 3, 10), v('alzate', 3, 12, 60)],
+    },
+    {
+      tipo: 'corsa',
+      nome: 'Corsa lunga',
+      esercizi: [],
+      corsa: { tipo: 'lunga', km: 7 },
+    },
     { tipo: 'riposo', nome: 'Riposo', esercizi: [] },
   ],
 }
@@ -53,7 +125,10 @@ export const PIANO_INIZIALE: Piano = {
 export async function leggiPiano(): Promise<Piano> {
   const p = await leggiMeta<Piano>('piano', PIANO_INIZIALE)
   if (!p.prossimo || p.prossimo.dal > giorno()) return p
-  const nuovo: Piano = { giorni: p.prossimo.giorni }
+  const nuovo: Piano = {
+    giorni: p.prossimo.giorni,
+    ...(p.cambi ? { cambi: p.cambi } : {}),
+  }
   // fuori dalla lettura in corso (le letture «dal vivo» non possono scrivere)
   setTimeout(() => void salvaPiano(nuovo), 0)
   return nuovo
@@ -76,7 +151,12 @@ export const piuGiorni = (d: Date, n: number) => {
 }
 export const lunediDi = (d: Date) => piuGiorni(d, -giornoSettimana(d))
 export const dataBreve = (s: string) => daGiorno(s).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })
-export const dataLunga = (s: string) => daGiorno(s).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })
+export const dataLunga = (s: string) =>
+  daGiorno(s).toLocaleDateString('it-IT', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  })
 
 /** Nome di un'unità: «1 serie», «2 serie»; «1 km»… e «1 ripetizione» / «2 ripetizioni». */
 export const numero = (n: number) => (Math.round(n * 100) / 100).toLocaleString('it-IT')

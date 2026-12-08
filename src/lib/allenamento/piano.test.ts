@@ -12,3 +12,24 @@ describe('fase successiva del piano', () => {
     expect(p.prossimo).toBeUndefined()
   })
 })
+
+describe('cambiare un giorno solo per una data', () => {
+  it('scambia due giorni e torna al piano', async () => {
+    const { scambia, conCambio, giornoDelPiano } = await import('./piano')
+    const { corsaDelProgramma } = await import('./oggi')
+    const piano = { giorni: PIANO_INIZIALE.giorni }
+    // 2026-12-10 è giovedì (mobilità), 2026-12-11 venerdì (palestra)
+    const p = scambia(piano, '2026-12-10', '2026-12-11')
+    expect(giornoDelPiano(p, '2026-12-10').nome).toBe(PIANO_INIZIALE.giorni[4].nome)
+    expect(giornoDelPiano(p, '2026-12-11').nome).toBe(PIANO_INIZIALE.giorni[3].nome)
+    expect(giornoDelPiano(p, '2026-12-17').nome).toBe(PIANO_INIZIALE.giorni[3].nome)
+    const r = conCambio(p, { '2026-12-10': 7 })
+    expect(giornoDelPiano(r, '2026-12-10').tipo).toBe('riposo')
+    expect(conCambio(r, { '2026-12-10': null, '2026-12-11': null }).cambi).toEqual({})
+    // la corsa lunga del sabato spostata alla domenica resta la seconda corsa della settimana del programma
+    const corse = scambia(piano, '2026-12-12', '2026-12-13')
+    const prog = { id: 'personale', inizio: '2026-12-07', programma: { id: 'personale', nome: 'x', livello: '', obiettivo: '', settimane: [[{ tipo: 'facile' as const, km: 3, testo: 'a' }, { tipo: 'lunga' as const, km: 5, testo: 'b' }]] } }
+    expect(corsaDelProgramma(corse, '2026-12-13', prog)?.seduta.km).toBe(5)
+    expect(corsaDelProgramma(corse, '2026-12-12', prog)).toBeNull()
+  })
+})
