@@ -1,0 +1,147 @@
+import { describe, expect, it } from 'vitest'
+import { leggiRighe, righeDaTesto, trovaData, trovaRecupero, trovaSerieFatte } from './leggiTesto'
+import { riconosci } from './riconosci'
+import { daJson, trovaJson } from './formato'
+
+const oggi = new Date(2026, 11, 8, 12)
+const leggi = (t: string) => leggiRighe(righeDaTesto(t), oggi)
+
+describe('pezzi', () => {
+  it('date', () => {
+    expect(trovaData('3/11', oggi)).toBe('2026-11-03')
+    expect(trovaData('20/12', oggi)).toBe('2025-12-20')
+    expect(trovaData('2026-10-05')).toBe('2026-10-05')
+    expect(trovaData('Lunedì 3 novembre 2026')).toBe('2026-11-03')
+    expect(trovaData('4x8-10')).toBeUndefined()
+    expect(trovaData('5.2 km')).toBeUndefined()
+  })
+  it('recupero', () => {
+    expect(trovaRecupero('rec 90')).toBe(90)
+    expect(trovaRecupero('90"')).toBe(90)
+    expect(trovaRecupero("1'30")).toBe(90)
+    expect(trovaRecupero('recupero 2 min')).toBe(120)
+    expect(trovaRecupero('4x8')).toBeUndefined()
+  })
+  it('serie fatte', () => {
+    expect(trovaSerieFatte('Panca 60x8, 60x8, 62,5x6')).toEqual([{ kg: 60, rip: 8 }, { kg: 60, rip: 8 }, { kg: 62.5, rip: 6 }])
+    expect(trovaSerieFatte('Lat 3x10 40kg')).toHaveLength(3)
+    expect(trovaSerieFatte('Squat 80kg x 5 x 3')).toEqual([{ kg: 80, rip: 5 }, { kg: 80, rip: 5 }, { kg: 80, rip: 5 }])
+    expect(trovaSerieFatte('Curl 12 kg 10/10/8').map((s) => s.rip)).toEqual([10, 10, 8])
+  })
+  it('riconosce gli esercizi', () => {
+    expect(riconosci('Panca piana bilanciere')).toBe('panca')
+    expect(riconosci('Panca inclinata manubri')).toBe('panca-inclinata')
+    expect(riconosci('Lateral raise')).toBe('alzate')
+    expect(riconosci('Lat pulldown presa larga')).toBe('lat')
+    expect(riconosci('Rematore 1 lato')).toBe('rem')
+    expect(riconosci('Curl a martello')).toBe('curl-martello')
+    expect(riconosci('Leg curl sdraiato')).toBe('leg-curl')
+    expect(riconosci('Hip thrust')).toBe('hip-thrust')
+    expect(riconosci('Face pull')).toBeUndefined()
+  })
+})
+
+describe('piano scritto a mano', () => {
+  it('giorni della settimana ed esercizi', () => {
+    const r = leggi(`PIANO PALESTRA
+Lunedì – Petto e tricipiti
+1. Panca piana 4x8 60 kg rec 2 min
+2. Croci ai cavi 3x12-15 — 90"
+Martedì: corsa facile 6 km
+Mercoledì - Schiena
+- Lat machine 4 serie da 10 @ 45
+- Face pull 3x15
+Giovedì riposo`)
+    expect(r.giorni.map((g) => [g.giorno, g.tipo, g.nome])).toEqual([
+      [0, 'palestra', 'Petto e tricipiti'],
+      [1, 'corsa', 'corsa facile 6 km'],
+      [2, 'palestra', 'Schiena'],
+      [3, 'riposo', 'riposo'],
+    ])
+    expect(r.giorni[0].esercizi[0]).toEqual({ nome: 'Panca piana', serie: 4, rip: 8, kg: 60, recupero: 120 })
+    expect(r.giorni[0].esercizi[1]).toMatchObject({ nome: 'Croci ai cavi', serie: 3, rip: 15, recupero: 90 })
+    expect(r.giorni[1].corsa).toEqual({ tipo: 'facile', km: 6 })
+    expect(r.giorni[2].esercizi.map((e) => [e.nome, e.serie, e.rip, e.kg])).toEqual([
+      ['Lat machine', 4, 10, 45],
+      ['Face pull', 3, 15, undefined],
+    ])
+  })
+  it('giorni A/B senza giorno della settimana', () => {
+    const r = leggi(`Giorno A - Push\nPanca 4x8\nGiorno B - Pull\nTrazioni 3x6`)
+    expect(r.giorni.map((g) => [g.giorno, g.nome, g.esercizi.length])).toEqual([
+      [undefined, 'Giorno A - Push', 1],
+      [undefined, 'Giorno B - Pull', 1],
+    ])
+  })
+  it('diario per date', () => {
+    const r = leggi(`3/11/2026\nPanca 60x8, 60x8, 60x7\nLat 3x10 40kg\nCorsa 5,2 km 31:20\n\n5/11/2026\nPeso 78,5`)
+    expect(r.sedute).toEqual([
+      { data: '2026-11-03', nome: 'Panca', serie: [{ kg: 60, rip: 8 }, { kg: 60, rip: 8 }, { kg: 60, rip: 7 }] },
+      { data: '2026-11-03', nome: 'Lat', serie: Array(3).fill({ kg: 40, rip: 10 }) },
+    ])
+    expect(r.corse[0]).toMatchObject({ data: '2026-11-03', km: 5.2 })
+    expect(r.corse[0].minuti).toBeCloseTo(31.33, 1)
+    expect(r.misure).toEqual([{ data: '2026-11-05', peso: 78.5 }])
+  })
+})
+
+describe('tabelle', () => {
+  it('diario: una riga per serie', () => {
+    const r = leggiRighe(
+      [
+        ['Data', 'Esercizio', 'Serie', 'Ripetizioni', 'Kg'],
+        ['03/11/2026', 'Panca piana', '1', '8', '60'],
+        ['', '', '2', '8', '60'],
+        ['', '', '3', '7', '60'],
+        ['', 'Lat machine', '3', '10', '45'],
+      ],
+      oggi,
+    )
+    expect(r.sedute).toEqual([
+      { data: '2026-11-03', nome: 'Panca piana', serie: [{ kg: 60, rip: 8 }, { kg: 60, rip: 8 }, { kg: 60, rip: 7 }] },
+      { data: '2026-11-03', nome: 'Lat machine', serie: Array(3).fill({ kg: 45, rip: 10 }) },
+    ])
+  })
+  it('piano con colonne per ogni allenamento', () => {
+    const r = leggiRighe(
+      [
+        ['LUNEDÌ - PETTO'],
+        ['Esercizio', 'Serie', 'Rip', 'Recupero', '03/11', '10/11'],
+        ['Panca piana', '4', '8-10', '90"', '60x8', '62,5'],
+        ['Croci', '3', '12', '60"', '', ''],
+        ['GIOVEDÌ - GAMBE'],
+        ['Leg press', '4', '10', '2\'', '120', ''],
+      ],
+      oggi,
+    )
+    expect(r.giorni.map((g) => [g.giorno, g.nome])).toEqual([
+      [0, 'PETTO'],
+      [3, 'GAMBE'],
+    ])
+    expect(r.giorni[0].esercizi[0]).toEqual({ nome: 'Panca piana', serie: 4, rip: 10, kg: 62.5, recupero: 90 })
+    expect(r.giorni[1].esercizi[0]).toMatchObject({ nome: 'Leg press', kg: 120, recupero: 120 })
+    expect(r.sedute.map((s) => [s.data, s.nome, s.serie.length])).toEqual([
+      ['2026-11-03', 'Panca piana', 1],
+      ['2026-11-10', 'Panca piana', 4],
+      ['2026-11-03', 'Leg press', 4],
+    ])
+  })
+  it('tabella markdown incollata', () => {
+    const r = leggi(`| Giorno | Esercizio | Serie | Rip | Kg |\n|---|---|---|---|---|\n| Lunedì | Panca | 4 | 8 | 60 |\n| Lunedì | Croci | 3 | 12 | 10 |\n| Venerdì | Squat | 5 | 5 | 80 |`)
+    expect(r.giorni.map((g) => [g.giorno, g.esercizi.map((e) => e.nome)])).toEqual([
+      [0, ['Panca', 'Croci']],
+      [4, ['Squat']],
+    ])
+  })
+})
+
+describe('JSON', () => {
+  it('legge la risposta di una chat', () => {
+    const r = daJson(
+      trovaJson('Ecco:\n```json\n{"piano":[{"giorno":"martedì","nome":"Gambe","tipo":"palestra","esercizi":[{"nome":"Squat","serie":"4","ripetizioni":"6-8","kg":"80 kg","superserie":null}]}],"allenamenti":[{"data":"2026-11-03","esercizi":[{"nome":"Squat","serie":[{"kg":80,"ripetizioni":8}]}]}],"corse":[],"misure":[{"data":"2026-11-01","peso":79}]}\n```'),
+    )
+    expect(r.giorni).toEqual([{ nome: 'Gambe', giorno: 1, tipo: 'palestra', esercizi: [{ nome: 'Squat', serie: 4, rip: 8, kg: 80 }] }])
+    expect(r.sedute).toHaveLength(1)
+    expect(r.misure).toEqual([{ data: '2026-11-01', peso: 79 }])
+  })
+})

@@ -8,6 +8,7 @@ import { ErrorePagina } from './ErrorePagina'
 // Le altre pagine si caricano solo quando servono
 const Allenamento = lazy(() => import('../pages/Allenamento'))
 const Piano = lazy(() => import('../pages/Piano'))
+const Importa = lazy(() => import('../pages/Importa'))
 const Esercizi = lazy(() => import('../pages/Esercizi'))
 const EsercizioDettaglio = lazy(() => import('../pages/EsercizioDettaglio'))
 const Corsa = lazy(() => import('../pages/Corsa'))
@@ -30,6 +31,7 @@ export const router = createHashRouter([
       { index: true, element: <Oggi /> },
       { path: 'allenamento/:data/:indice', element: attesa(<Allenamento />) },
       { path: 'piano', element: attesa(<Piano />) },
+      { path: 'piano/importa', element: attesa(<Importa />) },
       { path: 'esercizi', element: attesa(<Esercizi />) },
       { path: 'esercizi/:id', element: attesa(<EsercizioDettaglio />) },
       { path: 'corsa', element: attesa(<Corsa />) },

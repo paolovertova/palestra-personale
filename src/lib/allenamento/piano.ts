@@ -10,6 +10,8 @@ export interface VocePiano {
   recupero: number
   /** Stessa lettera = superserie: si fanno di fila, il recupero arriva dopo l'ultimo. */
   superserie?: string
+  /** Peso di partenza scelto da te (es. dal piano importato): vale finché non hai uno storico. */
+  kg?: number
 }
 
 export type TipoGiorno = 'palestra' | 'corsa' | 'mobilita' | 'riposo'

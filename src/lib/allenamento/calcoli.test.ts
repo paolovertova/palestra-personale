@@ -40,3 +40,12 @@ describe('calcoli', () => {
     expect(serieProposte(chest, voce, c, true, true).filter((s) => s.riscaldamento)).toHaveLength(2)
   })
 })
+
+describe('peso di partenza dal piano', () => {
+  it('senza storico usa i kg del piano', async () => {
+    const { ESERCIZI } = await import('../esercizi/catalogo')
+    const panca = ESERCIZI.find((e) => e.id === 'panca')!
+    const c = consiglioCarico(panca, { esercizio: 'panca', serie: 4, rip: 8, recupero: 90, kg: 62.5 }, [])
+    expect(c.kg).toBe(62.5)
+  })
+})

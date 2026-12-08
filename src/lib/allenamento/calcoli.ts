@@ -63,7 +63,9 @@ export function consiglioCarico(e: Esercizio, voce: VocePiano, storico: Seduta[]
   const unita = e.aTempo ? 'secondi' : 'ripetizioni'
   let c: Consiglio
   if (!ultima) {
-    c = e.kgIniziale
+    c = voce.kg
+      ? { kg: voce.kg, rip: voce.rip, tipo: 'inizio', testo: `Dal tuo piano: ${fmt(voce.kg)} kg per ${voce.serie} serie da ${voce.rip} ${unita}.` }
+      : e.kgIniziale
       ? { kg: e.kgIniziale, rip: voce.rip, tipo: 'inizio', testo: `Prima volta: parti da circa ${e.kgIniziale} kg e scegli un peso che ti lasci 2 ${unita} di riserva.` }
       : { kg: 0, rip: voce.rip, tipo: 'inizio', testo: `Prima volta: fai ${voce.rip} ${unita} pulite, senza forzare.` }
   } else {

@@ -20,9 +20,11 @@
     "firebase": "^13.4.0",
     "lucide-react": "^1.88.0",
     "motion": "^15.0.1",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.3",
+    "read-excel-file": "^9.3.25",
     "zustand": "^5.1.0"
   },
   "devDependencies": {

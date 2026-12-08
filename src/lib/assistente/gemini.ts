@@ -56,6 +56,12 @@ interface OpzioniDomanda {
   segnale?: AbortSignal
   /** Solo per i test: quanto aspettare prima di riprovare. */
   pausaMs?: number
+  /** Istruzioni diverse da quelle del Coach (es. per leggere un piano importato). */
+  istruzioni?: string
+  /** Chiede a Gemini di rispondere solo con JSON. */
+  json?: boolean
+  /** Lunghezza massima della risposta (in token). */
+  maxToken?: number
 }
 
 /**
@@ -92,7 +98,11 @@ async function chiediUnaVolta(opz: OpzioniDomanda, modello: string): Promise<str
     r = await fetch(`${BASE}/models/${encodeURIComponent(modello)}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': opz.chiave },
-      body: JSON.stringify({ systemInstruction: { parts: [{ text: ISTRUZIONI }] }, contents, generationConfig: { temperature: 0.6, maxOutputTokens: 2048 } }),
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: opz.istruzioni ?? ISTRUZIONI }] },
+        contents,
+        generationConfig: { temperature: opz.json ? 0.1 : 0.6, maxOutputTokens: opz.maxToken ?? 2048, ...(opz.json ? { responseMimeType: 'application/json' } : {}) },
+      }),
       signal: opz.segnale,
     })
   } catch {

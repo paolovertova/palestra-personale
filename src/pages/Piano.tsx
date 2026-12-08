@@ -1,8 +1,9 @@
 import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowDown, ArrowUp, CalendarPlus, Plus, RotateCcw, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, CalendarPlus, FileUp, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { Bottone } from '../components/ui/Bottone'
+import { Link } from 'react-router'
+import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
 import { IntestazionePagina } from '../components/ui/IntestazionePagina'
 import { Segmentato } from '../components/ui/Segmentato'
@@ -45,6 +46,16 @@ export default function Piano() {
   return (
     <>
       <IntestazionePagina titolo="Il mio piano" sottotitolo="La tua settimana tipo: tocca un giorno per cambiarlo." />
+
+      <Card className="mb-4 flex flex-wrap items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="font-titolo text-lg font-bold">Hai già un piano?</p>
+          <p className="text-[15px] text-mut">Importalo da Excel, PDF, testo o dalla chat dove l'hai fatto, con tutto quello che hai segnato finora.</p>
+        </div>
+        <Link to="/piano/importa" className={classiBottone('primario')}>
+          <FileUp aria-hidden="true" /> Importa il tuo piano
+        </Link>
+      </Card>
 
       <ol className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {piano.giorni.map((g, i) => (
@@ -174,10 +185,13 @@ function EditorGiorno({ g, onCambia, routine }: { g: GiornoPiano; onCambia: (g: 
                       <Trash2 className="size-5" aria-hidden="true" />
                     </button>
                   </div>
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
                     <CampoNumero etichetta="Serie" valore={v.serie} min={1} max={10} onCambia={(serie) => voce(i, { serie })} />
                     <CampoNumero etichetta={e?.aTempo ? 'Secondi' : 'Ripetizioni'} valore={v.rip} min={1} max={300} onCambia={(rip) => voce(i, { rip })} />
                     <CampoNumero etichetta="Recupero (s)" valore={v.recupero} min={0} max={600} onCambia={(recupero) => voce(i, { recupero })} />
+                    {e && !e.aTempo && e.attrezzo !== 'corpo libero' && (
+                      <CampoNumero etichetta="Kg di partenza" valore={v.kg ?? 0} min={0} max={500} onCambia={(kg) => voce(i, { kg: kg || undefined })} />
+                    )}
                     <label className="grid gap-1">
                       <span className="text-[13px] text-mut">Superserie</span>
                       <select value={v.superserie ?? ''} onChange={(ev) => voce(i, { superserie: ev.target.value || undefined })} className={campo}>
