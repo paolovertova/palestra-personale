@@ -1,0 +1,70 @@
+import type { TipoCorsa } from '../../db/db'
+import { leggiMeta, scriviMeta } from '../../db/db'
+
+/** Un esercizio del piano: quante serie, quante ripetizioni (o secondi), quanto recupero. */
+export interface VocePiano {
+  esercizio: string
+  serie: number
+  rip: number
+  /** Secondi di recupero dopo ogni serie. */
+  recupero: number
+  /** Stessa lettera = superserie: si fanno di fila, il recupero arriva dopo l'ultimo. */
+  superserie?: string
+}
+
+export type TipoGiorno = 'palestra' | 'corsa' | 'mobilita' | 'riposo'
+
+export interface GiornoPiano {
+  tipo: TipoGiorno
+  nome: string
+  esercizi: VocePiano[]
+  corsa?: { tipo: TipoCorsa; km: number }
+  /** Routine di mobilità o stretching del giorno (id di routinePronte o personale). */
+  routine?: string
+}
+
+export interface Piano {
+  giorni: GiornoPiano[]
+}
+
+export const NOMI_GIORNI = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica']
+export const NOMI_TIPO_GIORNO: Record<TipoGiorno, string> = { palestra: 'Palestra', corsa: 'Corsa', mobilita: 'Mobilità', riposo: 'Riposo' }
+
+const v = (esercizio: string, serie: number, rip: number, recupero = 90, superserie?: string): VocePiano => ({ esercizio, serie, rip, recupero, ...(superserie ? { superserie } : {}) })
+
+/** Il piano di partenza: tre giorni di palestra, due di corsa, uno di mobilità, uno di riposo. */
+export const PIANO_INIZIALE: Piano = {
+  giorni: [
+    { tipo: 'palestra', nome: 'Petto e tricipiti', esercizi: [v('chest', 3, 10), v('panca-inclinata', 3, 10), v('croci', 3, 12, 60, 'A'), v('push', 3, 12, 60, 'A'), v('plank', 3, 30, 45)] },
+    { tipo: 'corsa', nome: 'Corsa facile', esercizi: [], corsa: { tipo: 'facile', km: 5 } },
+    { tipo: 'palestra', nome: 'Schiena e bicipiti', esercizi: [v('lat', 3, 10), v('pulley', 3, 10), v('rem', 3, 10), v('curl', 3, 12, 60, 'A'), v('curl-martello', 3, 12, 60, 'A')] },
+    { tipo: 'mobilita', nome: 'Mobilità', esercizi: [], routine: 'mobilita-1' },
+    { tipo: 'palestra', nome: 'Gambe e spalle', esercizi: [v('leg', 4, 10, 120), v('leg-curl', 3, 12), v('polpacci', 3, 15, 60), v('spalle', 3, 10), v('alzate', 3, 12, 60)] },
+    { tipo: 'corsa', nome: 'Corsa lunga', esercizi: [], corsa: { tipo: 'lunga', km: 7 } },
+    { tipo: 'riposo', nome: 'Riposo', esercizi: [] },
+  ],
+}
+
+export const leggiPiano = () => leggiMeta<Piano>('piano', PIANO_INIZIALE)
+export const salvaPiano = (p: Piano) => scriviMeta('piano', p)
+
+/* ---------- date (sempre l'ora locale, mai UTC) ---------- */
+const pad = (n: number) => String(n).padStart(2, '0')
+export const giorno = (d: Date = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+export const daGiorno = (s: string) => {
+  const [a, m, g] = s.split('-').map(Number)
+  return new Date(a, m - 1, g, 12)
+}
+/** 0 = lunedì … 6 = domenica. */
+export const giornoSettimana = (d: Date) => (d.getDay() + 6) % 7
+export const piuGiorni = (d: Date, n: number) => {
+  const x = new Date(d)
+  x.setDate(x.getDate() + n)
+  return x
+}
+export const lunediDi = (d: Date) => piuGiorni(d, -giornoSettimana(d))
+export const dataBreve = (s: string) => daGiorno(s).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })
+export const dataLunga = (s: string) => daGiorno(s).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })
+
+/** Nome di un'unità: «1 serie», «2 serie»; «1 km»… e «1 ripetizione» / «2 ripetizioni». */
+export const numero = (n: number) => (Math.round(n * 100) / 100).toLocaleString('it-IT')

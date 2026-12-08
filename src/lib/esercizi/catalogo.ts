@@ -1,0 +1,130 @@
+import type { EsercizioPersonale } from '../../db/db'
+
+/** Un esercizio di palestra: come si fa, quali muscoli usa, come si disegna. */
+export interface Esercizio {
+  id: string
+  nome: string
+  gruppo: string
+  principali: string[]
+  secondari: string[]
+  /** Il modello di figura (vedi figure.ts). */
+  modello?: string
+  attrezzo: 'macchina' | 'bilanciere' | 'manubri' | 'cavo' | 'corpo libero'
+  passi: string[]
+  errore: string
+  /** Peso di partenza consigliato a un principiante (kg; 0 = corpo libero). */
+  kgIniziale: number
+  /** Di quanto salire quando le serie vengono tutte pulite. */
+  salto: number
+  /** Esercizi a tempo (secondi al posto delle ripetizioni), es. plank. */
+  aTempo?: boolean
+  personale?: boolean
+}
+
+const E = (e: Omit<Esercizio, 'salto'> & { salto?: number }): Esercizio => ({ salto: e.kgIniziale >= 60 ? 5 : 2.5, ...e })
+
+export const ESERCIZI: Esercizio[] = [
+  // Petto
+  E({ id: 'chest', nome: 'Chest press', gruppo: 'Petto', principali: ['petto'], secondari: ['spalle', 'tricipiti'], modello: 'chest', attrezzo: 'macchina', kgIniziale: 30,
+    passi: ['Regola il sedile: le maniglie all’altezza del petto.', 'Schiena e spalle appoggiate, piedi a terra.', 'Spingi in 1 secondo senza bloccare i gomiti.', 'Torna indietro piano, in 2–3 secondi.'],
+    errore: 'Spalle che si staccano dallo schienale e gomiti troppo aperti.' }),
+  E({ id: 'panca', nome: 'Panca piana', gruppo: 'Petto', principali: ['petto'], secondari: ['spalle', 'tricipiti'], modello: 'panca', attrezzo: 'bilanciere', kgIniziale: 30,
+    passi: ['Occhi sotto il bilanciere, scapole strette e piedi a terra.', 'Presa poco più larga delle spalle.', 'Scendi a toccare la parte bassa del petto.', 'Spingi verso l’alto e un po’ indietro.'],
+    errore: 'Far rimbalzare il bilanciere sul petto e alzare il bacino.' }),
+  E({ id: 'panca-inclinata', nome: 'Panca inclinata con manubri', gruppo: 'Petto', principali: ['petto'], secondari: ['spalle', 'tricipiti'], modello: 'pancaInclinata', attrezzo: 'manubri', kgIniziale: 10,
+    passi: ['Schienale a 30°, manubri all’altezza del petto.', 'Spingi in alto avvicinando i manubri.', 'Scendi piano fino a sentire l’allungamento.'],
+    errore: 'Schienale troppo alto: lavorano solo le spalle.' }),
+  E({ id: 'croci', nome: 'Croci ai cavi', gruppo: 'Petto', principali: ['petto'], secondari: ['spalle'], modello: 'croci', attrezzo: 'cavo', kgIniziale: 7.5,
+    passi: ['Un passo avanti, busto un po’ inclinato.', 'Gomiti leggermente piegati e fermi.', 'Porta le mani a incontrarsi davanti al petto.', 'Apri piano fino a sentire l’allungamento.'],
+    errore: 'Piegare i gomiti e trasformarlo in una spinta.' }),
+  E({ id: 'dip', nome: 'Dip alle parallele', gruppo: 'Petto', principali: ['tricipiti', 'petto'], secondari: ['spalle'], modello: 'dip', attrezzo: 'corpo libero', kgIniziale: 0,
+    passi: ['Braccia tese sulle parallele, busto un po’ in avanti.', 'Scendi finché i gomiti sono a 90°.', 'Risali spingendo, senza bloccare i gomiti.'],
+    errore: 'Scendere troppo in basso: le spalle soffrono.' }),
+  // Tricipiti e bicipiti
+  E({ id: 'push', nome: 'Pushdown al cavo', gruppo: 'Tricipiti', principali: ['tricipiti'], secondari: [], modello: 'push', attrezzo: 'cavo', kgIniziale: 15,
+    passi: ['Gomiti attaccati ai fianchi.', 'Spingi giù fino a braccia tese.', 'Risali solo fino a 90°.'], errore: 'Gomiti che si muovono in avanti.' }),
+  E({ id: 'curl', nome: 'Curl con manubri', gruppo: 'Bicipiti', principali: ['bicipiti'], secondari: ['avambracci'], modello: 'curl', attrezzo: 'manubri', kgIniziale: 8,
+    passi: ['In piedi, gomiti fermi ai fianchi.', 'Sali ruotando il palmo verso l’alto.', 'Scendi in 2–3 secondi.'], errore: 'Slanciare il peso con la schiena.' }),
+  E({ id: 'curl-martello', nome: 'Curl a martello', gruppo: 'Bicipiti', principali: ['bicipiti', 'avambracci'], secondari: [], modello: 'curl', attrezzo: 'manubri', kgIniziale: 8,
+    passi: ['Palmi rivolti verso le gambe, come se tenessi un martello.', 'Sali senza muovere i gomiti.', 'Scendi piano.'], errore: 'Ruotare il polso durante la salita.' }),
+  // Schiena
+  E({ id: 'lat', nome: 'Lat machine', gruppo: 'Schiena', principali: ['dorsali'], secondari: ['bicipiti', 'schiena', 'spalle'], modello: 'lat', attrezzo: 'macchina', kgIniziale: 30,
+    passi: ['Cosce bloccate sotto i cuscinetti.', 'Petto in fuori, tira la barra verso lo sterno.', 'Pensa a portare i gomiti verso le tasche.', 'Risali controllando il peso.'],
+    errore: 'Tirare dietro la nuca o dondolare col busto.' }),
+  E({ id: 'trazioni', nome: 'Trazioni alla sbarra', gruppo: 'Schiena', principali: ['dorsali'], secondari: ['bicipiti', 'schiena'], modello: 'trazioni', attrezzo: 'corpo libero', kgIniziale: 0,
+    passi: ['Presa un po’ più larga delle spalle.', 'Tira finché il mento supera la sbarra.', 'Scendi fino a braccia quasi tese.', 'Se non ci riesci ancora: elastico o macchina assistita.'],
+    errore: 'Dondolare e fare mezze ripetizioni.' }),
+  E({ id: 'pulley', nome: 'Pulley basso', gruppo: 'Schiena', principali: ['schiena', 'dorsali'], secondari: ['bicipiti'], modello: 'pulley', attrezzo: 'cavo', kgIniziale: 30,
+    passi: ['Piedi sulla pedana, ginocchia un po’ piegate.', 'Schiena dritta, tira la maniglia verso l’ombelico.', 'Stringi le scapole un secondo.', 'Torna avanti piano.'],
+    errore: 'Usare la schiena come leva andando avanti e indietro.' }),
+  E({ id: 'rem', nome: 'Rematore con manubrio', gruppo: 'Schiena', principali: ['schiena', 'dorsali'], secondari: ['bicipiti', 'spalle'], modello: 'rem', attrezzo: 'manubri', kgIniziale: 12,
+    passi: ['Mano e ginocchio sulla panca, schiena piatta.', 'Tira il manubrio verso l’anca.', 'Scendi piano a braccio teso.'], errore: 'Ruotare il busto per aiutarsi.' }),
+  // Spalle
+  E({ id: 'spalle', nome: 'Shoulder press', gruppo: 'Spalle', principali: ['spalle'], secondari: ['tricipiti'], modello: 'spalle', attrezzo: 'macchina', kgIniziale: 20,
+    passi: ['Sedile con le maniglie all’altezza delle spalle.', 'Spingi in alto senza inarcare la schiena.', 'Scendi fino al mento.'], errore: 'Inarcare la zona lombare.' }),
+  E({ id: 'lento-manubri', nome: 'Lento con manubri', gruppo: 'Spalle', principali: ['spalle'], secondari: ['tricipiti'], modello: 'spalleManubri', attrezzo: 'manubri', kgIniziale: 8,
+    passi: ['Seduto con schienale dritto, manubri ai lati della testa.', 'Spingi in alto avvicinandoli.', 'Scendi fino alle orecchie.'], errore: 'Schiena inarcata e gomiti troppo indietro.' }),
+  E({ id: 'alzate', nome: 'Alzate laterali', gruppo: 'Spalle', principali: ['spalle'], secondari: [], modello: 'alzate', attrezzo: 'manubri', kgIniziale: 4,
+    passi: ['In piedi, manubri lungo i fianchi, gomiti appena piegati.', 'Alza le braccia di lato fino all’altezza delle spalle.', 'Scendi in 2–3 secondi.'], errore: 'Alzare le spalle verso le orecchie e usare lo slancio.' }),
+  // Gambe
+  E({ id: 'squat', nome: 'Squat con bilanciere', gruppo: 'Gambe', principali: ['quadricipiti', 'glutei'], secondari: ['femorali', 'lombari'], modello: 'squat', attrezzo: 'bilanciere', kgIniziale: 30,
+    passi: ['Bilanciere sui trapezi, piedi larghi come le spalle.', 'Scendi portando indietro il bacino, ginocchia in linea con le punte.', 'Arriva con le cosce parallele al pavimento.', 'Risali spingendo con tutto il piede.'],
+    errore: 'Ginocchia che cadono verso l’interno e talloni che si alzano.' }),
+  E({ id: 'leg', nome: 'Leg press', gruppo: 'Gambe', principali: ['quadricipiti'], secondari: ['glutei', 'femorali', 'polpacci'], modello: 'leg', attrezzo: 'macchina', kgIniziale: 60,
+    passi: ['Piedi a larghezza spalle a metà pedana.', 'Scendi finché le ginocchia sono a 90°.', 'Spingi coi talloni senza bloccare le ginocchia.'], errore: 'Staccare il bacino dallo schienale in basso.' }),
+  E({ id: 'affondi', nome: 'Affondi con manubri', gruppo: 'Gambe', principali: ['quadricipiti', 'glutei'], secondari: ['femorali'], modello: 'affondi', attrezzo: 'manubri', kgIniziale: 6,
+    passi: ['Un passo lungo in avanti.', 'Scendi finché il ginocchio dietro sfiora il pavimento.', 'Ginocchio davanti sopra la caviglia.', 'Torna su e cambia gamba.'], errore: 'Passo troppo corto: il ginocchio va oltre la punta.' }),
+  E({ id: 'stacco', nome: 'Stacco rumeno', gruppo: 'Gambe', principali: ['femorali', 'glutei'], secondari: ['lombari', 'avambracci'], modello: 'stacco', attrezzo: 'bilanciere', kgIniziale: 30,
+    passi: ['In piedi col bilanciere, ginocchia appena piegate.', 'Porta il bacino indietro scendendo con la schiena dritta.', 'Il bilanciere scorre vicino alle gambe.', 'Risali spingendo il bacino avanti.'],
+    errore: 'Schiena curva: è l’errore che fa male.' }),
+  E({ id: 'leg-curl', nome: 'Leg curl', gruppo: 'Gambe', principali: ['femorali'], secondari: ['polpacci'], modello: 'legcurl', attrezzo: 'macchina', kgIniziale: 20,
+    passi: ['Sdraiato a pancia in giù, cuscinetto sopra le caviglie.', 'Piega le ginocchia portando i talloni verso i glutei.', 'Scendi piano.'], errore: 'Alzare il bacino dalla panca.' }),
+  E({ id: 'leg-ext', nome: 'Leg extension', gruppo: 'Gambe', principali: ['quadricipiti'], secondari: [], modello: 'legext', attrezzo: 'macchina', kgIniziale: 20,
+    passi: ['Schiena appoggiata, ginocchia all’asse della macchina.', 'Distendi le gambe fino in alto.', 'Tieni un secondo e scendi piano.'], errore: 'Slanciare il peso col corpo.' }),
+  E({ id: 'polpacci', nome: 'Polpacci in piedi', gruppo: 'Gambe', principali: ['polpacci'], secondari: [], modello: 'polpacci', attrezzo: 'macchina', kgIniziale: 30,
+    passi: ['Punte sul gradino, talloni fuori.', 'Sali più in alto che puoi.', 'Scendi lentamente sotto il gradino.'], errore: 'Fare movimenti piccoli e veloci.' }),
+  E({ id: 'hip-thrust', nome: 'Hip thrust', gruppo: 'Gambe', principali: ['glutei'], secondari: ['femorali'], modello: 'hipthrust', attrezzo: 'bilanciere', kgIniziale: 30,
+    passi: ['Scapole appoggiate alla panca, bilanciere sul bacino.', 'Spingi il bacino in alto finché il busto è dritto.', 'Stringi i glutei un secondo e scendi.'], errore: 'Inarcare la schiena invece di salire col bacino.' }),
+  // Addome
+  E({ id: 'plank', nome: 'Plank', gruppo: 'Addome', principali: ['addominali'], secondari: ['spalle', 'glutei'], modello: 'plank', attrezzo: 'corpo libero', kgIniziale: 0, aTempo: true,
+    passi: ['Avambracci a terra sotto le spalle.', 'Corpo dritto dalla testa ai talloni.', 'Stringi pancia e glutei, respira normalmente.'], errore: 'Bacino che si abbassa o sale troppo.' }),
+  E({ id: 'crunch', nome: 'Crunch', gruppo: 'Addome', principali: ['addominali'], secondari: [], modello: 'crunch', attrezzo: 'corpo libero', kgIniziale: 0,
+    passi: ['Sdraiato, ginocchia piegate, mani sul petto.', 'Arrotola le spalle verso il bacino.', 'Scendi piano senza appoggiare del tutto la testa.'], errore: 'Tirare il collo con le mani.' }),
+]
+
+/** Gli esercizi aggiunti da te, nello stesso formato del catalogo. */
+export function daPersonale(p: EsercizioPersonale): Esercizio {
+  return {
+    id: p.id,
+    nome: p.nome,
+    gruppo: p.gruppo || 'Altro',
+    principali: p.principali,
+    secondari: p.secondari,
+    modello: p.attrezzo && p.attrezzo.startsWith('figura:') ? p.attrezzo.slice(7) : undefined,
+    attrezzo: 'macchina',
+    passi: p.passi,
+    errore: '',
+    kgIniziale: 10,
+    salto: 2.5,
+    personale: true,
+  }
+}
+
+const PER_ID = new Map(ESERCIZI.map((e) => [e.id, e]))
+let personali = new Map<string, Esercizio>()
+
+/** Aggiorna l'elenco degli esercizi personali (lo fa l'app quando cambiano). */
+export function impostaPersonali(lista: EsercizioPersonale[]) {
+  personali = new Map(lista.filter((p) => p.categoria === 'palestra').map((p) => [p.id, daPersonale(p)]))
+}
+
+export const trovaEsercizio = (id: string): Esercizio | undefined => PER_ID.get(id) ?? personali.get(id)
+export const tuttiGliEsercizi = (): Esercizio[] => [...ESERCIZI, ...personali.values()]
+export const GRUPPI = ['Petto', 'Schiena', 'Spalle', 'Bicipiti', 'Tricipiti', 'Gambe', 'Addome']
+
+/** Cerca per nome, gruppo o muscolo («spalle», «panca», «glutei»…). */
+export function cercaEsercizi(testo: string, lista = tuttiGliEsercizi()): Esercizio[] {
+  const t = testo.trim().toLowerCase()
+  if (!t) return lista
+  return lista.filter((e) => [e.nome, e.gruppo, e.attrezzo, ...e.principali, ...e.secondari].some((x) => x.toLowerCase().includes(t)))
+}

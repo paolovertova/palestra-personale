@@ -1,0 +1,87 @@
+import { db } from '../../db/db'
+import { kgMassimo, record } from '../allenamento/calcoli'
+import { giorno, leggiPiano, NOMI_GIORNI, NOMI_TIPO_GIORNO, numero, piuGiorni } from '../allenamento/piano'
+import { formatoRitmo, NOMI_CORSA, ritmo } from '../corsa/corsa'
+import { trovaEsercizio } from '../esercizi/catalogo'
+import { cosaMigliorare, puntiForti, serieDiGiorni, settimana, type Dati } from './analisi'
+
+/** Le routine di mobilità fatte: in meta "mobilita:AAAA-MM-GG" = elenco di routine. */
+export async function leggiMobilita(): Promise<{ data: string; routine: string }[]> {
+  const righe = await db.meta.where('chiave').startsWith('mobilita:').toArray()
+  return righe.flatMap((r) => ((r.valore as string[]) ?? []).map((routine) => ({ data: r.chiave.slice(9), routine })))
+}
+
+export async function segnaMobilita(routine: string, data = giorno()) {
+  const chiave = `mobilita:${data}`
+  const prima = ((await db.meta.get(chiave))?.valore as string[] | undefined) ?? []
+  await db.meta.put({ chiave, valore: [...prima, routine] })
+}
+
+export async function caricaDati(oggi = new Date()): Promise<Dati> {
+  const [sedute, corse, misure, benessere, piano, mobilita] = await Promise.all([
+    db.sedute.toArray(),
+    db.corse.toArray(),
+    db.misure.toArray(),
+    db.benessere.toArray(),
+    leggiPiano(),
+    leggiMobilita(),
+  ])
+  return { sedute, corse, misure, benessere, piano, mobilita, oggi }
+}
+
+/** I dati della persona in testo, per il coach con l'intelligenza artificiale. */
+export function profiloTesto(d: Dati, nome: string, eta?: number): string {
+  const r: string[] = []
+  if (nome) r.push(`Nome: ${nome}.`)
+  if (eta) r.push(`Età: ${eta} anni.`)
+  r.push(`Oggi è ${d.oggi.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}.`)
+  r.push('Piano settimanale:')
+  d.piano.giorni.forEach((g, i) => {
+    const dett =
+      g.tipo === 'palestra'
+        ? g.esercizi.map((v) => `${trovaEsercizio(v.esercizio)?.nome ?? v.esercizio} ${v.serie}×${v.rip}${v.superserie ? ` (superserie ${v.superserie})` : ''}`).join(', ')
+        : g.tipo === 'corsa'
+          ? `${NOMI_CORSA[g.corsa?.tipo ?? 'facile']} ${g.corsa?.km ?? 0} km`
+          : ''
+    r.push(`- ${NOMI_GIORNI[i]}: ${NOMI_TIPO_GIORNO[g.tipo]}${g.nome && g.nome !== NOMI_TIPO_GIORNO[g.tipo] ? ` «${g.nome}»` : ''}${dett ? `: ${dett}` : ''}`)
+  })
+  const esercizi = [...new Set(d.sedute.map((s) => s.esercizio))]
+  if (esercizi.length) {
+    r.push('Carichi (ultima seduta; record di peso):')
+    for (const id of esercizi) {
+      const st = d.sedute.filter((s) => s.esercizio === id).sort((a, b) => a.data.localeCompare(b.data))
+      const u = st[st.length - 1]
+      const lavoro = u.serie.filter((x) => x.fatta && !x.riscaldamento)
+      if (!lavoro.length) continue
+      r.push(`- ${trovaEsercizio(id)?.nome ?? id}: ${u.data} ${lavoro.map((x) => `${numero(x.kg)}×${x.rip}`).join(', ')}; record ${numero(record(st).kg)} kg; ${st.length} sedute.`)
+    }
+  }
+  const corse = [...d.corse].sort((a, b) => b.data.localeCompare(a.data))
+  if (corse.length) {
+    r.push(`Corse: ${corse.length} in tutto, ${numero(Math.round(corse.reduce((t, c) => t + c.km, 0)))} km. Ultime:`)
+    for (const c of corse.slice(0, 6))
+      r.push(`- ${c.data}: ${NOMI_CORSA[c.tipo]} ${numero(c.km)} km in ${Math.round(c.minuti)} min (${formatoRitmo(ritmo(c))}/km)${c.fcMedia ? `, battito medio ${c.fcMedia}` : ''}${c.fatica ? `, fatica ${c.fatica}/10` : ''}.`)
+  }
+  const misure = [...d.misure].sort((a, b) => a.id.localeCompare(b.id))
+  const ultimaPeso = misure.filter((m) => m.peso).pop()
+  if (ultimaPeso) r.push(`Peso: ${numero(ultimaPeso.peso!)} kg (${ultimaPeso.id}).`)
+  const ultimeMisure = misure[misure.length - 1]
+  if (ultimeMisure && (ultimeMisure.vita || ultimeMisure.petto))
+    r.push(`Misure (${ultimeMisure.id}): ${[['vita', ultimeMisure.vita], ['petto', ultimeMisure.petto], ['braccio', ultimeMisure.braccio], ['coscia', ultimeMisure.coscia], ['fianchi', ultimeMisure.fianchi]].filter(([, v]) => v).map(([k, v]) => `${k} ${v} cm`).join(', ')}.`)
+  const ben = d.benessere.filter((b) => b.id >= giorno(piuGiorni(d.oggi, -7))).sort((a, b) => a.id.localeCompare(b.id))
+  if (ben.length) {
+    r.push('Come sta (ultimi 7 giorni; sonno, fatica e umore da 1 a 5):')
+    for (const b of ben) r.push(`- ${b.id}: sonno ${b.sonnoOre ? `${b.sonnoOre} ore, ` : ''}qualità ${b.sonno}, fatica ${b.fatica}, umore ${b.umore}${b.dolori.length ? `, dolori: ${b.dolori.join(', ')}` : ''}.`)
+  }
+  const s = settimana(d, d.oggi)
+  r.push(`Questa settimana: ${s.fatti} allenamenti su ${s.previsti} previsti finora, ${numero(s.km)} km di corsa, ${s.mobilita} routine di mobilità.`)
+  r.push(`Giorni di fila rispettando il piano: ${serieDiGiorni(d)}. Routine di stretching e mobilità in tutto: ${d.mobilita.length}.`)
+  const forti = puntiForti(d)
+  if (forti.length) r.push(`Punti forti: ${forti.join(' ')}`)
+  r.push(`Da migliorare: ${cosaMigliorare(d).map((p) => p.testo).join(' ')}`)
+  const fermi = d.sedute.length ? '' : 'Non ha ancora segnato sedute in palestra.'
+  if (fermi) r.push(fermi)
+  return r.join('\n')
+}
+
+export { kgMassimo }

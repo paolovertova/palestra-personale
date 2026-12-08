@@ -1,0 +1,119 @@
+import type { Seduta, Serie } from '../../db/db'
+import type { Esercizio } from '../esercizi/catalogo'
+import type { VocePiano } from './piano'
+
+/** Arrotonda al peso caricabile più vicino (2,5 kg di default). */
+export const arrotonda = (kg: number, passo = 2.5) => Math.round(kg / passo) * passo
+
+/** Massimale stimato (formula di Epley): il peso che alzeresti una volta sola. */
+export function massimale(kg: number, rip: number): number {
+  if (kg <= 0 || rip <= 0) return 0
+  if (rip === 1) return kg
+  return Math.round(kg * (1 + rip / 30) * 10) / 10
+}
+
+/** Le serie che contano: fatte e non di riscaldamento. */
+export const serieLavoro = (s: Seduta) => s.serie.filter((x) => x.fatta && !x.riscaldamento)
+export const kgMassimo = (s: Seduta) => Math.max(0, ...serieLavoro(s).map((x) => x.kg))
+export const massimaleSeduta = (s: Seduta) => Math.max(0, ...serieLavoro(s).map((x) => massimale(x.kg, x.rip)))
+export const volumeSeduta = (s: Seduta) => serieLavoro(s).reduce((t, x) => t + x.kg * x.rip, 0)
+
+/**
+ * Serie di riscaldamento prima del peso di lavoro: 50% × 8 e 70% × 5
+ * (solo dai 20 kg in su; per i pesi leggeri basta la prima serie fatta piano).
+ */
+export function riscaldamento(kgLavoro: number, passo = 2.5): Serie[] {
+  if (kgLavoro < 20) return []
+  return [
+    { kg: arrotonda(kgLavoro * 0.5, passo), rip: 8, fatta: false, riscaldamento: true },
+    { kg: arrotonda(kgLavoro * 0.7, passo), rip: 5, fatta: false, riscaldamento: true },
+  ]
+}
+
+/**
+ * Quali dischi mettere per lato sul bilanciere (20 kg di default).
+ * Restituisce i dischi e quanto manca se il peso non si può fare esatto.
+ */
+export function dischi(totale: number, bilanciere = 20, disponibili = [25, 20, 15, 10, 5, 2.5, 1.25]): { perLato: number[]; resto: number } {
+  let lato = Math.max(0, (totale - bilanciere) / 2)
+  const perLato: number[] = []
+  for (const d of disponibili)
+    while (lato >= d - 1e-9) {
+      perLato.push(d)
+      lato -= d
+    }
+  return { perLato, resto: Math.round(lato * 2 * 100) / 100 }
+}
+
+export interface Consiglio {
+  kg: number
+  rip: number
+  /** Cosa fare e perché, in una frase. */
+  testo: string
+  tipo: 'inizio' | 'sali' | 'resta' | 'fermo' | 'leggera'
+}
+
+/**
+ * Il carico per oggi (doppia progressione): se l'ultima volta hai fatto tutte le ripetizioni
+ * in tutte le serie, sali; altrimenti resta. Se sei fermo da 3 sedute, cambia schema.
+ */
+export function consiglioCarico(e: Esercizio, voce: VocePiano, storico: Seduta[], leggera = false): Consiglio {
+  const fatte = storico.filter((s) => serieLavoro(s).length).sort((a, b) => a.data.localeCompare(b.data))
+  const ultima = fatte[fatte.length - 1]
+  const unita = e.aTempo ? 'secondi' : 'ripetizioni'
+  let c: Consiglio
+  if (!ultima) {
+    c = e.kgIniziale
+      ? { kg: e.kgIniziale, rip: voce.rip, tipo: 'inizio', testo: `Prima volta: parti da circa ${e.kgIniziale} kg e scegli un peso che ti lasci 2 ${unita} di riserva.` }
+      : { kg: 0, rip: voce.rip, tipo: 'inizio', testo: `Prima volta: fai ${voce.rip} ${unita} pulite, senza forzare.` }
+  } else {
+    const lavoro = serieLavoro(ultima)
+    const kg = kgMassimo(ultima)
+    const tutte = lavoro.length >= voce.serie && lavoro.every((x) => x.rip >= voce.rip)
+    const ultimi = fatte.slice(-3).map(kgMassimo)
+    const fermo = ultimi.length === 3 && ultimi.every((k) => k === ultimi[0]) && !tutte
+    if (e.kgIniziale === 0 || e.aTempo) {
+      const migliore = Math.max(...lavoro.map((x) => x.rip))
+      c = tutte
+        ? { kg, rip: voce.rip + (e.aTempo ? 5 : 1), tipo: 'sali', testo: `Tutte pulite l’ultima volta: oggi prova ${voce.rip + (e.aTempo ? 5 : 1)} ${unita}.` }
+        : { kg, rip: voce.rip, tipo: 'resta', testo: `L’ultima volta il massimo è stato ${migliore} ${unita}: oggi punta a ${voce.rip} in tutte le serie.` }
+    } else if (tutte) {
+      const nuovo = kg + e.salto
+      c = { kg: nuovo, rip: voce.rip, tipo: 'sali', testo: `L’ultima volta tutte le serie pulite a ${fmt(kg)} kg: sali a ${fmt(nuovo)} kg.` }
+    } else if (fermo) {
+      c = { kg, rip: Math.max(5, voce.rip - 2), tipo: 'fermo', testo: `Fermo a ${fmt(kg)} kg da 3 sedute: oggi fai ${voce.serie + 1} serie da ${Math.max(5, voce.rip - 2)}, poi riprova lo schema normale.` }
+    } else {
+      c = { kg, rip: voce.rip, tipo: 'resta', testo: `Resta a ${fmt(kg)} kg finché fai ${voce.rip} ${unita} in tutte le serie.` }
+    }
+  }
+  if (leggera && c.kg > 0) {
+    const kg = arrotonda(c.kg * 0.85)
+    return { kg, rip: c.rip, tipo: 'leggera', testo: `Oggi sei stanco: allenamento leggero a ${fmt(kg)} kg, una serie in meno. Conta più esserci che spingere.` }
+  }
+  return c
+}
+
+const fmt = (n: number) => (Math.round(n * 100) / 100).toLocaleString('it-IT')
+
+/** Le serie da mostrare oggi per un esercizio, già compilate col consiglio. */
+export function serieProposte(e: Esercizio, voce: VocePiano, c: Consiglio, conRiscaldamento: boolean, leggera = false): Serie[] {
+  const n = Math.max(1, voce.serie - (leggera ? 1 : 0) + (c.tipo === 'fermo' ? 1 : 0))
+  const lavoro = Array.from({ length: n }, () => ({ kg: c.kg, rip: c.rip, fatta: false }))
+  return [...(conRiscaldamento && e.attrezzo !== 'corpo libero' ? riscaldamento(c.kg) : []), ...lavoro]
+}
+
+/** I record: miglior peso, miglior massimale stimato e quando. */
+export function record(storico: Seduta[]) {
+  let kg = 0
+  let rm = 0
+  let quando = ''
+  for (const s of storico) {
+    const k = kgMassimo(s)
+    if (k > kg) {
+      kg = k
+      quando = s.data
+    }
+    rm = Math.max(rm, massimaleSeduta(s))
+  }
+  return { kg, massimale: rm, quando }
+}

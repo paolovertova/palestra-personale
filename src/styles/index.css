@@ -1,0 +1,151 @@
+@import 'tailwindcss';
+
+/* Il tema si attiva con [data-theme] su <html> (niente light-dark(): non funziona sui Safari meno recenti). */
+:root,
+[data-theme='dark'] {
+  --bg: #0e1012;
+  --s1: #16191c;
+  --s2: #1e2226;
+  --s3: #272c31;
+  --line: #2a2f35;
+  --ink: #eef0f2;
+  --mut: #99a0a8;
+  --acc: #5cc8ff;
+  --acc-ink: #00243d;
+  --acct: #5cc8ff;
+  --ombra: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 10px 30px rgb(0 0 0 / 0.35);
+  color-scheme: dark;
+}
+[data-theme='light'] {
+  --bg: #f2f3f5;
+  --s1: #ffffff;
+  --s2: #e8eaee;
+  --s3: #dadee4;
+  --line: #dde0e5;
+  --ink: #15171a;
+  --mut: #5b6068;
+  --acc: #5cc8ff;
+  --acc-ink: #00243d;
+  --acct: #0a6aa8;
+  --ombra: 0 1px 2px rgb(0 0 0 / 0.05), 0 8px 24px rgb(0 0 0 / 0.06);
+  color-scheme: light;
+}
+
+/* Colori delle figure degli esercizi */
+:root,
+[data-theme='dark'] {
+  --fig: #eef1f4;
+  --fig2: #c3cad3;
+  --fig-bordo: #0b0e11;
+  --fig-mac: #6f7a87;
+  --fig-muro: #2b3138;
+  --fig-sfondo: #123349;
+  --fig-corpo: #323a44;
+  --fig-musc: #46505c;
+  --corsa: #ff8a4c;
+  --corsa-ink: #2a1003;
+  --corsa-bg: #3d2316;
+  --rosso: #ff5d5f;
+}
+[data-theme='light'] {
+  --fig: #ffffff;
+  --fig2: #dfe4ea;
+  --fig-bordo: #1d2630;
+  --fig-mac: #7d8794;
+  --fig-muro: #c9cfd6;
+  --fig-sfondo: #d9eefc;
+  --fig-corpo: #cfd5dc;
+  --fig-musc: #b5bdc7;
+  --corsa: #d9480f;
+  --corsa-ink: #ffffff;
+  --corsa-bg: #ffe6d8;
+  --rosso: #d92d20;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-s1: var(--s1);
+  --color-s2: var(--s2);
+  --color-s3: var(--s3);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-mut: var(--mut);
+  --color-acc: var(--acc);
+  --color-acc-ink: var(--acc-ink);
+  --color-acct: var(--acct);
+  --color-corsa: var(--corsa);
+  --color-corsa-ink: var(--corsa-ink);
+  --color-corsa-bg: var(--corsa-bg);
+  --color-rosso: var(--rosso);
+  --color-fig-sfondo: var(--fig-sfondo);
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-titolo: 'Inter Tight Variable', 'Inter Tight', 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --shadow-card: var(--ombra);
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+body {
+  font-family: var(--font-sans);
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-titolo);
+  letter-spacing: -0.02em;
+}
+:focus-visible {
+  outline: 2px solid var(--acct);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+/* Margini sicuri per iPhone/iPad in modalità app (notch e barra home) */
+.pb-sicuro {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+.pt-sicuro {
+  padding-top: env(safe-area-inset-top);
+}
+/* Le figure degli esercizi riempiono il riquadro */
+.figura svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.mappa svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.mappa text {
+  font-size: 13px;
+  fill: var(--mut);
+}
+.punto-pensa {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mut, currentColor);
+  animation: punto-pensa 0.9s infinite ease-in-out;
+}
+@keyframes punto-pensa {
+  0%, 100% { opacity: 0.3; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .punto-pensa { animation: none; }
+}
