@@ -117,28 +117,59 @@ const RE_GIORNO = /^\s*(?:luned[iì]|marted[iì]|mercoled[iì]|gioved[iì]|vener
 const RE_SCHEDA = /^\s*(?:giorno|day|scheda|allenamento|workout|seduta|sessione|session)\s*(?!di\b|de\b|del)([a-z0-9]{1,2})\b/i
 
 function corsaDa(t: string): { km: number; minuti?: number } | undefined {
-  const km = t.match(/(\d+(?:[.,]\d+)?)\s*km\b/i)
+  const km = t.match(/(\d+(?:[.,]\d+)?)\s*km\b(?!\s*\/)/i) ?? t.match(/(\d+(?:[.,]\d+)?)\s*km\b/i)
   if (!km) return undefined
-  let minuti: number | undefined
-  const orario = t.match(/\b(?:(\d+):)?(\d{1,2}):(\d{2})\b/)
-  if (orario) minuti = (orario[1] ? Number(orario[1]) * 60 : 0) + Number(orario[2]) + Number(orario[3]) / 60
-  const min = t.match(/(\d+(?:[.,]\d+)?)\s*(?:min|minuti|')\b/i)
-  if (!minuti && min) minuti = num(min[1])
-  return { km: num(km[1]), minuti }
+  return { km: num(km[1]), minuti: minutiCorsa(t, num(km[1])) }
 }
+
+/** La durata di una corsa: «31:20», «1:02:30», «30'», «30 min», oppure dal ritmo («8:10/km»). */
+export function minutiCorsa(t: string, km: number): number | undefined {
+  const min = t.match(/(\d+(?:[.,]\d+)?)\s*(?:min\b|minuti\b|['’](?!\s*\d))/i)
+  if (min) return num(min[1])
+  const ritmo = /(\d{1,2}):(\d{2})\s*(?:min)?\s*\/\s*km/i
+  const senzaRitmo = t.replace(new RegExp(ritmo.source, 'gi'), ' ')
+  const orario = senzaRitmo.match(/\b(?:(\d+):)?(\d{1,2}):(\d{2})\b/)
+  if (orario) return (orario[1] ? Number(orario[1]) * 60 : 0) + Number(orario[2]) + Number(orario[3]) / 60
+  const r = t.match(ritmo)
+  if (r && km > 0) return Math.round((Number(r[1]) + Number(r[2]) / 60) * km * 10) / 10
+  return undefined
+}
+
+/** Il peso di una cella «Carico»: «55 kg», «30 kg per lato», «+5 kg», «60»; niente per «Corpo libero». */
+function kgCella(t: string): number {
+  const r = t.match(/\+?\s*(\d+(?:[.,]\d+)?)\s*kg/i) ?? t.trim().match(/^(\d+(?:[.,]\d+)?)$/)
+  return r ? num(r[1]) : 0
+}
+
+/** Le serie fatte scritte in una cella: «4 x 8», «9, 8, 7», «2 serie: 8 + 8». */
+function serieCella(t: string, kg: number): { kg: number; rip: number }[] {
+  const s = trovaSchema(t)
+  if (s) return Array.from({ length: s.serie }, () => ({ kg, rip: s.rip }))
+  const elenco = t.replace(/^\s*\d+\s*serie\s*:?/i, '').match(/^\s*(\d+(?:\s*[,+/;]\s*\d+)+)/)
+  if (elenco) return elenco[1].split(/[,+/;]/).map((x) => ({ kg, rip: Number(x.trim()) }))
+  return []
+}
+
+/** Toglie le parentesi dal nome: «Calf raise lenti (2" su, 3" giù)» → «Calf raise lenti». */
+const pulisciNome = (t: string) => t.replace(/\([^)]*\)?/g, '').replace(/\s+/g, ' ').replace(/[,;:–—-]\s*$/, '').trim()
+
+/** Una riga di testo che sembra una frase di spiegazione, non un esercizio. */
+const sembraFrase = (tutta: string, nome: string, riga = tutta.replace(/^\s*\d+[.)]\s*/, '')) => riga.length > 90 || nome.length > 45 || /[:.]/.test(nome) || /\.\s+[A-ZÀ-Ù]/.test(riga)
 
 /* ---------- intestazioni delle tabelle ---------- */
 
-type Colonna = 'data' | 'esercizio' | 'serie' | 'rip' | 'kg' | 'km' | 'tempo' | 'recupero' | 'giorno' | 'peso' | 'vita'
+type Colonna = 'data' | 'esercizio' | 'schema' | 'blocco' | 'serie' | 'rip' | 'kg' | 'km' | 'tempo' | 'recupero' | 'giorno' | 'peso' | 'vita'
 
 const PAROLE: [Colonna, RegExp][] = [
   ['data', /^(data|date|quando)/],
   ['esercizio', /^(esercizi|exercise|movimento|nome)/],
+  ['schema', /^(serie ?x ?rip|serie e rip|serie per rip|sets ?x ?reps|schema|serie rip)/],
+  ['blocco', /^(blocco|block|ordine)$/],
   ['serie', /^(serie|set|sets|n serie)$/],
   ['rip', /^(rip|ripetizioni|reps|ripet)/],
   ['kg', /^(kg|carico|peso usato|carichi|weight|load)/],
   ['km', /^(km|distanza|distance)/],
-  ['tempo', /^(tempo|durata|minuti|time|min)$/],
+  ['tempo', /^(tempo|durata|minuti|time|min)\b/],
   ['recupero', /^(rec|recupero|pausa|rest)/],
   ['giorno', /^(giorno|day|seduta|scheda)$/],
   ['peso', /^(peso corporeo|peso|body ?weight)$/],
@@ -146,6 +177,8 @@ const PAROLE: [Colonna, RegExp][] = [
 ]
 
 interface Intestazione {
+  /** dati = esercizi, diario, corse; panoramica = «Giorno | cosa si fa»; ignora = tabella che non serve. */
+  tipo: 'dati' | 'panoramica' | 'ignora'
   col: Partial<Record<Colonna, number>>
   /** Colonne che hanno una data come titolo: un allenamento ciascuna. */
   date: { indice: number; data: string }[]
@@ -167,7 +200,12 @@ function leggiIntestazione(celle: Riga): Intestazione | undefined {
   if (col.peso !== undefined && col.esercizio !== undefined && col.kg === undefined) [col.kg, col.peso] = [col.peso, undefined]
   const n = Object.keys(col).length
   const utile = (col.esercizio !== undefined && (n >= 2 || date.length > 0)) || (col.data !== undefined && (col.km !== undefined || col.peso !== undefined))
-  return utile ? { col, date } : undefined
+  if (utile) return { tipo: 'dati', col, date }
+  const piene = celle.filter((c) => c.trim())
+  if (col.giorno !== undefined && piene.length >= 2) return { tipo: 'panoramica', col, date }
+  // tre o più titoli senza numeri: è una tabella che non so usare (la salto tutta)
+  if (piene.length >= 3 && piene.every((c) => !/\d/.test(c.replace(/\([^)]*\)/g, '')) && c.length <= 40)) return { tipo: 'ignora', col, date }
+  return undefined
 }
 
 /* ---------- lettura ---------- */
@@ -184,10 +222,15 @@ export function leggiRighe(righe: Riga[], oggi = new Date()): Importazione {
   let ultimaCellaGiorno = ''
   let ultimaData = ''
   let ultimaSerie: Record<string, number> = {}
+  /** Il piano diviso in fasi («Fase 1», «Fase 2»): ogni giorno ricorda la sua. */
+  let fase: number | undefined
+  /** La tabella «Giorno | cosa si fa» (solo la prima): serve per i giorni di corsa e di riposo. */
+  const panoramica: Record<number, string> = {}
+  let panoramiche = 0
   const sedute = new Map<string, SedutaImportata>()
 
   const nuovoGiorno = (nome: string, g?: number) => {
-    giornoAttuale = { nome, giorno: g, tipo: 'palestra', esercizi: [] }
+    giornoAttuale = { nome, giorno: g, tipo: 'palestra', esercizi: [], ...(fase ? { fase } : {}) }
     ris.giorni.push(giornoAttuale)
     modo = 'piano'
     return giornoAttuale
@@ -209,8 +252,11 @@ export function leggiRighe(righe: Riga[], oggi = new Date()): Importazione {
     // 1) intestazione di una tabella
     if (piene.length >= 2) {
       const i = leggiIntestazione(celle)
-      if (i) {
+      // dentro una tabella, «Lunedì | Corsa | Riposo» è una riga, non un nuovo titolo
+      const riga = tab && i?.tipo === 'ignora' && (numeroGiorno(piene[0]) !== undefined || !!trovaData(piene[0], oggi))
+      if (i && !riga) {
         tab = i
+        if (i.tipo === 'panoramica') panoramiche++
         ultimoNome = ''
         ultimaData = ''
         ultimaSerie = {}
@@ -219,13 +265,22 @@ export function leggiRighe(righe: Riga[], oggi = new Date()): Importazione {
     }
 
     // 2) riga di una tabella
+    if (tab && piene.length >= 2 && tab.tipo !== 'dati') {
+      if (tab.tipo === 'panoramica' && panoramiche === 1) {
+        const gi = tab.col.giorno!
+        const d = numeroGiorno(celle[gi] ?? '')
+        const cosa = celle.slice(gi + 1).find(Boolean)
+        if (d !== undefined && cosa && panoramica[d] === undefined) panoramica[d] = cosa
+      }
+      continue
+    }
     if (tab && piene.length >= 2) {
       const c = (k: Colonna) => (tab!.col[k] !== undefined ? (celle[tab!.col[k]!] ?? '') : '')
       const dataCella = c('data') ? trovaData(c('data'), oggi) : undefined
       if (dataCella) ultimaData = dataCella
       const data = c('data') !== '' ? dataCella : ultimaData || undefined
       const nomeCella = c('esercizio')
-      if (nomeCella && !/^\d/.test(nomeCella)) ultimoNome = nomeCella
+      if (nomeCella && !/^\d/.test(nomeCella)) ultimoNome = pulisciNome(nomeCella) || nomeCella
       const nome = nomeCella ? ultimoNome : tab.col.esercizio !== undefined ? ultimoNome : ''
       const giornoCella = c('giorno')
       if (giornoCella && norm(giornoCella) !== ultimaCellaGiorno) {
@@ -235,16 +290,35 @@ export function leggiRighe(righe: Riga[], oggi = new Date()): Importazione {
       }
 
       // corsa o misure
-      const km = c('km') ? num(c('km')) : NaN
+      const km = Number(c('km').replace(',', '.').match(/\d+(?:\.\d+)?/)?.[0] ?? NaN)
       if (data && km > 0) {
-        const t = corsaDa(`${c('km')} km ${c('tempo')}${/:/.test(c('tempo')) ? '' : ' min'}`)
-        if (t?.minuti) ris.corse.push({ data, km, minuti: t.minuti, tipo: tipoCorsa(testo) })
+        const t = c('tempo')
+        const minuti = minutiCorsa(/^\s*\d+(?:[.,]\d+)?\s*$/.test(t) ? `${t} min` : t, km)
+        if (minuti) ris.corse.push({ data, km, minuti, tipo: tipoCorsa(testo) })
         continue
       }
       const peso = c('peso') ? num(c('peso')) : NaN
       if (data && (peso > 0 || num(c('vita')) > 0)) {
         ris.misure.push({ data, ...(peso > 0 ? { peso } : {}), ...(num(c('vita')) > 0 ? { vita: num(c('vita')) } : {}) })
         if (!nome) continue
+      }
+
+      if (nome && tab.col.schema !== undefined) {
+        // colonne «Serie x rip.» e «Carico» (come nelle schede fatte con Claude)
+        const sc = c('schema')
+        const kg = kgCella(c('kg'))
+        if (data) {
+          const s = serieCella(sc, kg)
+          if (s.length) fatte(data, nome, s)
+          continue
+        }
+        const schema = trovaSchema(sc)
+        const serie = schema?.serie ?? (Number(sc.match(/^\s*(\d+)/)?.[1]) || 3)
+        const rip = schema?.rip ?? (Number(nomeCella.match(/(\d+)\s*rip/i)?.[1]) || 8)
+        const rec = c('recupero') ? trovaRecupero(`rec ${c('recupero')}`) : undefined
+        const ss = c('blocco').trim().match(/^([A-Z])\d+$/i)
+        voce({ nome, serie: Math.min(10, serie), rip, ...(kg ? { kg } : {}), ...(rec ? { recupero: rec } : {}), ...(ss ? { superserie: ss[1].toUpperCase() } : {}) })
+        continue
       }
 
       if (nome) {
@@ -285,10 +359,16 @@ export function leggiRighe(righe: Riga[], oggi = new Date()): Importazione {
     }
 
     // 3) righe di testo
+    const nuovaFase = testo.match(/^\s*(?:fase|phase|mesociclo)\s*(\d+)\b/i)
+    if (nuovaFase) {
+      fase = Number(nuovaFase[1])
+      giornoAttuale = null
+      continue
+    }
     const data = trovaData(testo, oggi)
     const schema = trovaSchema(testo)
     const corsa = corsaDa(testo)
-    const titolo = RE_GIORNO.test(testo) || RE_SCHEDA.test(testo)
+    const titolo = (RE_GIORNO.test(testo) || RE_SCHEDA.test(testo)) && testo.length <= 80 && !/^\s*\S+\s+(?:e|ed)\s/i.test(testo)
 
     if (data && (titolo || testo.replace(/[^a-zà-ù]/gi, '').length < 25) && !schema && !trovaSerieFatte(testo).length && !corsa) {
       dataAttuale = data
@@ -303,9 +383,9 @@ export function leggiRighe(righe: Riga[], oggi = new Date()): Importazione {
       const g = numeroGiorno(testo.trim())
       const resto = testo.replace(RE_GIORNO, '').replace(/^[\s:–—\-|]+/, '').trim()
       const nome = resto && !RE_SCHEDA.test(testo) ? resto : testo.replace(/[:\s–—-]+$/, '').trim()
-      const gi = nuovoGiorno(nome.slice(0, 40), g)
+      const gi = nuovoGiorno(nome.slice(0, 60), g)
       const n = norm(testo)
-      if (/ripos|rest|off\b|libero/.test(n)) gi.tipo = 'riposo'
+      if (/\b(riposo|rest|off)\b/.test(n)) gi.tipo = 'riposo'
       else if (/cors|run/.test(n)) {
         gi.tipo = 'corsa'
         gi.corsa = { tipo: tipoCorsa(testo) ?? 'facile', km: corsa?.km ?? 5 }
@@ -324,12 +404,12 @@ export function leggiRighe(righe: Riga[], oggi = new Date()): Importazione {
       }
       const s = trovaSerieFatte(testo)
       const nome = nomeEsercizio(testo)
-      if (s.length && nome.length >= 2) fatte(dataAttuale, nome, s)
+      if (s.length && nome.length >= 2 && !sembraFrase(testo, nome)) fatte(dataAttuale, nome, s)
       continue
     }
     if (schema) {
-      const nome = nomeEsercizio(testo)
-      if (nome.length < 2) continue
+      const nome = pulisciNome(nomeEsercizio(testo))
+      if (nome.length < 2 || sembraFrase(testo, nome)) continue
       const kg = testo.match(RE_KG) ?? testo.match(/[@]\s*(\d+(?:[.,]\d+)?)/)
       const rec = trovaRecupero(testo)
       const ss = testo.match(/\b(?:superserie|ss|super)\s*([a-c])\b/i)
@@ -339,6 +419,21 @@ export function leggiRighe(righe: Riga[], oggi = new Date()): Importazione {
 
   ris.sedute = [...sedute.values()].filter((s) => s.serie.length)
   ris.giorni = ris.giorni.filter((g) => g.esercizi.length || g.tipo !== 'palestra')
+
+  // dalla tabella «Giorno | cosa si fa»: corsa e riposo nei giorni che la scheda non spiega a parte
+  const fasi = ris.giorni.map((g) => g.fase).filter((f): f is number => f !== undefined)
+  const prima = fasi.length ? Math.min(...fasi) : undefined
+  const coperti = new Set(ris.giorni.filter((g) => g.fase === prima || g.fase === undefined).map((g) => g.giorno))
+  for (const [k, cosa] of Object.entries(panoramica)) {
+    const d = Number(k)
+    if (coperti.has(d)) continue
+    const n = norm(cosa)
+    const base = { nome: cosa.slice(0, 60), giorno: d, esercizi: [], ...(prima ? { fase: prima } : {}) }
+    if (/\b(riposo|rest|off)\b/.test(n)) ris.giorni.push({ ...base, nome: 'Riposo', tipo: 'riposo' })
+    else if (/cors|run/.test(n)) ris.giorni.push({ ...base, tipo: 'corsa', corsa: { tipo: tipoCorsa(cosa) ?? 'facile', km: corsaDa(cosa)?.km ?? 5 } })
+    else if (/mobil|stretch|yoga/.test(n)) ris.giorni.push({ ...base, tipo: 'mobilita' })
+  }
+  ris.giorni.sort((a, b) => (a.fase ?? 0) - (b.fase ?? 0) || (a.giorno ?? 9) - (b.giorno ?? 9))
   return ris
 }
 

@@ -18,7 +18,7 @@ import { promemoriaIcs } from '../lib/strumenti/calendario'
 import { useImpostazioni } from '../store/impostazioni'
 
 const campo = 'min-h-11 rounded-xl border border-line bg-s1 px-3'
-const SUPERSERIE = ['', 'A', 'B', 'C']
+const SUPERSERIE = ['', 'A', 'B', 'C', 'D', 'E']
 
 export default function Piano() {
   const piano = useLiveQuery(leggiPiano, [])
@@ -47,12 +47,12 @@ export default function Piano() {
     <>
       <IntestazionePagina titolo="Il mio piano" sottotitolo="La tua settimana tipo: tocca un giorno per cambiarlo." />
 
-      <Card className="mb-4 flex flex-wrap items-center gap-3">
-        <div className="min-w-0 flex-1">
+      <Card className="mb-4 grid grid-cols-1 items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="min-w-0">
           <p className="font-titolo text-lg font-bold">Hai già un piano?</p>
           <p className="text-[15px] text-mut">Importalo da Excel, PDF, testo o dalla chat dove l'hai fatto, con tutto quello che hai segnato finora.</p>
         </div>
-        <Link to="/piano/importa" className={classiBottone('primario')}>
+        <Link to="/piano/importa" className={clsx(classiBottone('primario'), 'justify-self-start')}>
           <FileUp aria-hidden="true" /> Importa il tuo piano
         </Link>
       </Card>
@@ -62,9 +62,9 @@ export default function Piano() {
           <li key={i}>
             <Card className={clsx('p-0', aperto === i && 'md:col-span-2')}>
               <button type="button" aria-expanded={aperto === i} onClick={() => setAperto(aperto === i ? null : i)} className="flex w-full items-center gap-3 p-4 text-left">
-                <span className="w-24 shrink-0 font-semibold">{NOMI_GIORNI[i]}</span>
+                <span className="w-[86px] shrink-0 font-semibold sm:w-24">{NOMI_GIORNI[i]}</span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-titolo text-lg font-bold">{g.nome}</span>
+                  <span className="line-clamp-2 block font-titolo text-lg leading-snug font-bold">{g.nome}</span>
                   <span className="block truncate text-sm text-mut">{riassunto(g, routine.find((r) => r.id === g.routine)?.nome)}</span>
                 </span>
                 <span className="text-sm font-semibold text-acct">{aperto === i ? 'Chiudi' : 'Modifica'}</span>

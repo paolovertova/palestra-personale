@@ -20,6 +20,8 @@ export interface GiornoImportato {
   tipo: TipoGiorno
   esercizi: VoceImportata[]
   corsa?: { tipo: TipoCorsa; km: number }
+  /** Se la scheda è divisa in fasi (1, 2…): si parte dalla prima. */
+  fase?: number
 }
 
 export interface SedutaImportata {

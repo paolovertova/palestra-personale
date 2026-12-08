@@ -73,7 +73,67 @@ export function leggiCsv(t: string): Riga[] {
   return righe
 }
 
-/** Il testo di un PDF, riga per riga; le colonne lontane diventano celle diverse. */
+interface Pezzo {
+  t: string
+  x: number
+  y: number
+  w: number
+  h: number
+}
+interface RigaPdf {
+  celle: { t: string; x: number }[]
+  y: number
+  h: number
+}
+
+/** Raggruppa i pezzi di testo di una pagina in righe e celle (uno spazio grande separa due colonne). */
+export function righeDaPezzi(pezzi: Pezzo[]): RigaPdf[] {
+  const righe: RigaPdf[] = []
+  const ordinati = [...pezzi].sort((a, b) => b.y - a.y || a.x - b.x)
+  let gruppo: Pezzo[] = []
+  const chiudi = () => {
+    if (!gruppo.length) return
+    gruppo.sort((a, b) => a.x - b.x)
+    const celle: { t: string; x: number }[] = []
+    let fine = -Infinity
+    for (const g of gruppo) {
+      if (celle.length && g.x - fine < g.h * 1.2) celle[celle.length - 1].t += (g.x - fine > g.h * 0.15 ? ' ' : '') + g.t
+      else celle.push({ t: g.t, x: g.x })
+      fine = g.x + g.w
+    }
+    righe.push({ celle: celle.map((c) => ({ ...c, t: c.t.trim() })), y: gruppo[0].y, h: gruppo[0].h })
+    gruppo = []
+  }
+  for (const pz of ordinati) {
+    if (gruppo.length && Math.abs(gruppo[0].y - pz.y) > pz.h / 2) chiudi()
+    gruppo.push(pz)
+  }
+  chiudi()
+  return unisciACapo(righe)
+}
+
+/**
+ * Nelle tabelle dei PDF il testo lungo va a capo dentro la cella: la riga sotto ha meno celle,
+ * è molto vicina e ogni pezzo sta sotto una colonna della riga sopra. Quei pezzi tornano nella loro cella.
+ */
+function unisciACapo(righe: RigaPdf[]): RigaPdf[] {
+  const ris: RigaPdf[] = []
+  for (const r of righe) {
+    const sopra = ris[ris.length - 1]
+    const vicina = sopra && sopra.y - r.y <= r.h * 1.5
+    const allineata = sopra && r.celle.every((c) => sopra.celle.some((s) => Math.abs(s.x - c.x) <= 3))
+    if (sopra && vicina && allineata && sopra.celle.length >= 2 && r.celle.length < sopra.celle.length) {
+      for (const c of r.celle) {
+        const s = sopra.celle.find((x) => Math.abs(x.x - c.x) <= 3)!
+        s.t = `${s.t} ${c.t}`
+      }
+      sopra.y = r.y
+    } else ris.push({ ...r, celle: r.celle.map((c) => ({ ...c })) })
+  }
+  return ris
+}
+
+/** Il testo di un PDF, riga per riga e cella per cella. */
 async function leggiPdf(f: File): Promise<Riga[]> {
   const pdfjs = await import('pdfjs-dist')
   const { default: worker } = await import('pdfjs-dist/build/pdf.worker.min.mjs?url')
@@ -81,33 +141,11 @@ async function leggiPdf(f: File): Promise<Riga[]> {
   const doc = await pdfjs.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise
   const righe: Riga[] = []
   for (let p = 1; p <= doc.numPages; p++) {
-    const pagina = await doc.getPage(p)
-    const { items } = await pagina.getTextContent()
+    const { items } = await (await doc.getPage(p)).getTextContent()
     const pezzi = items
       .filter((x): x is typeof x & { str: string; transform: number[]; width: number } => 'str' in x && !!x.str.trim())
       .map((x) => ({ t: x.str, x: x.transform[4], y: x.transform[5], w: x.width, h: Math.abs(x.transform[3]) || 10 }))
-    // stessa altezza (a meno di mezza riga) = stessa riga
-    pezzi.sort((a, b) => b.y - a.y || a.x - b.x)
-    let gruppo: typeof pezzi = []
-    const chiudi = () => {
-      if (!gruppo.length) return
-      gruppo.sort((a, b) => a.x - b.x)
-      const celle: string[] = []
-      let fine = -Infinity
-      for (const g of gruppo) {
-        // uno spazio grande (più di 2 caratteri) separa due colonne
-        if (celle.length && g.x - fine < g.h * 1.2) celle[celle.length - 1] += (g.x - fine > g.h * 0.15 ? ' ' : '') + g.t
-        else celle.push(g.t)
-        fine = g.x + g.w
-      }
-      righe.push(celle.map((c) => c.trim()))
-      gruppo = []
-    }
-    for (const pz of pezzi) {
-      if (gruppo.length && Math.abs(gruppo[0].y - pz.y) > pz.h / 2) chiudi()
-      gruppo.push(pz)
-    }
-    chiudi()
+    for (const r of righeDaPezzi(pezzi)) righe.push(r.celle.map((c) => c.t))
     righe.push([])
   }
   return righe

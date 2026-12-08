@@ -100,13 +100,18 @@ const DISTRIBUZIONE: Record<number, number[]> = {
 
 /** Il giorno della settimana per ogni giorno importato (null = non usarlo). */
 export function giorniIniziali(giorni: GiornoImportato[]): (number | null)[] {
+  // con più fasi si parte dalla prima: le altre si possono scegliere a mano
+  const fasi = giorni.map((g) => g.fase).filter((f): f is number => f !== undefined)
+  const prima = fasi.length ? Math.min(...fasi) : undefined
   const presi = new Set<number>()
+  const fuori = (g: GiornoImportato) => prima !== undefined && g.fase !== undefined && g.fase !== prima
   const ris: (number | null)[] = giorni.map((g) => {
+    if (fuori(g)) return null
     if (g.giorno === undefined || presi.has(g.giorno)) return null
     presi.add(g.giorno)
     return g.giorno
   })
-  const senza = ris.map((x, i) => (x === null ? i : -1)).filter((i) => i >= 0)
+  const senza = ris.map((x, i) => (x === null && !fuori(giorni[i]) && giorni[i].giorno === undefined ? i : -1)).filter((i) => i >= 0)
   const liberi = [0, 1, 2, 3, 4, 5, 6].filter((d) => !presi.has(d))
   const schema = (DISTRIBUZIONE[senza.length] ?? []).filter((d) => liberi.includes(d))
   senza.forEach((i, k) => (ris[i] = schema[k] ?? liberi.filter((d) => !ris.includes(d))[0] ?? null))

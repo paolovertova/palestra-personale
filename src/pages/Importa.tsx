@@ -238,6 +238,9 @@ function Anteprima({
           </Card>
           {piano && (
             <>
+              {i.giorni.some((g) => g.fase !== undefined && g.fase > Math.min(...i.giorni.map((x) => x.fase ?? 99))) && (
+                <p className="mb-3 text-[15px] text-mut">La scheda ha più fasi: parto dalla prima. Quando arriva il momento, torna qui e scegli i giorni della fase dopo.</p>
+              )}
               <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {i.giorni.map((g, k) => {
                   const doppio = settimana[k] !== null && settimana.filter((x) => x === settimana[k]).length > 1
@@ -259,6 +262,7 @@ function Anteprima({
                             <option value="">Non usare</option>
                           </select>
                           <span className="min-w-0 flex-1 font-titolo text-lg font-bold">{g.nome}</span>
+                          {g.fase !== undefined && <span className="rounded-full bg-s3 px-2 py-0.5 text-xs font-semibold">Fase {g.fase}</span>}
                         </div>
                         {doppio && <p className="text-sm text-rosso">Due allenamenti nello stesso giorno: resta solo l’ultimo.</p>}
                         {g.tipo !== 'palestra' ? (

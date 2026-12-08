@@ -145,3 +145,74 @@ describe('JSON', () => {
     expect(r.misure).toEqual([{ data: '2026-11-01', peso: 79 }])
   })
 })
+
+describe('scheda a fasi con tabelle (come quelle fatte con Claude)', () => {
+  it('panoramica, fasi, superset, carichi e registri', async () => {
+    const { giorniIniziali } = await import('./applica')
+    const righe = [
+      ['Settimana tipo'],
+      ['Giorno', 'Fase 1 (fino al 27 dicembre)', 'Fase 2 (dal 28 dicembre)'],
+      ['Lunedì', 'Corsa facile o ripetute', 'Corsa facile corta'],
+      ['Martedì', 'Palestra: gambe + petto', 'Palestra: trazioni'],
+      ['Mercoledì', 'Riposo', 'Riposo'],
+      [],
+      ["Fase 1: dall'8 al 27 dicembre"],
+      ['Martedì – Gambe + petto'],
+      ['Blocco', 'Esercizio', 'Serie x rip.', 'Carico', 'Recupero'],
+      ['2', 'Leg press', '3 x 10', 'Ne faresti 14-15', "2'"],
+      ['A1', 'Spinte inclinate alla macchina', '3 x 8', '30 kg per lato', '–'],
+      ['A2', 'Calf raise lenti (2" su, 3" giù)', '3 x 15', 'Corpo libero', `1'30"`],
+      ['4', 'Plank', '3 x 40"', '–', "1'"],
+      ['Niente leg extension per ora. Alla chest press, dopo 2 martedì con 4 x 10, sali di 5 kg.'],
+      ['Fase 2: dal 28 dicembre al 24 gennaio'],
+      ['Martedì – Trazioni e dip zavorrati'],
+      ['Blocco', 'Esercizio', 'Serie x rip.', 'Carico', 'Recupero'],
+      ['1', 'Leg press', '3 x 10', 'Stesso carico', "2'"],
+      ['Piano corse'],
+      ['Settimana', 'Lunedì', 'Giovedì', 'Corsa lunga', 'Note'],
+      ['7-13 dicembre', '3 km facili', '–', 'Venerdì 4,5 km', 'Ripete'],
+      ['Registro corse'],
+      ['Data', 'Tipo', 'Distanza', 'Tempo / ritmo', 'Note'],
+      ['Ven 27 novembre', 'Corsa lunga', '4 km', "30' · 7:30/km", 'FC media 150'],
+      ['Lun 7 dicembre', 'Corsa facile', '3,5 km', '8:10/km'],
+      ['Registro carichi'],
+      ['Data', 'Esercizio', 'Carico', 'Serie x rip.', 'Note'],
+      ['Mar 24 nov', 'Leg extension', '35 kg', '9, 8, 7', 'Troppo pesante'],
+      ['Gio 26 nov', 'Curl a martello a scalare', '14 kg poi 8 kg', '2 serie: 8 + 8'],
+      ['Dom 6 dic', 'Trazioni prone zavorrate', '+5 kg', '5 x 4'],
+    ]
+    const r = leggiRighe(righe, oggi)
+    expect(r.giorni.map((g) => [g.giorno, g.tipo, g.fase, g.esercizi.length])).toEqual([
+      [0, 'corsa', 1, 0],
+      [1, 'palestra', 1, 4],
+      [2, 'riposo', 1, 0],
+      [1, 'palestra', 2, 1],
+    ])
+    expect(r.giorni[1].esercizi).toEqual([
+      { nome: 'Leg press', serie: 3, rip: 10, recupero: 120 },
+      { nome: 'Spinte inclinate alla macchina', serie: 3, rip: 8, kg: 30, superserie: 'A' },
+      { nome: 'Calf raise lenti', serie: 3, rip: 15, recupero: 90, superserie: 'A' },
+      { nome: 'Plank', serie: 3, rip: 40, recupero: 60 },
+    ])
+    expect(giorniIniziali(r.giorni)).toEqual([0, 1, 2, null])
+    expect(r.corse).toEqual([
+      { data: '2026-11-27', km: 4, minuti: 30, tipo: 'lunga' },
+      { data: '2026-12-07', km: 3.5, minuti: 28.6, tipo: 'facile' },
+    ])
+    expect(r.sedute.map((s) => [s.data, s.nome, s.serie.map((x) => `${x.kg}x${x.rip}`).join(' ')])).toEqual([
+      ['2026-11-24', 'Leg extension', '35x9 35x8 35x7'],
+      ['2026-11-26', 'Curl a martello a scalare', '14x8 14x8'],
+      ['2026-12-06', 'Trazioni prone zavorrate', '5x4 5x4 5x4 5x4 5x4'],
+    ])
+  })
+
+  it('PDF: il testo andato a capo torna nella sua cella', async () => {
+    const { righeDaPezzi } = await import('./file')
+    const p = (t: string, x: number, y: number) => ({ t, x, y, w: t.length * 5, h: 9.5 })
+    const righe = righeDaPezzi([p('2', 85, 699), p('Leg press', 130, 699), p('3 x 10', 312, 699), p('Ne faresti', 385, 699), p('14-15', 385, 687), p("2'", 459, 699), p('3', 85, 669), p('Chest press', 130, 669)])
+    expect(righe.map((r) => r.celle.map((c) => c.t))).toEqual([
+      ['2', 'Leg press', '3 x 10', 'Ne faresti 14-15', "2'"],
+      ['3', 'Chest press'],
+    ])
+  })
+})
