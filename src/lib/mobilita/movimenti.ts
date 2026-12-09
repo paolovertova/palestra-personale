@@ -8,11 +8,12 @@ export const NOMI_LIVELLO: Record<Livello, string> = { 1: 'Principiante', 2: 'In
  * - dinamico: prima della corsa, a ripetizioni, in movimento (non si tiene la posizione)
  * - statico: dopo la corsa, posizione tenuta a muscoli caldi
  * - mobilita: per articolazioni (anche, caviglie, schiena), in qualsiasi giorno
+ * - palestra: allungamenti tenuti per la parte alta, dopo i pesi
  */
 export interface Movimento {
   id: string
   nome: string
-  tipo: 'dinamico' | 'statico' | 'mobilita'
+  tipo: 'dinamico' | 'statico' | 'mobilita' | 'palestra'
   livello: Livello
   zona: string
   principali: string[]
@@ -63,6 +64,20 @@ export const MOVIMENTI: Movimento[] = [
   { id: 'piccione', nome: 'Piccione', tipo: 'statico', livello: 3, zona: 'Glutei e anche', principali: ['glutei', 'flessori dell’anca'], modello: 'piccione', secondi: 45, perLato: true,
     passi: ['Da quadrupedia, porta un ginocchio avanti tra le mani, stinco di traverso.', 'Distendi l’altra gamba indietro.', 'Scendi col busto finché senti il gluteo.'], attenzione: 'Se il ginocchio fa male torna alla figura 4.' },
 
+  // ---------- dopo la palestra: stretching per la parte alta ----------
+  { id: 'appeso', nome: 'Appeso alla sbarra', tipo: 'palestra', livello: 1, zona: 'Dorsali e spalle', principali: ['dorsali', 'spalle'], modello: 'appeso', secondi: 20,
+    passi: ['Prendi la sbarra un po’ più larga delle spalle e lasciati appendere, piedi che sfiorano terra se serve.', 'Spalle rilassate, lascia allungare i fianchi.', 'Respira lento.'], attenzione: 'Ottimo dopo le trazioni. Se le mani cedono, scendi prima.' },
+  { id: 'petto-muro', nome: 'Petto al muro', tipo: 'palestra', livello: 1, zona: 'Petto e spalla davanti', principali: ['petto', 'spalle'], modello: 'pettoMuro', secondi: 30, perLato: true,
+    passi: ['Di fianco al muro (o a un montante), braccio teso all’indietro, mano all’altezza della spalla.', 'Ruota piano il busto dalla parte opposta finché senti tirare il petto.'], attenzione: 'Niente strappi: se senti la spalla davanti pizzicare, abbassa la mano.' },
+  { id: 'spalla-incrociata', nome: 'Spalla incrociata', tipo: 'palestra', livello: 1, zona: 'Spalla dietro', principali: ['spalle'], modello: 'spallaIncrociata', secondi: 30, perLato: true,
+    passi: ['Porta un braccio teso davanti al petto, verso la spalla opposta.', 'Con l’altra mano tiralo piano sopra il gomito.'], attenzione: 'Spalle basse, lontane dalle orecchie.' },
+  { id: 'tricipite', nome: 'Tricipite dietro la testa', tipo: 'palestra', livello: 1, zona: 'Tricipiti', principali: ['tricipiti'], modello: 'tricipiteTesta', secondi: 30, perLato: true,
+    passi: ['Alza un braccio e piega il gomito: la mano scende dietro la nuca.', 'Con l’altra mano spingi piano il gomito verso la testa.'], attenzione: 'Schiena dritta, non inarcarla.' },
+  { id: 'bicipiti-muro', nome: 'Bicipiti al muro', tipo: 'palestra', livello: 2, zona: 'Bicipiti e avambracci', principali: ['bicipiti', 'avambracci'], modello: 'pettoMuro', secondi: 30, perLato: true,
+    passi: ['Di fianco al muro, braccio teso indietro a metà altezza, pollice in giù e palmo contro il muro.', 'Ruota il busto dalla parte opposta finché senti tirare il bicipite.'], attenzione: 'Gomito teso ma non bloccato.' },
+  { id: 'dorsali-laterale', nome: 'Allungamento laterale', tipo: 'palestra', livello: 3, zona: 'Dorsali e fianchi', principali: ['dorsali'], modello: 'laterale', secondi: 30, perLato: true,
+    passi: ['In piedi, gambe incrociate, un braccio sopra la testa.', 'Piegati di lato dalla parte opposta, allungando il braccio in alto e in fuori.'], attenzione: 'Il bacino resta fermo, non ruotare il busto.' },
+
   // ---------- mobilità ----------
   { id: 'gatto-mucca', nome: 'Gatto e mucca', tipo: 'mobilita', livello: 1, zona: 'Schiena', principali: ['lombari', 'schiena'], modello: 'gattoMucca', ripetizioni: 10,
     passi: ['A quattro zampe, mani sotto le spalle.', 'Inspirando inarca la schiena e guarda avanti.', 'Espirando arrotondala e guarda l’ombelico.'], attenzione: 'Movimento lento, segui il respiro.' },
@@ -82,7 +97,7 @@ export const MOVIMENTI: Movimento[] = [
     passi: ['Affondo lungo, mano opposta a terra.', 'Ruota il busto e porta l’altro braccio al cielo.', 'Torna, cambia lato.'], attenzione: 'Ottimo anche come riscaldamento completo.' },
 ]
 
-export const NOMI_TIPO = { dinamico: 'Prima della corsa', statico: 'Dopo la corsa', mobilita: 'Mobilità' } as const
+export const NOMI_TIPO = { dinamico: 'Prima della corsa', statico: 'Dopo la corsa', palestra: 'Dopo la palestra', mobilita: 'Mobilità' } as const
 
 export interface Routine {
   id: string
@@ -100,9 +115,12 @@ export function routinePronte(): Routine[] {
     dinamico: 'Riscaldamento in movimento: muscoli caldi e articolazioni sciolte prima di correre.',
     statico: 'Allungamenti tenuti a muscoli caldi, subito dopo la corsa.',
     mobilita: 'Per anche, caviglie e schiena: va bene nei giorni di riposo o la sera.',
+    palestra: 'Allungamenti tenuti a fine allenamento: parte alta, più le gambe che hai usato.',
   }
+  // dopo la palestra servono anche le gambe: quadricipiti, femorali, glutei e schiena
+  const gambe: Record<Livello, string[]> = { 1: ['quadricipite', 'femorali-seduto', 'bambino'], 2: ['quadricipite', 'femorali-seduto', 'figura4', 'bambino'], 3: ['quadricipite', 'femorali-seduto', 'figura4', 'bambino'] }
   const out: Routine[] = []
-  for (const tipo of ['dinamico', 'statico', 'mobilita'] as const)
+  for (const tipo of ['dinamico', 'statico', 'palestra', 'mobilita'] as const)
     for (const livello of [1, 2, 3] as Livello[])
       out.push({
         id: `${tipo}-${livello}`,
@@ -110,10 +128,13 @@ export function routinePronte(): Routine[] {
         descrizione: descr[tipo],
         tipo,
         livello,
-        movimenti: MOVIMENTI.filter((m) => m.tipo === tipo && m.livello <= livello)
-          // lo skip è l'ultimo del riscaldamento: alza i battiti appena prima di partire
-          .sort((a, b) => (a.id === 'skip' ? 1 : b.id === 'skip' ? -1 : 0))
-          .map((m) => m.id),
+        movimenti: [
+          ...MOVIMENTI.filter((m) => m.tipo === tipo && m.livello <= livello)
+            // lo skip è l'ultimo del riscaldamento: alza i battiti appena prima di partire
+            .sort((a, b) => (a.id === 'skip' ? 1 : b.id === 'skip' ? -1 : 0))
+            .map((m) => m.id),
+          ...(tipo === 'palestra' ? gambe[livello] : []),
+        ],
       })
   return out
 }

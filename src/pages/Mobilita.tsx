@@ -21,6 +21,7 @@ const TIPI = Object.keys(NOMI_TIPO) as Movimento['tipo'][]
 const SPIEGA: Record<Movimento['tipo'], string> = {
   dinamico: '5–8 minuti in movimento prima di correre: niente allungamenti tenuti a muscoli freddi.',
   statico: 'Subito dopo la corsa, a muscoli caldi: ogni posizione tenuta respirando con calma.',
+  palestra: 'A fine allenamento, a muscoli caldi: petto, spalle, braccia e schiena, più le gambe.',
   mobilita: 'Per anche, caviglie e schiena: nei giorni di riposo o la sera, 10–15 minuti.',
 }
 
@@ -52,14 +53,14 @@ export default function Mobilita() {
         </div>
       </Card>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {TIPI.map((tipo) => {
           const r = routine.find((x) => x.id === `${tipo}-${livello}`)!
           return (
             <Card key={tipo} className="grid content-start gap-3">
               <div>
                 <p className="text-[13px] font-semibold tracking-wide text-mut uppercase">{NOMI_TIPO[tipo]}</p>
-                <h2 className="font-titolo text-xl font-bold">{tipo === 'dinamico' ? 'Riscaldamento dinamico' : tipo === 'statico' ? 'Stretching' : 'Mobilità'}</h2>
+                <h2 className="font-titolo text-xl font-bold">{tipo === 'dinamico' ? 'Riscaldamento dinamico' : tipo === 'statico' || tipo === 'palestra' ? 'Stretching' : 'Mobilità'}</h2>
                 <p className="mt-1 text-[15px] text-mut">{SPIEGA[tipo]}</p>
               </div>
               <ul className="grid gap-1.5">

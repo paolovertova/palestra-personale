@@ -222,6 +222,14 @@ export const MODELLI: Record<string, Modello> = {
   },
 
   /* ---------- riscaldamento, stretching e mobilità ---------- */
+  appeso: {
+    attrezzo: () => Ln([50, 20], [170, 20], 6, MAC) + Ln([50, 20], [50, 156], 6, MAC) + Ln([170, 20], [170, 156], 6, MAC),
+    A: { h: [106, 46], s: [104, 66], e: [106, 44], w: [108, 22], hp: [102, 112], k: [104, 136], a: [102, 152], pd: 4, pdy: 4 },
+  },
+  pettoMuro: { attrezzo: () => muro(150), A: con(in_piedi, { h: [96, 36], s: [98, 58], e: [122, 58], w: [146, 56] }) },
+  spallaIncrociata: { A: con(in_piedi, { e: [116, 66], w: [86, 62], e2: [112, 84], w2: [112, 66] }) },
+  tricipiteTesta: { A: con(in_piedi, { e: [106, 16], w: [90, 44], e2: [118, 34], w2: [108, 18] }) },
+  laterale: { A: { h: [116, 40], s: [110, 60], e: [128, 30], w: [144, 14], e2: [96, 82], w2: [92, 102], hp: [98, 104], k: [104, 130], a: [92, 154], k2: [94, 130], a2: [108, 154] } },
   ginocchiaPetto: { A: con(in_piedi, { k: [120, 84], a: [112, 112], e: [112, 72], w: [120, 86], k2: [100, 130], a2: [100, 154] }) },
   calciata: { A: con(in_piedi, { k: [102, 128], a: [78, 108], pd: -2, pdy: 10, e: [112, 74], w: [122, 62], e2: [88, 80], w2: [80, 96], k2: [100, 130], a2: [100, 154] }) },
   slanci: {

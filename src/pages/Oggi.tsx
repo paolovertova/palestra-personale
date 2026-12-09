@@ -34,7 +34,7 @@ import { cosaMigliorare, fattoIl, serieDiGiorni } from '../lib/coach/analisi'
 import { caricaDati, leggiMobilita } from '../lib/coach/dati'
 import { formatoRitmo, NOMI_CORSA, ritmo } from '../lib/corsa/corsa'
 import { trovaEsercizio } from '../lib/esercizi/catalogo'
-import { routinePronte } from '../lib/mobilita/movimenti'
+import { durataRoutine, routinePronte, trovaMovimento } from '../lib/mobilita/movimenti'
 import { tutteLeRoutine } from '../lib/mobilita/routine'
 import { useImpostazioni } from '../store/impostazioni'
 
@@ -246,7 +246,7 @@ function CambiaGiorno({ data, piano, settimana, onChiudi }: { data: string; pian
 
 function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
   const info = useLiveQuery(async () => {
-    const [sedute, storico, leggera, b, foto] = await Promise.all([
+    const [sedute, storico, leggera, b, foto, mob] = await Promise.all([
       db.sedute.where('data').equals(data).toArray(),
       db.sedute
         .where('esercizio')
@@ -255,10 +255,13 @@ function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
       leggiLeggera(data),
       db.benessere.get(data),
       db.foto.where('tipo').equals('esercizio').toArray(),
+      leggiMobilita(),
     ])
-    return { sedute, storico, leggera, b, foto }
+    return { sedute, storico, leggera, b, foto, mob: mob.filter((m) => m.data === data).map((m) => m.routine) }
   }, [data, g])
+  const livello = useImpostazioni((s) => s.livelloMobilita)
   if (!info) return null
+  const stretching = routinePronte().find((r) => r.id === `palestra-${livello}`)!
   const motivo = serveLeggera(info.b)
   const totali = g.esercizi.reduce((t, v) => t + Math.max(1, v.serie - (info.leggera ? 1 : 0)), 0)
   const fatte = info.sedute.reduce((t, s) => t + serieLavoro(s).length, 0)
@@ -342,6 +345,14 @@ function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
           )
         })}
       </ul>
+      <Link to={`/mobilita/${stretching.id}`} className="flex items-center gap-3 rounded-2xl border border-line bg-s1 p-4 shadow-card">
+        <PersonStanding className="size-6 shrink-0 text-acct" aria-hidden="true" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[13px] text-mut">Dopo la palestra · circa {durataRoutine(stretching, trovaMovimento)} min</span>
+          <span className="block font-semibold">Stretching</span>
+        </span>
+        {info.mob.includes(stretching.id) ? <span className="text-sm font-semibold text-acct">Fatto ✓</span> : <ChevronRight className="size-5 text-mut" aria-hidden="true" />}
+      </Link>
     </div>
   )
 }
