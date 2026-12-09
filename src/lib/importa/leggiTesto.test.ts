@@ -257,3 +257,11 @@ it('JSON con le fasi: si parte dalla prima, la seconda arriva da sola', async ()
   expect(giorniIniziali(imp.giorni)).toEqual([1, null])
   expect(faseProssima(imp, '2026-12-09')).toEqual({ fase: 2, dal: '2026-12-28' })
 })
+
+it('riconosce wide chest press, leg curl da seduto e palla medica', () => {
+  expect(riconosci('Wide chest press')).toBe('wide-chest')
+  expect(riconosci('Chest press')).toBe('chest')
+  expect(riconosci('Leg curl da seduto')).toBe('leg-curl-seduto')
+  expect(riconosci('Leg curl')).toBe('leg-curl')
+  expect(riconosci('Slam ball 6 kg')).toBe('palla-medica')
+})

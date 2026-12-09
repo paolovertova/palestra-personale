@@ -13,6 +13,9 @@ export const chiaveNome = (t: string) =>
  * Ogni voce: l'id e i modi in cui si scrive (basta che uno sia contenuto nel nome).
  */
 const SINONIMI: [string, string[]][] = [
+  ['wide-chest', ['wide chest', 'chest press larga', 'chest press presa larga', 'chest larga']],
+  ['leg-curl-seduto', ['leg curl seduto', 'leg curl da seduto', 'seated leg curl', 'femorali seduto', 'femorali da seduto', 'macchina femorali']],
+  ['palla-medica', ['palla medica', 'slam ball', 'medicine ball', 'medball', 'lancio della palla', 'lanci della palla', 'palla a terra']],
   ['leg-raise', ['leg raise', 'alzate gambe', 'sollevamento gambe', 'sollevamenti gambe', 'hanging leg', 'knee raise', 'ginocchia al petto alla sbarra']],
   ['camminata-laterale', ['camminata laterale', 'passi laterali', 'monster walk', 'band walk', 'lateral walk', 'side walk']],
   ['clamshell', ['clamshell', 'clam shell', 'conchiglia']],

@@ -114,6 +114,16 @@ export const ESERCIZI: Esercizio[] = [
   E({ id: 'camminata-laterale', nome: 'Camminata laterale con elastico', gruppo: 'Gambe', principali: ['glutei'], secondari: ['quadricipiti'], modello: 'camminataLaterale', attrezzo: 'corpo libero', kgIniziale: 0,
     passi: ['Elastico sopra le ginocchia o alle caviglie, gambe un po’ piegate.', 'Fai un passo di lato, poi avvicina l’altro piede senza far chiudere le ginocchia.', 'Busto dritto, elastico sempre in tensione.', 'Fai i passi indicati, poi torna dall’altra parte.'],
     errore: 'Ginocchia che cadono verso l’interno.' }),
+  // Aggiunti per la tua palestra
+  E({ id: 'wide-chest', nome: 'Wide chest press', gruppo: 'Petto', principali: ['petto'], secondari: ['spalle', 'tricipiti'], modello: 'chest', attrezzo: 'macchina', kgIniziale: 20,
+    passi: ['Macchina a braccia separate con presa larga: regola il sedile con le maniglie all’altezza del petto.', 'Schiena appoggiata, scapole strette.', 'Spingi avanti senza bloccare i gomiti, sentendo il petto che si stringe.', 'Torna piano finché senti allungare il petto.'],
+    errore: 'Staccare le spalle dallo schienale e fare il salto di peso troppo grande (meglio 2,5 kg per lato alla volta).' }),
+  E({ id: 'leg-curl-seduto', nome: 'Leg curl da seduto', gruppo: 'Gambe', principali: ['femorali'], secondari: ['polpacci'], modello: 'legCurlSeduto', attrezzo: 'macchina', kgIniziale: 25,
+    passi: ['Siediti con la schiena appoggiata e le ginocchia allineate al perno della macchina.', 'Rullo sotto, sopra le caviglie; abbassa il rullo sopra le cosce e tieni le maniglie.', 'Spingi i talloni in basso e indietro fin sotto il sedile.', 'Torna su piano, in 2–3 secondi.'],
+    errore: 'Ginocchia non allineate al perno e risalita veloce.' }),
+  E({ id: 'palla-medica', nome: 'Lanci della palla medica a terra', gruppo: 'Addome', principali: ['addominali'], secondari: ['spalle', 'dorsali'], modello: 'pallaMedica', attrezzo: 'corpo libero', kgIniziale: 6,
+    passi: ['In piedi, piedi larghi come le spalle, palla sopra la testa a braccia tese.', 'Stringi gli addominali e lanciala con forza a terra davanti ai piedi, piegando anche/ginocchia.', 'Riprendila (se rimbalza poco piegati con la schiena dritta) e ripeti.'],
+    errore: 'Piegare la schiena tonda per raccogliere la palla.' }),
 ]
 
 /** Gli esercizi aggiunti da te, nello stesso formato del catalogo. */
