@@ -1,6 +1,6 @@
 import { db, type Corsa, type EsercizioPersonale, type Misure, type Seduta } from '../../db/db'
 import { leggiProgramma, salvaProgramma } from '../allenamento/oggi'
-import { daGiorno, giorno, leggiPiano, lunediDi, salvaPiano, type GiornoPiano, type Piano, type VocePiano } from '../allenamento/piano'
+import { conCambio, daGiorno, giorno, leggiPiano, lunediDi, salvaPiano, type GiornoPiano, type Piano, type VocePiano } from '../allenamento/piano'
 import { settimanaProgramma, type Programma, type SedutaProgramma } from '../corsa/corsa'
 import { chiediGemini } from '../assistente/gemini'
 import { trovaEsercizio } from '../esercizi/catalogo'
@@ -264,7 +264,8 @@ export async function importa(imp: Importazione, s: Scelte): Promise<Risultato> 
         kmDellaSettimana(dopo, attivo, daGiorno(pross.dal))
         prossimo = { dal: pross.dal, nome: `Fase ${pross.fase}`, giorni: dopo }
       }
-      await salvaPiano({ giorni: nuovo, ...(prossimo ? { prossimo } : {}), ...(attuale.cambi ? { cambi: attuale.cambi } : {}) })
+      // i giorni già spostati restano, più quelli scritti nella scheda
+      await salvaPiano(conCambio({ giorni: nuovo, ...(prossimo ? { prossimo } : {}), ...(attuale.cambi ? { cambi: attuale.cambi } : {}) }, imp.cambi ?? {}))
     }
 
     if (s.storico) {

@@ -58,6 +58,8 @@ export interface Importazione {
   giorni: GiornoImportato[]
   /** Se la scheda è divisa in fasi: da che giorno parte ognuna («Fase 2: dal 28 dicembre»). */
   fasi?: Record<number, string>
+  /** Giorni spostati solo per una data: data → giorno del piano da fare (0 = lunedì … 6, 7 = riposo). */
+  cambi?: Record<string, number>
   /** Il piano delle corse settimana per settimana (km diversi ogni settimana). */
   settimaneCorsa: SettimanaCorsa[]
   sedute: SedutaImportata[]
@@ -109,6 +111,7 @@ export const REGOLE_JSON = `Regole:
 - "allenamenti": tutto quello che è stato segnato come fatto, giorno per giorno, con date AAAA-MM-GG e ogni serie con kg e ripetizioni.
   Se è scritto "3x10 a 40 kg" metti tre serie uguali. Se l'anno manca, usa l'anno più recente che non sia nel futuro.
 - Se il piano è diviso in fasi: in ogni giorno di "piano" metti "fase" (1, 2…) e aggiungi "fasi": { "2": "AAAA-MM-GG" } con il giorno in cui parte ogni fase. Altrimenti ometti entrambi.
+- Se solo in certe date si fa un altro giorno del piano (es. scambi per una gara), aggiungi "cambi": { "AAAA-MM-GG": "venerdì" oppure "riposo" }.
 - "programma_corsa": se le corse cambiano di settimana in settimana, una voce per settimana con il lunedì ("settimana_dal") e le corse di quella settimana in ordine di giorno (tipo, km totali compresi riscaldamento e defaticamento, testo breve con cosa fare). Lista vuota se non c'è.
 - "corse": le corse fatte, con km e minuti totali. "misure": peso (kg) e misure (cm) di vita, petto, braccio, coscia, fianchi.
 - Usa liste vuote per le parti che non ci sono. Non inventare dati che non ci sono. Nomi degli esercizi in italiano, come li scriveresti tu.`
@@ -277,5 +280,14 @@ export function daJson(dati: unknown): Importazione {
       if (n && dal) fasi[Math.round(n)] = dal
     }
 
-  return { giorni, ...(Object.keys(fasi).length ? { fasi } : {}), settimaneCorsa, sedute, corse, misure }
+  // «cambi»: { "2026-12-12": "riposo", "2026-12-13": "venerdì" } = solo in quella data si fa un altro giorno del piano
+  const cambi: Record<string, number> = {}
+  if (o.cambi && typeof o.cambi === 'object')
+    for (const [k, v] of Object.entries(o.cambi as Record<string, unknown>)) {
+      const data = dataValida(k)
+      const d = /^ripos/i.test(String(v ?? '').trim()) ? 7 : numeroGiorno(v)
+      if (data && d !== undefined) cambi[data] = d
+    }
+
+  return { giorni, ...(Object.keys(fasi).length ? { fasi } : {}), ...(Object.keys(cambi).length ? { cambi } : {}), settimaneCorsa, sedute, corse, misure }
 }

@@ -265,3 +265,8 @@ it('riconosce wide chest press, leg curl da seduto e palla medica', () => {
   expect(riconosci('Leg curl')).toBe('leg-curl')
   expect(riconosci('Slam ball 6 kg')).toBe('palla-medica')
 })
+
+it('JSON con i giorni spostati per una data', () => {
+  const imp = daJson({ piano: [{ giorno: 'lunedì', nome: 'Corsa', tipo: 'corsa' }], cambi: { '2026-12-12': 'riposo', '2026-12-13': 'venerdì', 'domani': 'lunedì' } })
+  expect(imp.cambi).toEqual({ '2026-12-12': 7, '2026-12-13': 4 })
+})
