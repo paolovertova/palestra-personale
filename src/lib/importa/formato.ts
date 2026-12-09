@@ -108,6 +108,7 @@ export const REGOLE_JSON = `Regole:
   "corsa_tipo": uno tra facile, lunga, ripetute, tempo, gara.
 - "allenamenti": tutto quello che è stato segnato come fatto, giorno per giorno, con date AAAA-MM-GG e ogni serie con kg e ripetizioni.
   Se è scritto "3x10 a 40 kg" metti tre serie uguali. Se l'anno manca, usa l'anno più recente che non sia nel futuro.
+- Se il piano è diviso in fasi: in ogni giorno di "piano" metti "fase" (1, 2…) e aggiungi "fasi": { "2": "AAAA-MM-GG" } con il giorno in cui parte ogni fase. Altrimenti ometti entrambi.
 - "programma_corsa": se le corse cambiano di settimana in settimana, una voce per settimana con il lunedì ("settimana_dal") e le corse di quella settimana in ordine di giorno (tipo, km totali compresi riscaldamento e defaticamento, testo breve con cosa fare). Lista vuota se non c'è.
 - "corse": le corse fatte, con km e minuti totali. "misure": peso (kg) e misure (cm) di vita, petto, braccio, coscia, fianchi.
 - Usa liste vuote per le parti che non ci sono. Non inventare dati che non ci sono. Nomi degli esercizi in italiano, come li scriveresti tu.`
@@ -213,10 +214,12 @@ export function daJson(dati: unknown): Importazione {
     const nome = testo(g.nome) || `Giorno ${i + 1}`
     const tipo = tipoGiorno(g.tipo, nome, esercizi.length > 0)
     const km = numeroDa(g.corsa_km)
+    const fase = numeroDa(g.fase)
     return {
       nome,
       giorno: numeroGiorno(g.giorno),
       tipo,
+      ...(fase && fase > 0 ? { fase: Math.round(fase) } : {}),
       esercizi: tipo === 'palestra' ? esercizi : [],
       ...(tipo === 'corsa' ? { corsa: { tipo: tipoCorsa(g.corsa_tipo) ?? 'facile', km: km && km > 0 ? km : 5 } } : {}),
     }
@@ -265,5 +268,14 @@ export function daJson(dati: unknown): Importazione {
     return [{ dal, corse }]
   })
 
-  return { giorni, settimaneCorsa, sedute, corse, misure }
+  // «fasi»: { "2": "2026-12-28" } = da che giorno parte ogni fase
+  const fasi: Record<number, string> = {}
+  if (o.fasi && typeof o.fasi === 'object')
+    for (const [k, v] of Object.entries(o.fasi as Record<string, unknown>)) {
+      const n = numeroDa(k)
+      const dal = dataValida(v)
+      if (n && dal) fasi[Math.round(n)] = dal
+    }
+
+  return { giorni, ...(Object.keys(fasi).length ? { fasi } : {}), settimaneCorsa, sedute, corse, misure }
 }

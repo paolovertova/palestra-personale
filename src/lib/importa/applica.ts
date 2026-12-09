@@ -264,7 +264,7 @@ export async function importa(imp: Importazione, s: Scelte): Promise<Risultato> 
         kmDellaSettimana(dopo, attivo, daGiorno(pross.dal))
         prossimo = { dal: pross.dal, nome: `Fase ${pross.fase}`, giorni: dopo }
       }
-      await salvaPiano({ giorni: nuovo, ...(prossimo ? { prossimo } : {}) })
+      await salvaPiano({ giorni: nuovo, ...(prossimo ? { prossimo } : {}), ...(attuale.cambi ? { cambi: attuale.cambi } : {}) })
     }
 
     if (s.storico) {

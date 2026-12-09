@@ -242,3 +242,18 @@ describe('scheda a fasi con tabelle (come quelle fatte con Claude)', () => {
     ])
   })
 })
+
+it('JSON con le fasi: si parte dalla prima, la seconda arriva da sola', async () => {
+  const { giorniIniziali, faseProssima } = await import('./applica')
+  const imp = daJson({
+    fasi: { 2: '2026-12-28' },
+    piano: [
+      { fase: 1, giorno: 'martedì', nome: 'Gambe', esercizi: [{ nome: 'Leg press', serie: 3, ripetizioni: 10 }] },
+      { fase: 2, giorno: 'martedì', nome: 'Trazioni', esercizi: [{ nome: 'Trazioni', serie: 4, ripetizioni: 5 }] },
+    ],
+  })
+  expect(imp.fasi).toEqual({ 2: '2026-12-28' })
+  expect(imp.giorni.map((g) => g.fase)).toEqual([1, 2])
+  expect(giorniIniziali(imp.giorni)).toEqual([1, null])
+  expect(faseProssima(imp, '2026-12-09')).toEqual({ fase: 2, dal: '2026-12-28' })
+})
