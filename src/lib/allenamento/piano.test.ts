@@ -33,3 +33,15 @@ describe('cambiare un giorno solo per una data', () => {
     expect(corsaDelProgramma(corse, '2026-12-12', prog)).toBeNull()
   })
 })
+
+describe('sostituzioni', () => {
+  it('cambia l’esercizio in tutti i giorni, anche nella fase dopo, e toglie il peso vecchio', async () => {
+    const { sostituisci } = await import('./sostituzioni')
+    const g = (es: string[]) => ({ tipo: 'palestra' as const, nome: 'x', esercizi: es.map((e) => ({ esercizio: e, serie: 3, rip: 12, recupero: 75, kg: 8 })) })
+    const p = sostituisci({ giorni: [g(['alzate', 'curl'])], prossimo: { dal: '2026-12-28', nome: 'Fase 2', giorni: [g(['alzate'])] } }, 'alzate', 'alzate-cavo')
+    expect(p.giorni[0].esercizi.map((v) => v.esercizio)).toEqual(['alzate-cavo', 'curl'])
+    expect(p.giorni[0].esercizi[0].kg).toBeUndefined()
+    expect(p.giorni[0].esercizi[1].kg).toBe(8)
+    expect(p.prossimo?.giorni[0].esercizi[0].esercizio).toBe('alzate-cavo')
+  })
+})
