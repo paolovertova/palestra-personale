@@ -32,6 +32,7 @@ const SINONIMI: [string, string[]][] = [
   ['panca', ['panca piana', 'bench press', 'distensioni su panca', 'panca bilanciere', 'panca']],
   ['dip', ['dip', 'parallele']],
   ['push', ['pushdown', 'push down', 'push-down', 'tricipiti al cavo', 'tricipiti ai cavi', 'tricipiti cavo', 'estensioni tricipiti', 'tricipiti']],
+  ['alzate-cavo', ['alzate laterali al cavo', 'alzata laterale al cavo', 'alzate al cavo', 'alzata al cavo', 'alzate laterali ai cavi', 'cable lateral raise']],
   ['alzate', ['alzate laterali', 'alzate', 'lateral raise', 'laterali']],
   ['lat', ['lat machine', 'lat pulldown', 'pulldown', 'pull down', 'lat']],
   ['trazioni', ['trazioni', 'pull up', 'pullup', 'chin up', 'chinup']],

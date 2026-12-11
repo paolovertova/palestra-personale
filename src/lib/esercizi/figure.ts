@@ -126,6 +126,11 @@ export const MODELLI: Record<string, Modello> = {
     A: con(in_piedi, { e: [104, 84], w: [108, 110] }),
     B: con(in_piedi, { e: [124, 62], w: [148, 62] }),
   },
+  alzateCavo: {
+    attrezzo: (q) => Rt(56, 20, 10, 136, MAC, 2) + cavo([70, 148], q.w),
+    A: con(in_piedi, { e: [104, 84], w: [108, 110] }),
+    B: con(in_piedi, { e: [124, 62], w: [148, 62] }),
+  },
   squat: {
     attrezzo: (q) => disco([q.s[0] - 2, q.s[1] - 4]),
     A: { h: [98, 36], s: [94, 58], e: [80, 70], w: [94, 56], hp: [94, 104], k: [98, 130], a: [98, 154] },

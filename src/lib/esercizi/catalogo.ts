@@ -66,6 +66,9 @@ export const ESERCIZI: Esercizio[] = [
     passi: ['Seduto con schienale dritto, manubri ai lati della testa.', 'Spingi in alto avvicinandoli.', 'Scendi fino alle orecchie.'], errore: 'Schiena inarcata e gomiti troppo indietro.' }),
   E({ id: 'alzate', nome: 'Alzate laterali', gruppo: 'Spalle', principali: ['spalle'], secondari: [], modello: 'alzate', attrezzo: 'manubri', kgIniziale: 4,
     passi: ['In piedi, manubri lungo i fianchi, gomiti appena piegati.', 'Alza le braccia di lato fino all’altezza delle spalle.', 'Scendi in 2–3 secondi.'], errore: 'Alzare le spalle verso le orecchie e usare lo slancio.' }),
+  E({ id: 'alzate-cavo', nome: 'Alzata laterale al cavo', gruppo: 'Spalle', principali: ['spalle'], secondari: [], modello: 'alzateCavo', attrezzo: 'cavo', kgIniziale: 5, salto: 1.25,
+    passi: ['Cavo in basso, di fianco a te: prendi la maniglia con la mano più lontana, il cavo passa davanti alle gambe.', 'Gomito appena piegato: alza il braccio di lato fino all’altezza della spalla.', 'Scendi piano, in 2–3 secondi, senza far appoggiare il peso. Fai tutte le ripetizioni, poi cambia braccio.'],
+    errore: 'Piegarsi di lato e alzare la spalla verso l’orecchio.' }),
   // Gambe
   E({ id: 'squat', nome: 'Squat con bilanciere', gruppo: 'Gambe', principali: ['quadricipiti', 'glutei'], secondari: ['femorali', 'lombari'], modello: 'squat', attrezzo: 'bilanciere', kgIniziale: 30,
     passi: ['Bilanciere sui trapezi, piedi larghi come le spalle.', 'Scendi portando indietro il bacino, ginocchia in linea con le punte.', 'Arriva con le cosce parallele al pavimento.', 'Risali spingendo con tutto il piede.'],
