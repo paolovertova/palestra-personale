@@ -1,0 +1,3 @@
+I disegni di questa cartella vengono dalla raccolta Everkinetic (everkinetic.com, github.com/everkinetic/data)
+e sono distribuiti con licenza Creative Commons Attribuzione - Condividi allo stesso modo 4.0
+(https://creativecommons.org/licenses/by-sa/4.0/). Modifiche: solo rinominati e alleggeriti con svgo.

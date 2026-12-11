@@ -12,6 +12,7 @@ import { kgMassimo, massimaleSeduta, record, serieLavoro } from '../lib/allename
 import { dataBreve, daGiorno, giorno, numero } from '../lib/allenamento/piano'
 import { trovaEsercizio } from '../lib/esercizi/catalogo'
 import { haDuePosizioni } from '../lib/esercizi/figure'
+import { CREDITI_DISEGNI, LICENZA_DISEGNI, haDisegno } from '../lib/esercizi/disegni'
 import { comprimiFoto } from '../lib/strumenti/foto'
 import NonTrovata from './NonTrovata'
 
@@ -58,14 +59,19 @@ export default function EsercizioDettaglio() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="grid content-start gap-4">
           <Card className="p-3">
-            <div className={haDuePosizioni(e.modello) ? 'grid grid-cols-2 gap-2' : ''}>
-              {(haDuePosizioni(e.modello) ? (['A', 'B'] as const) : (['B'] as const)).map((p) => (
+            <div className={(haDuePosizioni(e.modello) || haDisegno(e.id)) ? 'grid grid-cols-2 gap-2' : ''}>
+              {((haDuePosizioni(e.modello) || haDisegno(e.id)) ? (['A', 'B'] as const) : (['B'] as const)).map((p) => (
                 <figure key={p} className="overflow-hidden rounded-xl bg-fig-sfondo">
-                  <Figura modello={e.modello} posizione={p} muscoli={e} etichetta={`${e.nome}: ${p === 'A' ? 'partenza' : 'arrivo'}`} />
-                  {haDuePosizioni(e.modello) && <figcaption className="py-1 text-center text-[13px] text-mut">{p === 'A' ? '1. Partenza' : '2. Arrivo'}</figcaption>}
+                  <Figura id={e.id} modello={e.modello} posizione={p} muscoli={e} etichetta={`${e.nome}: ${p === 'A' ? 'partenza' : 'arrivo'}`} />
+                  {(haDuePosizioni(e.modello) || haDisegno(e.id)) && <figcaption className="py-1 text-center text-[13px] text-mut">{p === 'A' ? '1. Partenza' : '2. Arrivo'}</figcaption>}
                 </figure>
               ))}
             </div>
+            {haDisegno(e.id) && (
+              <a href={LICENZA_DISEGNI} target="_blank" rel="noreferrer" className="mt-1 block text-right text-[11px] text-mut">
+                {CREDITI_DISEGNI}
+              </a>
+            )}
             <div className="mt-3 grid grid-cols-[110px_minmax(0,1fr)] items-center gap-3">
               <MappaMuscoli muscoli={e} />
               <LegendaMuscoli muscoli={e} />

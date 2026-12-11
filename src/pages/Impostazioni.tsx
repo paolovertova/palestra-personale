@@ -11,6 +11,7 @@ import { modelloValido, provaChiave } from '../lib/assistente/gemini'
 import { parla, voceDisponibile } from '../lib/assistente/voce'
 import { zoneCardiache } from '../lib/corsa/corsa'
 import { preparaAudio, segnaleFine } from '../lib/strumenti/suoni'
+import { CREDITI_DISEGNI, LICENZA_DISEGNI } from '../lib/esercizi/disegni'
 import { limita, useImpostazioni } from '../store/impostazioni'
 
 export default function Impostazioni() {
@@ -113,6 +114,9 @@ export default function Impostazioni() {
               </Bottone>
             </div>
             <p className="pt-2.5 text-[13px] text-mut">Versione {import.meta.env.VITE_VERSIONE ?? 'di sviluppo'}</p>
+            <p className="text-[13px] text-mut">
+              <a href={LICENZA_DISEGNI} target="_blank" rel="noreferrer" className="underline">{CREDITI_DISEGNI}</a>
+            </p>
           </Sezione>
         </div>
       </div>

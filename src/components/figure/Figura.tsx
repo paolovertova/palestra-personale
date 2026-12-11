@@ -1,8 +1,10 @@
 import clsx from 'clsx'
 import { svgFigura, svgMappa, type MuscoliFigura } from '../../lib/esercizi/figure'
+import { haDisegno, urlDisegno } from '../../lib/esercizi/disegni'
 
 /** La figura disegnata di un esercizio (posizione di partenza A o finale B). */
 export function Figura({
+  id,
   modello,
   posizione = 'B',
   muscoli,
@@ -10,6 +12,8 @@ export function Figura({
   sfondo,
   className,
 }: {
+  /** Id dell'esercizio: se ha un disegno vero si mostra quello al posto dell'omino */
+  id?: string
   modello?: string
   posizione?: 'A' | 'B'
   muscoli: MuscoliFigura
@@ -17,6 +21,13 @@ export function Figura({
   sfondo?: string
   className?: string
 }) {
+  if (haDisegno(id)) {
+    return (
+      <span className={clsx('figura block overflow-hidden bg-white p-1.5', className)}>
+        <img src={urlDisegno(id!, posizione)} alt={etichetta} loading="lazy" className="block size-full object-contain" />
+      </span>
+    )
+  }
   // SVG generato dal codice dell'app: le uniche parti variabili (le etichette) sono già protette
   return <span className={clsx('figura block overflow-hidden', className)} dangerouslySetInnerHTML={{ __html: svgFigura(modello, posizione, muscoli, etichetta, sfondo) }} />
 }

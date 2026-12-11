@@ -317,7 +317,7 @@ function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
                 className={clsx('grid grid-cols-[96px_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border bg-s1 p-3 shadow-card', v.superserie ? 'border-acc/60' : 'border-line')}
               >
                 <span className="aspect-square overflow-hidden rounded-xl bg-fig-sfondo">
-                  <FotoOFigura foto={foto?.immagine} modello={e.modello} muscoli={e} etichetta={e.nome} />
+                  <FotoOFigura id={e.id} foto={foto?.immagine} modello={e.modello} muscoli={e} etichetta={e.nome} />
                 </span>
                 <span className="min-w-0">
                   <span className="text-[13px] text-mut">{e.gruppo}</span>

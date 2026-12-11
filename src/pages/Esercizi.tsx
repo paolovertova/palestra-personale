@@ -49,7 +49,7 @@ export default function Esercizi() {
           <li key={e.id}>
             <Link to={`/esercizi/${e.id}`} className="block overflow-hidden rounded-2xl border border-line bg-s1 shadow-card">
               <span className="block aspect-[200/170] bg-fig-sfondo">
-                <FotoOFigura foto={fotoDi(e.id)} modello={e.modello} muscoli={e} etichetta={e.nome} className="size-full" />
+                <FotoOFigura id={e.id} foto={fotoDi(e.id)} modello={e.modello} muscoli={e} etichetta={e.nome} className="size-full" />
               </span>
               <span className="block p-3">
                 <span className="block font-semibold leading-tight">{e.nome}</span>
