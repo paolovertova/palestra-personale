@@ -1,7 +1,8 @@
 /**
  * Disegni degli esercizi (partenza e arrivo) presi dalla raccolta libera Everkinetic
  * (github.com/everkinetic/data), licenza CC BY-SA 4.0. Sono nella cartella public/esercizi
- * come <id>-a.svg (partenza) e <id>-b.svg (arrivo), solo alleggeriti con svgo.
+ * come <id>-a.svg (partenza) e <id>-b.svg (arrivo), alleggeriti con svgo e con i muscoli
+ * colorati (rosso i principali, rosa i secondari) aggiunti sotto le linee come immagine.
  * Gli esercizi senza disegno usano ancora l'omino generato dal codice.
  */
 const CON_DISEGNO = new Set<string>([
