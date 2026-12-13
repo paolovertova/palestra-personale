@@ -12,8 +12,7 @@ import { avvisoDolore, leggiLeggera } from '../lib/allenamento/oggi'
 import { dataBreve, giorno, giornoDelPiano, leggiPiano, numero } from '../lib/allenamento/piano'
 import { parla } from '../lib/assistente/voce'
 import { trovaEsercizio } from '../lib/esercizi/catalogo'
-import { haDuePosizioni } from '../lib/esercizi/figure'
-import { haDisegno } from '../lib/esercizi/disegni'
+import { duePosizioni } from '../lib/esercizi/disegni'
 import { comprimiFoto } from '../lib/strumenti/foto'
 import { useImpostazioni } from '../store/impostazioni'
 import { useTimer } from '../store/timer'
@@ -142,11 +141,11 @@ export default function Allenamento() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="grid content-start gap-4">
           <Card className="p-3">
-            <div className={clsx('grid gap-2', (haDuePosizioni(e.modello) || haDisegno(e.id)) ? 'grid-cols-2' : 'grid-cols-1')}>
-              {((haDuePosizioni(e.modello) || haDisegno(e.id)) ? (['A', 'B'] as const) : (['B'] as const)).map((p) => (
+            <div className={clsx('grid gap-2', duePosizioni(e.id, e.modello) ? 'grid-cols-2' : 'grid-cols-1')}>
+              {(duePosizioni(e.id, e.modello) ? (['A', 'B'] as const) : (['B'] as const)).map((p) => (
                 <figure key={p} className="overflow-hidden rounded-xl bg-fig-sfondo">
                   <Figura id={e.id} modello={e.modello} posizione={p} muscoli={e} etichetta={`${e.nome}: ${p === 'A' ? 'partenza' : 'arrivo'}`} className="aspect-[200/170]" />
-                  {(haDuePosizioni(e.modello) || haDisegno(e.id)) && <figcaption className="py-1 text-center text-[13px] text-mut">{p === 'A' ? '1. Partenza' : '2. Arrivo'}</figcaption>}
+                  {duePosizioni(e.id, e.modello) && <figcaption className="py-1 text-center text-[13px] text-mut">{p === 'A' ? '1. Partenza' : '2. Arrivo'}</figcaption>}
                 </figure>
               ))}
             </div>
