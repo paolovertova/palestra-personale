@@ -10,12 +10,12 @@ import { haDuePosizioni } from './figure'
 
 const CON_DISEGNO = new Set<string>([
   'affondi', 'alzate', 'alzate-cavo', 'camminata-laterale', 'chest', 'croci', 'crunch', 'curl', 'curl-martello', 'dip', 'french-press', 'hip-thrust', 'lat',
-  'leg', 'leg-curl', 'leg-curl-seduto', 'leg-ext', 'lento-manubri', 'panca', 'panca-inclinata', 'piegamenti', 'plank-laterale',
+  'leg', 'leg-curl', 'leg-curl-seduto', 'leg-ext', 'leg-raise', 'lento-manubri', 'panca', 'panca-inclinata', 'piegamenti', 'plank', 'plank-laterale',
   'polpacci', 'ponte-glutei', 'palla-medica', 'pulley', 'push', 'rem', 'spalle', 'spinte-inclinate', 'squat', 'stacco', 'step-up', 'trazioni', 'wide-chest',
 ])
 
 /** Esercizi con un solo disegno (solo <id>-b.svg) */
-const UNA_POSIZIONE = new Set<string>(['camminata-laterale'])
+const UNA_POSIZIONE = new Set<string>(['camminata-laterale', 'plank'])
 
 export const CREDITI_DISEGNI = 'Disegni degli esercizi: Everkinetic (everkinetic.com), licenza CC BY-SA 4.0'
 export const LICENZA_DISEGNI = 'https://creativecommons.org/licenses/by-sa/4.0/deed.it'

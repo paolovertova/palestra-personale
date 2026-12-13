@@ -90,13 +90,13 @@ export const ESERCIZI: Esercizio[] = [
     passi: ['Scapole appoggiate alla panca, bilanciere sul bacino.', 'Spingi il bacino in alto finché il busto è dritto.', 'Stringi i glutei un secondo e scendi.'], errore: 'Inarcare la schiena invece di salire col bacino.' }),
   // Addome
   E({ id: 'plank', nome: 'Plank', gruppo: 'Addome', principali: ['addominali'], secondari: ['spalle', 'glutei'], modello: 'plank', attrezzo: 'corpo libero', kgIniziale: 0, aTempo: true,
-    passi: ['Avambracci a terra sotto le spalle.', 'Corpo dritto dalla testa ai talloni.', 'Stringi pancia e glutei, respira normalmente.'], errore: 'Bacino che si abbassa o sale troppo.' }),
+    passi: ['Avambracci a terra sotto le spalle (oppure mani a terra, come nel disegno: va bene uguale).', 'Corpo dritto dalla testa ai talloni.', 'Stringi pancia e glutei, respira normalmente.'], errore: 'Bacino che si abbassa o sale troppo.' }),
   E({ id: 'crunch', nome: 'Crunch', gruppo: 'Addome', principali: ['addominali'], secondari: [], modello: 'crunch', attrezzo: 'corpo libero', kgIniziale: 0,
     passi: ['Sdraiato, ginocchia piegate, mani sul petto.', 'Arrotola le spalle verso il bacino.', 'Scendi piano senza appoggiare del tutto la testa.'], errore: 'Tirare il collo con le mani.' }),
   E({ id: 'plank-laterale', nome: 'Plank laterale', gruppo: 'Addome', principali: ['addominali'], secondari: ['spalle', 'glutei'], modello: 'plankLaterale', attrezzo: 'corpo libero', kgIniziale: 0, aTempo: true,
     passi: ['Sul fianco, gomito sotto la spalla, gambe tese una sopra l’altra.', 'Alza il bacino finché il corpo è dritto.', 'Tieni la posizione respirando, poi cambia lato.'], errore: 'Bacino che scende verso terra.' }),
   E({ id: 'leg-raise', nome: 'Leg raise alla sbarra', gruppo: 'Addome', principali: ['addominali'], secondari: ['flessori dell’anca', 'avambracci'], modello: 'legRaise', attrezzo: 'corpo libero', kgIniziale: 0,
-    passi: ['Appeso alla sbarra, braccia tese, spalle attive.', 'Porta su le gambe (piegate o tese) fino all’altezza del bacino.', 'Scendi piano, senza dondolare.'], errore: 'Dondolare e usare lo slancio.' }),
+    passi: ['Appeso alla sbarra, braccia tese, spalle attive.', 'Porta su le gambe (piegate o tese) fino all’altezza del bacino.', 'Scendi piano, senza dondolare.', 'Il disegno lo mostra da sdraiato a terra: è lo stesso movimento, più facile; puoi farlo così se alla sbarra non ce la fai.'], errore: 'Dondolare e usare lo slancio.' }),
   // Aggiunti per le schede importate
   E({ id: 'spinte-inclinate', nome: 'Spinte inclinate alla macchina', gruppo: 'Petto', principali: ['petto'], secondari: ['spalle', 'tricipiti'], modello: 'chestInclinata', attrezzo: 'macchina', kgIniziale: 20,
     passi: ['Regola il sedile: le maniglie all’altezza della parte alta del petto.', 'Schiena appoggiata, scapole strette.', 'Spingi in alto e in avanti senza bloccare i gomiti.', 'Torna giù piano, in 2–3 secondi.'],
