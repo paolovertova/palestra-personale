@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Camera, Check, ChevronLeft, ChevronRight, Info, Minus, Plus, Timer, Trash2, Volume2 } from 'lucide-react'
+import { Camera, Check, ChevronLeft, ChevronRight, Minus, Plus, Timer, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { Figura, LegendaMuscoli, MappaMuscoli } from '../components/figure/Figura'
@@ -10,7 +10,6 @@ import { db, type Serie } from '../db/db'
 import { consiglioCarico, dischi, massimale, record, serieLavoro, serieProposte } from '../lib/allenamento/calcoli'
 import { avvisoDolore, leggiLeggera } from '../lib/allenamento/oggi'
 import { dataBreve, giorno, giornoDelPiano, leggiPiano, numero } from '../lib/allenamento/piano'
-import { parla } from '../lib/assistente/voce'
 import { trovaEsercizio } from '../lib/esercizi/catalogo'
 import { duePosizioni } from '../lib/esercizi/disegni'
 import { comprimiFoto } from '../lib/strumenti/foto'
@@ -160,26 +159,6 @@ export default function Allenamento() {
             </label>
           </Card>
 
-          <Card>
-            <h2 className="flex items-center gap-2 text-lg font-bold">
-              <Info className="size-5 text-acct" aria-hidden="true" /> Come si fa
-            </h2>
-            <ol className="mt-2 grid list-decimal gap-1.5 pl-5 text-[15px]">
-              {e.passi.map((p) => (
-                <li key={p}>{p}</li>
-              ))}
-            </ol>
-            {e.errore && (
-              <p className="mt-3 rounded-xl bg-s2 p-3 text-[15px]">
-                <b>Errore tipico:</b> {e.errore}
-              </p>
-            )}
-            {imp.voce && (
-              <Bottone piccolo className="mt-3" onClick={() => parla(`${e.nome}. ${consiglio.testo} ${e.passi.join('. ')}`)}>
-                <Volume2 aria-hidden="true" /> Leggimelo
-              </Bottone>
-            )}
-          </Card>
         </div>
 
         <div className="grid content-start gap-4">

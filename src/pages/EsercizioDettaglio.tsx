@@ -77,19 +77,6 @@ export default function EsercizioDettaglio() {
             </div>
           </Card>
           <Card>
-            <h2 className="text-lg font-bold">Come si fa</h2>
-            <ol className="mt-2 grid list-decimal gap-1.5 pl-5 text-[15px]">
-              {e.passi.map((p) => (
-                <li key={p}>{p}</li>
-              ))}
-            </ol>
-            {e.errore && (
-              <p className="mt-3 rounded-xl bg-s2 p-3 text-[15px]">
-                <b>Errore tipico:</b> {e.errore}
-              </p>
-            )}
-          </Card>
-          <Card>
             <h2 className="text-lg font-bold">Le tue foto</h2>
             <p className="mt-1 text-[15px] text-mut">Fotografa la macchina della tua palestra (e magari le regolazioni): la vedrai al posto della figura.</p>
             {dati.foto.length > 0 && (
