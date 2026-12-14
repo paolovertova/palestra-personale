@@ -9,7 +9,7 @@
 import { haDuePosizioni } from './figure'
 
 const CON_DISEGNO = new Set<string>([
-  'affondi', 'alzate', 'alzate-cavo', 'camminata-laterale', 'chest', 'croci', 'crunch', 'curl', 'curl-martello', 'dip', 'french-press', 'hip-thrust', 'lat',
+  'affondi', 'alzate', 'alzate-cavo', 'alzate-posteriori', 'camminata-laterale', 'chest', 'croci', 'crunch', 'curl', 'curl-martello', 'dip', 'goblet-squat', 'french-press', 'hip-thrust', 'lat',
   'leg', 'leg-curl', 'leg-curl-seduto', 'leg-ext', 'leg-raise', 'lento-manubri', 'panca', 'panca-inclinata', 'piegamenti', 'plank', 'plank-laterale',
   'polpacci', 'ponte-glutei', 'palla-medica', 'pulley', 'push', 'rem', 'spalle', 'spinte-inclinate', 'squat', 'stacco', 'step-up', 'trazioni', 'wide-chest',
 ])

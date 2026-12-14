@@ -13,6 +13,10 @@ export const chiaveNome = (t: string) =>
  * Ogni voce: l'id e i modi in cui si scrive (basta che uno sia contenuto nel nome).
  */
 const SINONIMI: [string, string[]][] = [
+  ['goblet-squat', ['goblet', 'squat con kettlebell', 'squat con la kettlebell', 'squat kettlebell', 'squat con manubrio al petto']],
+  ['alzate-posteriori', ['alzate posteriori', 'alzata posteriore', 'deltoidi posteriori', 'deltoide posteriore', 'rear delt', 'reverse fly']],
+  ['knee-tuck', ['knee tuck', 'tuck da seduto', 'ginocchia al petto da seduto', 'raccolte da seduto']],
+  ['russian-twist', ['russian twist', 'torsioni con kettlebell', 'torsioni del busto', 'twist con kettlebell']],
   ['wide-chest', ['wide chest', 'chest press larga', 'chest press presa larga', 'chest larga']],
   ['leg-curl-seduto', ['leg curl seduto', 'leg curl da seduto', 'seated leg curl', 'femorali seduto', 'femorali da seduto', 'macchina femorali']],
   ['palla-medica', ['palla medica', 'slam ball', 'medicine ball', 'medball', 'lancio della palla', 'lanci della palla', 'palla a terra']],
