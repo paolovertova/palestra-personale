@@ -52,3 +52,14 @@ describe('sostituzioni', () => {
     expect(p.giorni[0].esercizi.map((x) => [x.esercizio, x.kg])).toEqual([['trazioni-zavorrate', 5], ['trazioni', undefined]])
   })
 })
+
+describe('cambi di un giorno', () => {
+  it('toglie l’esercizio solo nel giorno giusto e mette le voci nuove al suo posto', async () => {
+    const { cambiaGiorno } = await import('./sostituzioni')
+    const g = (es: string[]) => ({ tipo: 'palestra' as const, nome: 'x', esercizi: es.map((e) => ({ esercizio: e, serie: 3, rip: 10, recupero: 90 })) })
+    const metti = [{ esercizio: 'curl-martello', serie: 3, rip: 10, recupero: 90, superserie: 'B' }]
+    const p = cambiaGiorno({ giorni: [g(['step-up', 'hip-thrust', 'leg-raise']), g(['hip-thrust'])] }, ['hip-thrust', 'step-up'], 'hip-thrust', metti)
+    expect(p.giorni[0].esercizi.map((v) => v.esercizio)).toEqual(['step-up', 'curl-martello', 'leg-raise'])
+    expect(p.giorni[1].esercizi.map((v) => v.esercizio)).toEqual(['hip-thrust'])
+  })
+})
