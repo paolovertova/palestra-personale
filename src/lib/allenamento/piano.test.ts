@@ -44,4 +44,11 @@ describe('sostituzioni', () => {
     expect(p.giorni[0].esercizi[1].kg).toBe(8)
     expect(p.prossimo?.giorni[0].esercizi[0].esercizio).toBe('alzate-cavo')
   })
+
+  it('con la zavorra cambia solo le voci con i kg, e i kg restano', async () => {
+    const { sostituisci } = await import('./sostituzioni')
+    const v = (kg?: number) => ({ esercizio: 'trazioni', serie: 5, rip: 3, recupero: 150, ...(kg ? { kg } : {}) })
+    const p = sostituisci({ giorni: [{ tipo: 'palestra', nome: 'x', esercizi: [v(5), v()] }] }, 'trazioni', 'trazioni-zavorrate', true)
+    expect(p.giorni[0].esercizi.map((x) => [x.esercizio, x.kg])).toEqual([['trazioni-zavorrate', 5], ['trazioni', undefined]])
+  })
 })

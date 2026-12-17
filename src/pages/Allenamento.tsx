@@ -182,7 +182,7 @@ export default function Allenamento() {
                     <span className={clsx('col-span-3 text-[13px] font-semibold', s.riscaldamento ? 'text-mut' : 'text-ink')}>
                       {s.riscaldamento ? 'Riscaldamento' : etichetta}
                     </span>
-                    {e.kgIniziale > 0 || s.kg > 0 ? (
+                    {e.kgIniziale > 0 || s.kg > 0 || (voce.kg ?? 0) > 0 ? (
                       <Numero valore={s.kg} passo={e.salto >= 5 ? 2.5 : 1.25} unita="kg" etichetta={`${etichetta}, chili`} onCambia={(kg) => cambia(k, { kg })} />
                     ) : (
                       <span className="text-center text-sm text-mut">corpo libero</span>

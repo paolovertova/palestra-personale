@@ -14,6 +14,10 @@ const CON_DISEGNO = new Set<string>([
   'polpacci', 'ponte-glutei', 'palla-medica', 'pulley', 'push', 'rem', 'spalle', 'spinte-inclinate', 'squat', 'stacco', 'step-up', 'trazioni', 'wide-chest',
 ])
 
+/** Esercizi che usano il disegno di un altro (stesso movimento) */
+const STESSO_DISEGNO: Record<string, string> = { 'trazioni-zavorrate': 'trazioni', 'dip-zavorrati': 'dip' }
+const disegnoDi = (id: string) => STESSO_DISEGNO[id] ?? id
+
 /** Esercizi con un solo disegno (solo <id>-b.svg) */
 const UNA_POSIZIONE = new Set<string>(['camminata-laterale', 'plank'])
 
@@ -21,16 +25,16 @@ export const CREDITI_DISEGNI = 'Disegni degli esercizi: Everkinetic (everkinetic
 export const LICENZA_DISEGNI = 'https://creativecommons.org/licenses/by-sa/4.0/deed.it'
 
 export function haDisegno(id: string | undefined): boolean {
-  return !!id && CON_DISEGNO.has(id)
+  return !!id && CON_DISEGNO.has(disegnoDi(id))
 }
 
 /** Indirizzo del disegno, rispettando la cartella in cui è pubblicata l'app. */
 export function urlDisegno(id: string, posizione: 'A' | 'B'): string {
-  return `${import.meta.env.BASE_URL}esercizi/${id}-${posizione === 'A' ? 'a' : 'b'}.svg`
+  return `${import.meta.env.BASE_URL}esercizi/${disegnoDi(id)}-${posizione === 'A' ? 'a' : 'b'}.svg`
 }
 
 /** Se l'esercizio va mostrato con due figure (partenza e arrivo) o con una sola. */
 export function duePosizioni(id: string | undefined, modello: string | undefined): boolean {
-  if (haDisegno(id)) return !UNA_POSIZIONE.has(id!)
+  if (haDisegno(id)) return !UNA_POSIZIONE.has(disegnoDi(id!))
   return haDuePosizioni(modello)
 }

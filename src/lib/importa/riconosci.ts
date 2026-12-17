@@ -13,6 +13,8 @@ export const chiaveNome = (t: string) =>
  * Ogni voce: l'id e i modi in cui si scrive (basta che uno sia contenuto nel nome).
  */
 const SINONIMI: [string, string[]][] = [
+  ['trazioni-zavorrate', ['trazioni zavorrat', 'trazioni prone zavorrat', 'trazioni supine zavorrat', 'pull up zavorrat', 'trazioni con zavorra', 'trazioni con peso', 'weighted pull', 'weighted chin']],
+  ['dip-zavorrati', ['dip zavorrat', 'dip alle parallele zavorrat', 'dip con zavorra', 'dip con peso', 'weighted dip']],
   ['goblet-squat', ['goblet', 'squat con kettlebell', 'squat con la kettlebell', 'squat kettlebell', 'squat con manubrio al petto']],
   ['alzate-posteriori', ['alzate posteriori', 'alzata posteriore', 'deltoidi posteriori', 'deltoide posteriore', 'rear delt', 'reverse fly']],
   ['knee-tuck', ['knee tuck', 'tuck da seduto', 'ginocchia al petto da seduto', 'raccolte da seduto']],
