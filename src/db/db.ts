@@ -16,7 +16,11 @@ export interface Seduta {
   esercizio: string
   serie: Serie[]
   note?: string
+  /** Com'è andata secondo te: la volta dopo il peso sale, resta o scende. */
+  sensazione?: Sensazione
 }
+
+export type Sensazione = 'facile' | 'medio' | 'difficile'
 
 export type TipoCorsa = 'facile' | 'lunga' | 'ripetute' | 'tempo' | 'gara'
 

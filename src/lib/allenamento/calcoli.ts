@@ -1,4 +1,4 @@
-import type { Seduta, Serie } from '../../db/db'
+import type { Seduta, Serie, Sensazione } from '../../db/db'
 import type { Esercizio } from '../esercizi/catalogo'
 import type { VocePiano } from './piano'
 
@@ -50,7 +50,7 @@ export interface Consiglio {
   rip: number
   /** Cosa fare e perché, in una frase. */
   testo: string
-  tipo: 'inizio' | 'sali' | 'resta' | 'fermo' | 'leggera'
+  tipo: 'inizio' | 'sali' | 'resta' | 'scendi' | 'fermo' | 'leggera'
 }
 
 /**
@@ -88,9 +88,31 @@ export function consiglioCarico(e: Esercizio, voce: VocePiano, storico: Seduta[]
       c = { kg, rip: voce.rip, tipo: 'resta', testo: `Resta a ${fmt(kg)} kg finché fai ${voce.rip} ${unita} in tutte le serie.` }
     }
   }
+  if (ultima?.sensazione) c = secondoTe(e, voce, c, ultima.sensazione, unita)
   if (leggera && c.kg > 0) {
     const kg = arrotonda(c.kg * 0.85)
     return { kg, rip: c.rip, tipo: 'leggera', testo: `Oggi sei stanco: allenamento leggero a ${fmt(kg)} kg, una serie in meno. Conta più esserci che spingere.` }
+  }
+  return c
+}
+
+/** Corregge il consiglio con com'è andata l'ultima volta secondo te (facile, medio, difficile). */
+function secondoTe(e: Esercizio, voce: VocePiano, c: Consiglio, sens: Sensazione, unita: string): Consiglio {
+  const aPeso = e.kgIniziale > 0 && !e.aTempo && c.kg > 0
+  const passo = e.aTempo ? 5 : 1
+  if (sens === 'facile') {
+    if (c.tipo === 'sali') return { ...c, testo: `L’ultima volta ti è sembrato facile: ${c.testo.charAt(0).toLowerCase()}${c.testo.slice(1)}` }
+    if (aPeso) return { kg: c.kg + e.salto, rip: voce.rip, tipo: 'sali', testo: `L’ultima volta ti è sembrato facile: sali a ${fmt(c.kg + e.salto)} kg.` }
+    return { ...c, rip: c.rip + passo, tipo: 'sali', testo: `L’ultima volta ti è sembrato facile: oggi prova ${c.rip + passo} ${unita}.` }
+  }
+  if (sens === 'difficile') {
+    if (c.tipo === 'sali') {
+      const kg = aPeso ? c.kg - e.salto : c.kg
+      const rip = aPeso ? voce.rip : Math.max(voce.rip, c.rip - passo)
+      return { kg, rip, tipo: 'resta', testo: `Le hai fatte tutte, ma ti è sembrato difficile: resta a ${aPeso ? `${fmt(kg)} kg` : `${rip} ${unita}`} finché diventa più facile.` }
+    }
+    if (aPeso && c.kg - e.salto > 0) return { kg: c.kg - e.salto, rip: voce.rip, tipo: 'scendi', testo: `L’ultima volta è stata dura: scendi a ${fmt(c.kg - e.salto)} kg e fai tutte le ${unita} pulite.` }
+    return { ...c, tipo: 'resta', testo: `L’ultima volta è stata dura: oggi stesso carico, punta a farle pulite.` }
   }
   return c
 }

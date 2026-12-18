@@ -6,7 +6,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { Figura, LegendaMuscoli, MappaMuscoli } from '../components/figure/Figura'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
-import { db, type Serie } from '../db/db'
+import { db, type Sensazione, type Serie } from '../db/db'
 import { consiglioCarico, dischi, massimale, record, serieLavoro, serieProposte } from '../lib/allenamento/calcoli'
 import { avvisoDolore, leggiLeggera } from '../lib/allenamento/oggi'
 import { dataBreve, giorno, giornoDelPiano, leggiPiano, numero } from '../lib/allenamento/piano'
@@ -17,6 +17,12 @@ import { useImpostazioni } from '../store/impostazioni'
 import { useTimer } from '../store/timer'
 
 /** La scheda di un esercizio del giorno: figure, consiglio, serie da spuntare, timer, dischi e storico. */
+const SENSAZIONI: [Sensazione, string][] = [
+  ['facile', 'Facile'],
+  ['medio', 'Medio'],
+  ['difficile', 'Difficile'],
+]
+
 export default function Allenamento() {
   const { data = giorno(), indice = '0' } = useParams()
   const i = Number(indice)
@@ -43,6 +49,7 @@ export default function Allenamento() {
   const consiglio = e && info?.voce ? consiglioCarico(e, info.voce, info.storico ?? [], info.leggera) : undefined
   const [serie, setSerie] = useState<Serie[] | null>(null)
   const [note, setNote] = useState('')
+  const [sens, setSens] = useState<Sensazione | undefined>()
   const [avviso, setAvviso] = useState('')
 
   // Al cambio di esercizio riparto dalle serie salvate o da quelle proposte
@@ -51,6 +58,7 @@ export default function Allenamento() {
     if (!info?.voce || !e || !consiglio) return
     setSerie(info.seduta?.serie ?? serieProposte(e, info.voce, consiglio, imp.riscaldamento, info.leggera))
     setNote(info.seduta?.note ?? '')
+    setSens(info.seduta?.sensazione)
     setAvviso('')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chiave])
@@ -67,9 +75,14 @@ export default function Allenamento() {
     )
 
   const { voce, g } = info
-  const salva = (nuove: Serie[], n = note) => {
+  const salva = (nuove: Serie[], n = note, x = sens) => {
     setSerie(nuove)
-    void db.sedute.put({ id: `${data}|${e.id}`, data, esercizio: e.id, serie: nuove, note: n || undefined })
+    void db.sedute.put({ id: `${data}|${e.id}`, data, esercizio: e.id, serie: nuove, note: n || undefined, ...(x ? { sensazione: x } : {}) })
+  }
+  const scegli = (x: Sensazione) => {
+    const nuova = sens === x ? undefined : x
+    setSens(nuova)
+    salva(serie, note, nuova)
   }
   const cambia = (k: number, x: Partial<Serie>) => salva(serie.map((s, j) => (j === k ? { ...s, ...x } : s)))
 
@@ -206,6 +219,23 @@ export default function Allenamento() {
                 {avviso}
               </p>
             )}
+            <div className="mt-3">
+              <p className="text-[15px] font-semibold">Com’è andata?</p>
+              <p className="text-[13px] text-mut">La prossima volta il peso sale, resta uguale o scende.</p>
+              <div className="mt-2 grid grid-cols-3 gap-2">
+                {SENSAZIONI.map(([x, nome]) => (
+                  <button
+                    key={x}
+                    type="button"
+                    aria-pressed={sens === x}
+                    onClick={() => scegli(x)}
+                    className={clsx('min-h-11 rounded-xl border-2 text-[15px] font-semibold', sens === x ? 'border-acc bg-acc text-acc-ink' : 'border-line bg-s1 text-ink')}
+                  >
+                    {nome}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="mt-3 flex flex-wrap gap-2">
               <Bottone piccolo onClick={() => salva([...serie, { ...(serie[serie.length - 1] ?? { kg: consiglio.kg, rip: consiglio.rip }), fatta: false, riscaldamento: false }])}>
                 <Plus aria-hidden="true" /> Serie

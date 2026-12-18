@@ -49,3 +49,18 @@ describe('peso di partenza dal piano', () => {
     expect(c.kg).toBe(62.5)
   })
 })
+
+describe('com’è andata secondo te', () => {
+  const con = (sensazione: Seduta['sensazione'], rip: number[]) => ({ ...seduta('2026-01-01', 40, rip), sensazione })
+  it('facile: sale anche se mancava qualche ripetizione', () => {
+    expect(consiglioCarico(chest, voce, [con('facile', [10, 9, 8])])).toMatchObject({ kg: 42.5, tipo: 'sali' })
+  })
+  it('medio: segue le ripetizioni fatte', () => {
+    expect(consiglioCarico(chest, voce, [con('medio', [10, 10, 10])])).toMatchObject({ kg: 42.5, tipo: 'sali' })
+    expect(consiglioCarico(chest, voce, [con('medio', [10, 9, 8])])).toMatchObject({ kg: 40, tipo: 'resta' })
+  })
+  it('difficile: resta se le ha fatte tutte, scende se no', () => {
+    expect(consiglioCarico(chest, voce, [con('difficile', [10, 10, 10])])).toMatchObject({ kg: 40, tipo: 'resta' })
+    expect(consiglioCarico(chest, voce, [con('difficile', [10, 8, 7])])).toMatchObject({ kg: 37.5, tipo: 'scendi' })
+  })
+})

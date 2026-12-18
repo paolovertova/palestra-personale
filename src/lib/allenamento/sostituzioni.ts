@@ -1,4 +1,5 @@
 import { db, leggiMeta, scriviMeta } from '../../db/db'
+import type { Programma } from '../corsa/corsa'
 import type { GiornoPiano, Piano, VocePiano } from './piano'
 
 /**
@@ -27,7 +28,51 @@ const CAMBI_GIORNO: { id: string; giorno: string[]; togli: string; metti: VocePi
       { esercizio: 'push', serie: 3, rip: 10, recupero: 90, kg: 15, superserie: 'B' },
     ],
   },
+  // un solo giorno vero di gambe (lunedì): via lo stacco rumeno, lo step-up passa dal giovedì al lunedì
+  {
+    id: '2026-12-lunedi-senza-stacco',
+    giorno: ['chest', 'stacco'],
+    togli: 'stacco',
+    metti: [{ esercizio: 'step-up', serie: 3, rip: 8, recupero: 90, kg: 10 }],
+  },
+  // il giovedì (prima della corsa lunga) resta solo un richiamo leggero di gambe
+  { id: '2026-12-giovedi-goblet-leggero', giorno: ['goblet-squat', 'step-up'], togli: 'goblet-squat', metti: [{ esercizio: 'goblet-squat', serie: 2, rip: 10, recupero: 90 }] },
+  { id: '2026-12-giovedi-senza-step-up', giorno: ['goblet-squat', 'step-up'], togli: 'step-up', metti: [] },
 ]
+
+/** La corsa che cresce piano: 2 corse a settimana, mezzo km in più ogni tanto e una settimana di scarico ogni 4. */
+const ff = (km: number, testo = `${km} km facili: se serve, 1 minuto di cammino va benissimo`) => ({ tipo: 'facile' as const, km, testo })
+const ll = (km: number) => ({ tipo: 'lunga' as const, km, testo: `${km} km lenti, al ritmo in cui riesci a parlare` })
+const al = (km: number) => ff(km, `${km} km facili, con 4 allunghi da 15 secondi verso la fine`)
+export const CORSA_GRADUALE: Programma = {
+  id: 'graduale',
+  nome: 'Corsa graduale',
+  livello: 'Su misura',
+  obiettivo: 'Correre 5 km tranquillo, alzando i km piano piano.',
+  settimane: [
+    [ff(3), ll(3.5)],
+    [ff(3), ll(3.5)],
+    [ff(3), ll(4)],
+    [ff(2.5), ll(3)],
+    [al(3), ll(4)],
+    [al(3.5), ll(4.5)],
+    [al(3.5), ll(4.5)],
+    [ff(3), ll(3.5)],
+    [al(3.5), ll(5)],
+    [al(4), ll(5)],
+  ],
+}
+const PROGRAMMA_NUOVO = { id: '2026-12-corsa-graduale', inizio: '2026-12-21' }
+
+/** Fuori dal programma: la corsa del mercoledì facile e quella del venerdì lunga. */
+function corseDelPiano(g: GiornoPiano[], facile: number, lunga: number): GiornoPiano[] {
+  let k = 0
+  return g.map((x) => {
+    if (x.tipo !== 'corsa') return x
+    const lungo = k++ > 0
+    return { ...x, nome: lungo ? 'Corsa lunga' : 'Corsa facile', corsa: { tipo: lungo ? 'lunga' : 'facile', km: lungo ? lunga : facile } }
+  })
+}
 
 export function cambiaGiorno(p: Piano, giorno: string[], togli: string, metti: VocePiano[]): Piano {
   const giorni = (g: GiornoPiano[]) =>
@@ -55,13 +100,19 @@ export async function applicaSostituzioni(): Promise<void> {
     const fatte = await leggiMeta<string[]>('sostituzioni', [])
     const daFare = SOSTITUZIONI.filter((s) => !fatte.includes(s.id))
     const giorniDaFare = CAMBI_GIORNO.filter((c) => !fatte.includes(c.id))
-    if (!daFare.length && !giorniDaFare.length) return
+    const corsa = !fatte.includes(PROGRAMMA_NUOVO.id)
+    if (!daFare.length && !giorniDaFare.length && !corsa) return
     const piano = (await db.meta.get('piano'))?.valore as Piano | undefined
     if (piano) {
-      const dopo = daFare.reduce((p, s) => sostituisci(p, s.da, s.a, s.zavorra), piano)
-      await scriviMeta('piano', giorniDaFare.reduce((p, c) => cambiaGiorno(p, c.giorno, c.togli, c.metti), dopo))
+      let dopo = daFare.reduce((p, s) => sostituisci(p, s.da, s.a, s.zavorra), piano)
+      dopo = giorniDaFare.reduce((p, c) => cambiaGiorno(p, c.giorno, c.togli, c.metti), dopo)
+      if (corsa) {
+        dopo = { ...dopo, giorni: corseDelPiano(dopo.giorni, 3, 3.5), ...(dopo.prossimo ? { prossimo: { ...dopo.prossimo, giorni: corseDelPiano(dopo.prossimo.giorni, 4, 5) } } : {}) }
+        await scriviMeta('programma-corsa', { id: CORSA_GRADUALE.id, inizio: PROGRAMMA_NUOVO.inizio, programma: CORSA_GRADUALE })
+      }
+      await scriviMeta('piano', dopo)
     }
-    await scriviMeta('sostituzioni', [...fatte, ...daFare.map((s) => s.id), ...giorniDaFare.map((c) => c.id)])
+    await scriviMeta('sostituzioni', [...fatte, ...daFare.map((s) => s.id), ...giorniDaFare.map((c) => c.id), ...(corsa ? [PROGRAMMA_NUOVO.id] : [])])
   } catch {
     /* se non riesce ci riprova alla prossima apertura */
   }
