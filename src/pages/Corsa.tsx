@@ -7,9 +7,10 @@ import { Barre } from '../components/grafici/Barre'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
 import { IntestazionePagina } from '../components/ui/IntestazionePagina'
-import { db, type Corsa as TCorsa, type TipoCorsa } from '../db/db'
+import { db, type Corsa as TCorsa, type Sensazione, type TipoCorsa } from '../db/db'
 import { dataBreve, daGiorno, giorno, lunediDi, numero, piuGiorni } from '../lib/allenamento/piano'
 import { ErroreImport, formatoDurata, formatoRitmo, leggiDurata, leggiFileCorsa, NOMI_CORSA, ritmiDa5k, ritmo, stima5k, zoneCardiache } from '../lib/corsa/corsa'
+import { FATICA_DI } from '../lib/corsa/adattiva'
 import { useImpostazioni } from '../store/impostazioni'
 
 const campo = 'min-h-11 w-full rounded-xl border border-line bg-s1 px-3'
@@ -49,7 +50,7 @@ export default function Corsa() {
       <IntestazionePagina titolo="Corsa" sottotitolo="Segna le corse, guarda i tuoi ritmi e scaldati come si deve." />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="grid content-start gap-4">
-          <NuovaCorsa dataIniziale={parametri.get('data') ?? giorno()} />
+          <NuovaCorsa dataIniziale={parametri.get('data') ?? giorno()} tipoIniziale={(parametri.get('tipo') as TipoCorsa | null) ?? 'facile'} />
           <Card>
             <h2 className="text-lg font-bold">Importa da Strava, Garmin o Apple Watch</h2>
             <p className="mt-1 text-[15px] text-mut">
@@ -172,7 +173,7 @@ function RigaCorsa({ c }: { c: TCorsa }) {
         </span>
         <span className="block text-[13px] text-mut">
           {NOMI_CORSA[c.tipo]} · {formatoRitmo(ritmo(c))} /km{c.fcMedia ? ` · ${c.fcMedia} bpm` : ''}
-          {c.fatica ? ` · fatica ${c.fatica}/10` : ''}
+          {c.sensazione ? ` · ${c.sensazione}` : c.fatica ? ` · fatica ${c.fatica}/10` : ''}
           {c.fonte === 'file' ? ' · da file' : ''}
         </span>
       </span>
@@ -183,13 +184,13 @@ function RigaCorsa({ c }: { c: TCorsa }) {
   )
 }
 
-function NuovaCorsa({ dataIniziale }: { dataIniziale: string }) {
+function NuovaCorsa({ dataIniziale, tipoIniziale }: { dataIniziale: string; tipoIniziale: TipoCorsa }) {
   const [data, setData] = useState(dataIniziale)
   const [km, setKm] = useState('')
   const [durata, setDurata] = useState('')
-  const [tipo, setTipo] = useState<TipoCorsa>('facile')
+  const [tipo, setTipo] = useState<TipoCorsa>(tipoIniziale in NOMI_CORSA ? tipoIniziale : 'facile')
   const [fc, setFc] = useState('')
-  const [fatica, setFatica] = useState(5)
+  const [sens, setSens] = useState<Sensazione>('medio')
   const [note, setNote] = useState('')
   const [fatto, setFatto] = useState('')
   const kmN = Number(km.replace(',', '.'))
@@ -198,7 +199,7 @@ function NuovaCorsa({ dataIniziale }: { dataIniziale: string }) {
 
   const salva = async () => {
     if (!valida || !min) return
-    await db.corse.put({ id: `${data}-${Date.now().toString(36)}`, data, km: kmN, minuti: min, tipo, fcMedia: Number(fc) || undefined, fatica, fonte: 'manuale', note: note.trim() || undefined })
+    await db.corse.put({ id: `${data}-${Date.now().toString(36)}`, data, km: kmN, minuti: min, tipo, fcMedia: Number(fc) || undefined, fatica: FATICA_DI[sens], sensazione: sens, fonte: 'manuale', note: note.trim() || undefined })
     setFatto(`Salvata: ${numero(kmN)} km a ${formatoRitmo(min / kmN)} /km. Ora lo stretching!`)
     setKm('')
     setDurata('')
@@ -246,12 +247,22 @@ function NuovaCorsa({ dataIniziale }: { dataIniziale: string }) {
           <p className="text-sm text-mut">Ritmo</p>
           <p className="font-titolo text-2xl font-extrabold tabular-nums">{valida && min ? `${formatoRitmo(min / kmN)} /km` : '–'}</p>
         </div>
-        <label className="col-span-2 grid gap-1">
-          <span className="text-sm text-mut">
-            Fatica: <b className="text-ink">{fatica}/10</b> {fatica <= 3 ? '(facilissima)' : fatica <= 6 ? '(giusta)' : fatica <= 8 ? '(dura)' : '(al massimo)'}
-          </span>
-          <input type="range" min={1} max={10} value={fatica} onChange={(e) => setFatica(Number(e.target.value))} className="accent-[var(--corsa)]" />
-        </label>
+        <div className="col-span-2 grid gap-1">
+          <span className="text-sm text-mut">Com’è andata? La prossima corsa si allunga, resta uguale o si accorcia.</span>
+          <div className="grid grid-cols-3 gap-2">
+            {(['facile', 'medio', 'difficile'] as const).map((x) => (
+              <button
+                key={x}
+                type="button"
+                aria-pressed={sens === x}
+                onClick={() => setSens(x)}
+                className={clsx('min-h-11 rounded-xl border-2 text-[15px] font-semibold capitalize', sens === x ? 'border-corsa bg-corsa text-corsa-ink' : 'border-line bg-s1 text-ink')}
+              >
+                {x}
+              </button>
+            ))}
+          </div>
+        </div>
         <label className="col-span-2 grid gap-1">
           <span className="text-sm text-mut">Note</span>
           <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="es. gambe pesanti, caldo" className={campo} />

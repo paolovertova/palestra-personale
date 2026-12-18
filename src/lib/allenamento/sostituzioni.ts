@@ -63,6 +63,8 @@ export const CORSA_GRADUALE: Programma = {
   ],
 }
 const PROGRAMMA_NUOVO = { id: '2026-12-corsa-graduale', inizio: '2026-12-21' }
+/** Poi niente programma fisso: i km si adattano a com'è andata l'ultima corsa (vedi corsa/adattiva). */
+const CORSA_ADATTIVA = '2026-12-corsa-adattiva'
 
 /** Fuori dal programma: la corsa del mercoledì facile e quella del venerdì lunga. */
 function corseDelPiano(g: GiornoPiano[], facile: number, lunga: number): GiornoPiano[] {
@@ -101,7 +103,8 @@ export async function applicaSostituzioni(): Promise<void> {
     const daFare = SOSTITUZIONI.filter((s) => !fatte.includes(s.id))
     const giorniDaFare = CAMBI_GIORNO.filter((c) => !fatte.includes(c.id))
     const corsa = !fatte.includes(PROGRAMMA_NUOVO.id)
-    if (!daFare.length && !giorniDaFare.length && !corsa) return
+    const adattiva = !fatte.includes(CORSA_ADATTIVA)
+    if (!daFare.length && !giorniDaFare.length && !corsa && !adattiva) return
     const piano = (await db.meta.get('piano'))?.valore as Piano | undefined
     if (piano) {
       let dopo = daFare.reduce((p, s) => sostituisci(p, s.da, s.a, s.zavorra), piano)
@@ -110,9 +113,15 @@ export async function applicaSostituzioni(): Promise<void> {
         dopo = { ...dopo, giorni: corseDelPiano(dopo.giorni, 3, 3.5), ...(dopo.prossimo ? { prossimo: { ...dopo.prossimo, giorni: corseDelPiano(dopo.prossimo.giorni, 4, 5) } } : {}) }
         await scriviMeta('programma-corsa', { id: CORSA_GRADUALE.id, inizio: PROGRAMMA_NUOVO.inizio, programma: CORSA_GRADUALE })
       }
+      if (adattiva) {
+        // via il programma graduale (se c'è); il piano tiene solo i km da cui partire la prima volta
+        const attivo = await leggiMeta<{ id: string } | null>('programma-corsa', null)
+        if (attivo?.id === CORSA_GRADUALE.id) await scriviMeta('programma-corsa', null)
+        dopo = { ...dopo, ...(dopo.prossimo ? { prossimo: { ...dopo.prossimo, giorni: corseDelPiano(dopo.prossimo.giorni, 3, 3.5) } } : {}) }
+      }
       await scriviMeta('piano', dopo)
     }
-    await scriviMeta('sostituzioni', [...fatte, ...daFare.map((s) => s.id), ...giorniDaFare.map((c) => c.id), ...(corsa ? [PROGRAMMA_NUOVO.id] : [])])
+    await scriviMeta('sostituzioni', [...fatte, ...daFare.map((s) => s.id), ...giorniDaFare.map((c) => c.id), ...(corsa ? [PROGRAMMA_NUOVO.id] : []), ...(adattiva ? [CORSA_ADATTIVA] : [])])
   } catch {
     /* se non riesce ci riprova alla prossima apertura */
   }

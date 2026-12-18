@@ -8,7 +8,7 @@ import { CheckIn } from '../components/oggi/CheckIn'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Finestra } from '../components/ui/Finestra'
 import { Card } from '../components/ui/Card'
-import { db } from '../db/db'
+import { db, type Sensazione } from '../db/db'
 import { consiglioCarico, serieLavoro } from '../lib/allenamento/calcoli'
 import { avvisoDolore, corsaDelProgramma, impostaLeggera, leggiLeggera, leggiProgramma, serveLeggera } from '../lib/allenamento/oggi'
 import {
@@ -33,6 +33,7 @@ import {
 import { cosaMigliorare, fattoIl, serieDiGiorni } from '../lib/coach/analisi'
 import { caricaDati, leggiMobilita } from '../lib/coach/dati'
 import { formatoRitmo, NOMI_CORSA, ritmo } from '../lib/corsa/corsa'
+import { FATICA_DI, kmDiOggi, sensazioneDi } from '../lib/corsa/adattiva'
 import { trovaEsercizio } from '../lib/esercizi/catalogo'
 import { durataRoutine, routinePronte, trovaMovimento } from '../lib/mobilita/movimenti'
 import { tutteLeRoutine } from '../lib/mobilita/routine'
@@ -360,15 +361,17 @@ function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
 function GiornoCorsa({ data, g }: { data: string; g: GiornoPiano }) {
   const livello = useImpostazioni((s) => s.livelloMobilita)
   const info = useLiveQuery(async () => {
-    const [corse, piano, prog, mob] = await Promise.all([db.corse.where('data').equals(data).toArray(), leggiPiano(), leggiProgramma(), leggiMobilita()])
+    const [corse, piano, prog, mob, tutte] = await Promise.all([db.corse.where('data').equals(data).toArray(), leggiPiano(), leggiProgramma(), leggiMobilita(), db.corse.where('data').below(data).toArray()])
     return {
       corse,
+      adatta: kmDiOggi(g.corsa?.tipo ?? 'facile', data, tutte, g.corsa?.km ?? 3),
       prog: corsaDelProgramma(piano, data, prog),
       mob: mob.filter((m) => m.data === data).map((m) => m.routine),
     }
-  }, [data])
+  }, [data, g.corsa?.tipo, g.corsa?.km])
   if (!info) return null
   const fatta = info.corse[0]
+  const dimmi = (x: Sensazione) => fatta && void db.corse.update(fatta.id, { sensazione: x, fatica: FATICA_DI[x] })
   const prima = routinePronte().find((r) => r.id === `dinamico-${livello}`)!
   const dopo = routinePronte().find((r) => r.id === `statico-${livello}`)!
   return (
@@ -389,18 +392,35 @@ function GiornoCorsa({ data, g }: { data: string; g: GiornoPiano }) {
             ) : (
               <>
                 <p className="text-[13px] text-mut">{NOMI_CORSA[g.corsa?.tipo ?? 'facile']}</p>
-                <p className="font-titolo text-xl font-bold">{numero(g.corsa?.km ?? 5)} km</p>
+                <p className="font-titolo text-xl font-bold">{numero(info.adatta.km)} km</p>
+                <p className="mt-1 text-[15px] text-mut">{info.adatta.perche}</p>
                 <p className="mt-1 text-[15px] text-mut">Ritmo in cui riesci a parlare: se hai il fiatone, rallenta.</p>
               </>
             )}
           </div>
         </div>
         {fatta ? (
-          <p className="mt-4 rounded-xl bg-s2 p-3 text-[15px]">
-            <b>Fatta:</b> {numero(fatta.km)} km in {Math.round(fatta.minuti)} min · {formatoRitmo(ritmo(fatta))} /km
-          </p>
+          <>
+            <p className="mt-4 rounded-xl bg-s2 p-3 text-[15px]">
+              <b>Fatta:</b> {numero(fatta.km)} km in {Math.round(fatta.minuti)} min · {formatoRitmo(ritmo(fatta))} /km
+            </p>
+            <p className="mt-3 text-[15px] font-semibold">Com’è andata?</p>
+            <div className="mt-2 grid grid-cols-3 gap-2">
+              {(['facile', 'medio', 'difficile'] as const).map((x) => (
+                <button
+                  key={x}
+                  type="button"
+                  aria-pressed={sensazioneDi(fatta) === x}
+                  onClick={() => dimmi(x)}
+                  className={clsx('min-h-11 rounded-xl border-2 text-[15px] font-semibold capitalize', sensazioneDi(fatta) === x ? 'border-corsa bg-corsa text-corsa-ink' : 'border-line bg-s1 text-ink')}
+                >
+                  {x}
+                </button>
+              ))}
+            </div>
+          </>
         ) : (
-          <Link to={`/corsa?data=${data}`} className={clsx(classiBottone('primario'), 'mt-4 w-full bg-corsa text-corsa-ink')}>
+          <Link to={`/corsa?data=${data}&tipo=${g.corsa?.tipo ?? 'facile'}`} className={clsx(classiBottone('primario'), 'mt-4 w-full bg-corsa text-corsa-ink')}>
             Segna la corsa
           </Link>
         )}

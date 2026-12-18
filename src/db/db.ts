@@ -35,6 +35,8 @@ export interface Corsa {
   dislivello?: number
   /** Fatica percepita da 1 (facilissima) a 10 (massima). */
   fatica?: number
+  /** Com'è andata secondo te: la prossima corsa si allunga, resta uguale o si accorcia. */
+  sensazione?: Sensazione
   fonte: 'manuale' | 'file'
   note?: string
 }
