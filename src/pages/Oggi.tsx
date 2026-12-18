@@ -1,10 +1,13 @@
 import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowLeftRight, ChevronRight, Flame, Footprints, Moon, PersonStanding, Pill, TriangleAlert } from 'lucide-react'
+import { ArrowLeftRight, CalendarDays, ChevronRight, Flame, Footprints, Moon, PersonStanding, Pill, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { FotoOFigura } from '../components/figure/Figura'
 import { CheckIn } from '../components/oggi/CheckIn'
+import { leggiAppuntamenti, prossimi } from '../lib/diario/calendario'
+import { fraseDelGiorno } from '../lib/diario/frasi'
+import { RigaAppuntamento } from './Calendario'
 import { ListaIntegratori } from '../components/oggi/ListaIntegratori'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Finestra } from '../components/ui/Finestra'
@@ -61,6 +64,7 @@ export default function Oggi() {
       serie: serieDiGiorni(d),
     }
   }, [])
+  const impegni = useLiveQuery(async () => prossimi(await leggiAppuntamenti(), oggi, 2), [oggi])
   const caricato = useLiveQuery(async () => ({ b: await db.benessere.get(oggi) }), [oggi])
   const ora = new Date().getHours()
   const saluto = ora < 12 ? 'Buongiorno' : ora < 18 ? 'Buon pomeriggio' : 'Buonasera'
@@ -73,6 +77,7 @@ export default function Oggi() {
             {saluto}, {nome || 'atleta'}
           </h1>
           <p className="mt-1 text-mut first-letter:uppercase">{dataLunga(oggi)}</p>
+          <p className="mt-2 max-w-xl text-[16px] font-medium text-acct italic">«{fraseDelGiorno(oggi)}»</p>
         </div>
         {!!dati?.serie && (
           <p className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-s1 px-3.5 font-semibold shadow-card">
@@ -83,6 +88,23 @@ export default function Oggi() {
       </header>
 
       <div className="grid gap-4">
+        {impegni && impegni.length > 0 && (
+          <Card>
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-lg font-bold">
+                <CalendarDays className="size-5 text-acct" aria-hidden="true" /> Oggi e domani
+              </h2>
+              <Link to="/calendario" className="text-sm font-semibold text-acct">
+                Calendario
+              </Link>
+            </div>
+            <ul className="grid gap-2">
+              {impegni.map(([d, a]) => (
+                <RigaAppuntamento key={`${a.id}@${d}`} a={a} quando={d === oggi ? 'Oggi' : 'Domani'} />
+              ))}
+            </ul>
+          </Card>
+        )}
         {caricato && <CheckIn key={caricato.b ? 'salvato' : 'nuovo'} data={oggi} attuale={caricato.b} />}
         <Card>
           <h2 className="mb-3 flex items-center gap-2 text-lg font-bold">
