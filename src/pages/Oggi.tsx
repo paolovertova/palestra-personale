@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowLeftRight, ChevronRight, Flame, Footprints, Moon, PersonStanding, Sparkles, TriangleAlert } from 'lucide-react'
+import { ArrowLeftRight, ChevronRight, Flame, Footprints, Moon, PersonStanding, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { FotoOFigura } from '../components/figure/Figura'
@@ -30,7 +30,7 @@ import {
   type GiornoPiano,
   type Piano,
 } from '../lib/allenamento/piano'
-import { cosaMigliorare, fattoIl, serieDiGiorni } from '../lib/coach/analisi'
+import { fattoIl, serieDiGiorni } from '../lib/coach/analisi'
 import { caricaDati, leggiMobilita } from '../lib/coach/dati'
 import { formatoRitmo, NOMI_CORSA, ritmo } from '../lib/corsa/corsa'
 import { FATICA_DI, kmDiOggi, sensazioneDi } from '../lib/corsa/adattiva'
@@ -58,7 +58,6 @@ export default function Oggi() {
     return {
       d,
       serie: serieDiGiorni(d),
-      migliorare: cosaMigliorare(d).slice(0, 3),
     }
   }, [])
   const caricato = useLiveQuery(async () => ({ b: await db.benessere.get(oggi) }), [oggi])
@@ -114,32 +113,6 @@ export default function Oggi() {
 
         {dati && <Giorno data={scelto} g={giornoDelPiano(dati.d.piano, scelto)} piano={dati.d.piano} settimana={settimana} />}
 
-        {dati && dati.migliorare.length > 0 && (
-          <Card>
-            <div className="flex items-center gap-2">
-              <Sparkles className="size-5 text-acct" aria-hidden="true" />
-              <h2 className="text-xl font-bold">Cosa migliorare</h2>
-            </div>
-            <ol className="mt-3 grid gap-2">
-              {dati.migliorare.map((p, i) => (
-                <li key={i} className="grid grid-cols-[28px_minmax(0,1fr)] gap-2 rounded-xl bg-s2 p-3 text-[15px]">
-                  <span className="grid size-7 place-items-center rounded-full bg-acc font-bold text-acc-ink">{i + 1}</span>
-                  <span>
-                    {p.testo}
-                    {p.link && (
-                      <Link to={p.link.percorso} className="ml-1 font-semibold text-acct">
-                        {p.link.nome} →
-                      </Link>
-                    )}
-                  </span>
-                </li>
-              ))}
-            </ol>
-            <Link to="/coach" className="mt-3 inline-block font-semibold text-acct">
-              Chiedi al coach →
-            </Link>
-          </Card>
-        )}
       </div>
     </>
   )

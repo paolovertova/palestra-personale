@@ -1,15 +1,13 @@
 import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { KeyRound, Send, Sparkles, Trash2, Volume2, VolumeX } from 'lucide-react'
+import { KeyRound, Send, Trash2, Volume2, VolumeX } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
 import { IntestazionePagina } from '../components/ui/IntestazionePagina'
-import { leggiPiano, salvaPiano } from '../lib/allenamento/piano'
 import { chiediGemini, ErroreGemini, type Messaggio } from '../lib/assistente/gemini'
 import { parla, stopVoce, voceDisponibile } from '../lib/assistente/voce'
-import { cosaMigliorare, type Punto } from '../lib/coach/analisi'
 import { caricaDati, profiloTesto } from '../lib/coach/dati'
 import { DOMANDE, rispondi, type IdDomanda } from '../lib/coach/regole'
 import { useImpostazioni } from '../store/impostazioni'
@@ -23,24 +21,12 @@ const leggiChat = (): Messaggio[] => {
   }
 }
 
-/** Applica da solo un consiglio al piano: per un esercizio fermo, una serie in più e meno ripetizioni. */
-async function applica(p: Punto) {
-  if (p.azione?.tipo !== 'schema') return
-  const { esercizio, giorno } = p.azione
-  const piano = await leggiPiano()
-  await salvaPiano({
-    ...piano,
-    giorni: piano.giorni.map((g, i) => (i !== giorno ? g : { ...g, esercizi: g.esercizi.map((v) => (v.esercizio === esercizio ? { ...v, serie: v.serie + 1, rip: Math.max(5, v.rip - 2) } : v)) })),
-  })
-}
-
 export default function Coach() {
   const imp = useImpostazioni()
   const dati = useLiveQuery(() => caricaDati(), [])
   const [chat, setChat] = useState<Messaggio[]>(leggiChat)
   const [testo, setTesto] = useState('')
   const [attesa, setAttesa] = useState(false)
-  const [applicati, setApplicati] = useState<string[]>([])
   const [leggi, setLeggi] = useState(imp.voce)
   const fondo = useRef<HTMLDivElement>(null)
   const annulla = useRef<AbortController | null>(null)
@@ -83,8 +69,6 @@ export default function Coach() {
     }
   }
 
-  const punti = dati ? cosaMigliorare(dati) : []
-
   return (
     <>
       <IntestazionePagina
@@ -107,44 +91,6 @@ export default function Coach() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <div className="grid content-start gap-4">
-          <Card>
-            <h2 className="flex items-center gap-2 text-lg font-bold">
-              <Sparkles className="size-5 text-acct" aria-hidden="true" /> Cosa migliorare
-            </h2>
-            {punti.length === 0 ? (
-              <p className="mt-2 text-mut">Per ora niente da segnalare: continua così!</p>
-            ) : (
-              <ol className="mt-3 grid gap-2">
-                {punti.map((p, i) => (
-                  <li key={p.testo} className="rounded-xl bg-s2 p-3 text-[15px]">
-                    <span className="font-semibold">{i + 1}.</span> {p.testo}
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {p.link && (
-                        <Link to={p.link.percorso} className={classiBottone('normale', true)}>
-                          {p.link.nome}
-                        </Link>
-                      )}
-                      {p.azione &&
-                        (applicati.includes(p.testo) ? (
-                          <span className="text-sm font-semibold text-acct">Fatto: piano aggiornato ✓</span>
-                        ) : (
-                          <Bottone
-                            piccolo
-                            variante="primario"
-                            onClick={async () => {
-                              await applica(p)
-                              setApplicati((a) => [...a, p.testo])
-                            }}
-                          >
-                            Applica al piano
-                          </Bottone>
-                        ))}
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </Card>
           {!imp.chiaveGemini && (
             <Card className="flex items-start gap-3">
               <KeyRound className="mt-0.5 size-6 shrink-0 text-acct" aria-hidden="true" />
