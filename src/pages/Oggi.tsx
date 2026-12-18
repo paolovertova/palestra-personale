@@ -1,16 +1,17 @@
 import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowLeftRight, ChevronRight, Flame, Footprints, Moon, PersonStanding, TriangleAlert } from 'lucide-react'
+import { ArrowLeftRight, ChevronRight, Flame, Footprints, Moon, PersonStanding, Pill, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { FotoOFigura } from '../components/figure/Figura'
 import { CheckIn } from '../components/oggi/CheckIn'
+import { ListaIntegratori } from '../components/oggi/ListaIntegratori'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Finestra } from '../components/ui/Finestra'
 import { Card } from '../components/ui/Card'
 import { db, type Sensazione } from '../db/db'
 import { consiglioCarico, serieLavoro } from '../lib/allenamento/calcoli'
-import { avvisoDolore, corsaDelProgramma, impostaLeggera, leggiLeggera, leggiProgramma, serveLeggera } from '../lib/allenamento/oggi'
+import { avvisoDolore, corsaDelProgramma, impostaLeggera, leggiLeggera, leggiProgramma } from '../lib/allenamento/oggi'
 import {
   conCambio,
   daGiorno,
@@ -33,7 +34,7 @@ import {
 import { fattoIl, serieDiGiorni } from '../lib/coach/analisi'
 import { caricaDati, leggiMobilita } from '../lib/coach/dati'
 import { formatoRitmo, NOMI_CORSA, ritmo } from '../lib/corsa/corsa'
-import { FATICA_DI, kmDiOggi, sensazioneDi } from '../lib/corsa/adattiva'
+import { FATICA_DI, kmDiOggi, leggiKmScelti, MINIMO, salvaKmScelti, sensazioneDi } from '../lib/corsa/adattiva'
 import { trovaEsercizio } from '../lib/esercizi/catalogo'
 import { durataRoutine, routinePronte, trovaMovimento } from '../lib/mobilita/movimenti'
 import { tutteLeRoutine } from '../lib/mobilita/routine'
@@ -74,15 +75,21 @@ export default function Oggi() {
           <p className="mt-1 text-mut first-letter:uppercase">{dataLunga(oggi)}</p>
         </div>
         {!!dati?.serie && (
-          <Link to="/progressi" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-s1 px-3.5 font-semibold shadow-card">
+          <p className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-s1 px-3.5 font-semibold shadow-card">
             <Flame className="size-5 text-corsa" aria-hidden="true" />
             {dati.serie} {dati.serie === 1 ? 'giorno' : 'giorni'} di fila
-          </Link>
+          </p>
         )}
       </header>
 
       <div className="grid gap-4">
         {caricato && <CheckIn key={caricato.b ? 'salvato' : 'nuovo'} data={oggi} attuale={caricato.b} />}
+        <Card>
+          <h2 className="mb-3 flex items-center gap-2 text-lg font-bold">
+            <Pill className="size-5 text-acct" aria-hidden="true" /> Integratori di oggi
+          </h2>
+          <ListaIntegratori data={oggi} compatta />
+        </Card>
 
         {dati && (
           <div role="group" aria-label="Giorni della settimana" className="grid grid-cols-7 gap-1.5">
@@ -236,18 +243,17 @@ function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
   const livello = useImpostazioni((s) => s.livelloMobilita)
   if (!info) return null
   const stretching = routinePronte().find((r) => r.id === `palestra-${livello}`)!
-  const motivo = serveLeggera(info.b)
   const totali = g.esercizi.reduce((t, v) => t + Math.max(1, v.serie - (info.leggera ? 1 : 0)), 0)
   const fatte = info.sedute.reduce((t, s) => t + serieLavoro(s).length, 0)
 
   return (
     <div className="grid gap-3">
-      {(motivo || info.leggera) && (
+      {info.leggera && (
         <Card className={clsx('flex flex-wrap items-center gap-3 py-4', info.leggera && 'border-acc')}>
           <TriangleAlert className="size-5 text-corsa" aria-hidden="true" />
-          <p className="min-w-0 flex-1 text-[15px]">{info.leggera ? 'Giornata leggera attiva: pesi al 85% e una serie in meno.' : `${motivo}: il coach consiglia una giornata leggera.`}</p>
-          <button type="button" onClick={() => void impostaLeggera(data, !info.leggera)} className={classiBottone(info.leggera ? 'normale' : 'primario', true)}>
-            {info.leggera ? 'Torna normale' : 'Fai la giornata leggera'}
+          <p className="min-w-0 flex-1 text-[15px]">Giornata leggera attiva: pesi al 85% e una serie in meno.</p>
+          <button type="button" onClick={() => void impostaLeggera(data, false)} className={classiBottone('normale', true)}>
+            Torna normale
           </button>
         </Card>
       )}
@@ -334,10 +340,17 @@ function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
 function GiornoCorsa({ data, g }: { data: string; g: GiornoPiano }) {
   const livello = useImpostazioni((s) => s.livelloMobilita)
   const info = useLiveQuery(async () => {
-    const [corse, piano, prog, mob, tutte] = await Promise.all([db.corse.where('data').equals(data).toArray(), leggiPiano(), leggiProgramma(), leggiMobilita(), db.corse.where('data').below(data).toArray()])
+    const [corse, piano, prog, mob, tutte, scelta] = await Promise.all([
+      db.corse.where('data').equals(data).toArray(),
+      leggiPiano(),
+      leggiProgramma(),
+      leggiMobilita(),
+      db.corse.where('data').below(data).toArray(),
+      leggiKmScelti(),
+    ])
     return {
       corse,
-      adatta: kmDiOggi(g.corsa?.tipo ?? 'facile', data, tutte, g.corsa?.km ?? 3),
+      adatta: kmDiOggi(g.corsa?.tipo ?? 'facile', data, tutte, g.corsa?.km ?? 3, scelta),
       prog: corsaDelProgramma(piano, data, prog),
       mob: mob.filter((m) => m.data === data).map((m) => m.routine),
     }
@@ -365,7 +378,19 @@ function GiornoCorsa({ data, g }: { data: string; g: GiornoPiano }) {
             ) : (
               <>
                 <p className="text-[13px] text-mut">{NOMI_CORSA[g.corsa?.tipo ?? 'facile']}</p>
-                <p className="font-titolo text-xl font-bold">{numero(info.adatta.km)} km</p>
+                <div className="flex items-center gap-2">
+                  {!fatta && (
+                    <Bottone piccolo aria-label="Mezzo km in meno" onClick={() => void salvaKmScelti({ data, km: Math.max(MINIMO, info.adatta.km - 0.5) })}>
+                      −
+                    </Bottone>
+                  )}
+                  <p className="font-titolo text-xl font-bold tabular-nums">{numero(info.adatta.km)} km</p>
+                  {!fatta && (
+                    <Bottone piccolo aria-label="Mezzo km in più" onClick={() => void salvaKmScelti({ data, km: Math.min(21, info.adatta.km + 0.5) })}>
+                      +
+                    </Bottone>
+                  )}
+                </div>
                 <p className="mt-1 text-[15px] text-mut">{info.adatta.perche}</p>
                 <p className="mt-1 text-[15px] text-mut">Ritmo in cui riesci a parlare: se hai il fiatone, rallenta.</p>
               </>

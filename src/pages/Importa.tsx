@@ -81,13 +81,10 @@ export default function Importa() {
             {risultato.misure > 0 && <li>✅ {risultato.misure === 1 ? '1 misurazione' : `${risultato.misure} misurazioni`} del corpo</li>}
             {risultato.nuovi > 0 && <li>➕ {risultato.nuovi === 1 ? '1 esercizio nuovo' : `${risultato.nuovi} esercizi nuovi`} tra i tuoi esercizi</li>}
           </ul>
-          <p className="text-mut">Da adesso l'app ti propone i carichi partendo da quello che hai fatto. Puoi sempre cambiare il piano da «Il mio piano».</p>
+          <p className="text-mut">Da adesso l'app ti propone i carichi partendo da quello che hai fatto. Per cambiarlo, incolla un piano nuovo da Impostazioni.</p>
           <div className="flex flex-wrap gap-2">
             <Link to="/" className={classiBottone('primario')}>
               Vai a Oggi
-            </Link>
-            <Link to="/piano" className={classiBottone()}>
-              Vedi il piano
             </Link>
           </div>
         </Card>

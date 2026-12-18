@@ -35,8 +35,8 @@ export default function Corpo() {
 
   return (
     <>
-      <Link to="/progressi" className="mb-3 inline-flex min-h-11 items-center gap-1 font-semibold text-acct">
-        <ChevronLeft className="size-5" aria-hidden="true" /> Progressi
+      <Link to="/impostazioni" className="mb-3 inline-flex min-h-11 items-center gap-1 font-semibold text-acct">
+        <ChevronLeft className="size-5" aria-hidden="true" /> Impostazioni
       </Link>
       <IntestazionePagina titolo="Il mio corpo" sottotitolo="Pesati una volta a settimana, sempre alla stessa ora: conta la tendenza, non il singolo giorno." />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">

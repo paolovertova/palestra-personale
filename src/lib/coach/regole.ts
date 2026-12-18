@@ -2,26 +2,31 @@ import { consiglioCarico } from '../allenamento/calcoli'
 import { giornoSettimana, NOMI_GIORNI } from '../allenamento/piano'
 import { cercaEsercizi, trovaEsercizio } from '../esercizi/catalogo'
 import { tuttiIMovimenti } from '../mobilita/movimenti'
-import { cosaMigliorare, puntiForti, resoconto, type Dati } from './analisi'
+import { resoconto, type Dati } from './analisi'
 
 /** Le domande pronte: il coach risponde anche senza intelligenza artificiale. */
 export const DOMANDE = {
-  migliorare: 'Cosa devo migliorare?',
-  forti: 'Quali sono i miei punti forti?',
   resoconto: 'Resoconto della settimana',
+  km: 'Grafico dei km',
+  peso: 'Il mio peso',
+  sonno: 'Sonno e umore',
+  integratori: 'Integratori della settimana',
   carichi: 'Che pesi metto oggi?',
   stretching: 'Che stretching faccio dopo la corsa?',
 } as const
+
+/** Le domande pronte che rispondono con un grafico. */
+export const CON_GRAFICO: Partial<Record<IdDomanda, { testo: string; grafici: string[] }>> = {
+  resoconto: { testo: '', grafici: ['allenamenti'] },
+  km: { testo: 'Ecco i km di corsa delle ultime 8 settimane.', grafici: ['km', 'corse'] },
+  peso: { testo: 'Ecco il tuo peso. Lo segni in Impostazioni → Peso e misure.', grafici: ['peso'] },
+  sonno: { testo: 'Ecco quanto hai dormito e come stavi.', grafici: ['sonno', 'umore'] },
+  integratori: { testo: 'Ecco quanti giorni li hai presi in quest’ultima settimana.', grafici: ['integratori'] },
+}
 export type IdDomanda = keyof typeof DOMANDE
 
 export function rispondi(d: Dati, domanda: IdDomanda | string): string {
   switch (domanda) {
-    case 'migliorare':
-      return 'Ecco su cosa lavorare, in ordine:\n' + cosaMigliorare(d).map((p, i) => `${i + 1}. ${p.testo}`).join('\n')
-    case 'forti': {
-      const f = puntiForti(d)
-      return f.length ? 'I tuoi punti forti:\n' + f.map((x) => `• ${x}`).join('\n') : 'Ancora pochi dati per dirlo: segna qualche allenamento e te lo dico.'
-    }
     case 'resoconto':
       return `La tua settimana:\n${resoconto(d)}`
     case 'carichi': {

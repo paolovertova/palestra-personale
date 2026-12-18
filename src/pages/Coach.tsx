@@ -6,10 +6,12 @@ import { Link } from 'react-router'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
 import { IntestazionePagina } from '../components/ui/IntestazionePagina'
-import { chiediGemini, ErroreGemini, type Messaggio } from '../lib/assistente/gemini'
+import { GraficoChat } from '../components/grafici/GraficoChat'
+import { chiediGemini, ErroreGemini, ISTRUZIONI, type Messaggio } from '../lib/assistente/gemini'
 import { parla, stopVoce, voceDisponibile } from '../lib/assistente/voce'
 import { caricaDati, profiloTesto } from '../lib/coach/dati'
-import { DOMANDE, rispondi, type IdDomanda } from '../lib/coach/regole'
+import { elencoGrafici, estraiGrafici, graficiDaDomanda } from '../lib/coach/grafici'
+import { CON_GRAFICO, DOMANDE, rispondi, type IdDomanda } from '../lib/coach/regole'
 import { useImpostazioni } from '../store/impostazioni'
 
 const CHIAVE_CHAT = 'palestra-chat'
@@ -40,9 +42,9 @@ export default function Coach() {
     stopVoce()
   }, [])
 
-  const risposta = (t: string) => {
-    setChat((c) => [...c, { da: 'coach', testo: t }])
-    if (leggi) parla(t)
+  const risposta = (t: string, grafici: string[] = []) => {
+    setChat((c) => [...c, { da: 'coach', testo: t, ...(grafici.length ? { grafici } : {}) }])
+    if (leggi && t) parla(t)
   }
 
   const chiedi = async (domanda: string, id?: IdDomanda) => {
@@ -52,15 +54,31 @@ export default function Coach() {
     setChat((c) => [...c, { da: 'io', testo: domanda }])
     setTesto('')
     // prima le regole dell'app (sempre disponibili, anche senza chiave)
+    const conGrafico = id ? CON_GRAFICO[id] : undefined
+    if (conGrafico) return risposta(conGrafico.testo || rispondi(d, id!), conGrafico.grafici)
     const pronta = rispondi(d, id ?? domanda)
+    // i grafici che la domanda chiede, riconosciuti dall'app
+    const chiesti = graficiDaDomanda(d, domanda)
     if (pronta && (id || !imp.chiaveGemini)) return risposta(pronta)
     if (!imp.chiaveGemini)
-      return risposta('Per le domande libere mi serve una chiave gratuita di Google Gemini: la metti in Impostazioni (ci vogliono 2 minuti). Intanto prova le domande pronte qui sopra.')
+      return chiesti.length
+        ? risposta('Ecco:', chiesti)
+        : risposta('Per le domande libere mi serve una chiave gratuita di Google Gemini: la metti in Impostazioni (ci vogliono 2 minuti). Intanto prova le domande pronte qui sotto.')
     setAttesa(true)
     annulla.current = new AbortController()
     try {
-      const t = await chiediGemini({ chiave: imp.chiaveGemini, modello: imp.modelloGemini, domanda, storia, profilo: profiloTesto(d, imp.nome, imp.eta), segnale: annulla.current.signal })
-      risposta(t)
+      const t = await chiediGemini({
+        chiave: imp.chiaveGemini,
+        modello: imp.modelloGemini,
+        domanda,
+        storia,
+        profilo: profiloTesto(d, imp.nome, imp.eta),
+        istruzioni: `${ISTRUZIONI}\nQuando ti chiede dati, andamenti o grafici, puoi aggiungere alla risposta uno o più di questi segnaposto (su una riga da soli): l'app li sostituisce con il grafico fatto dai dati veri. Usa solo questi:\n${elencoGrafici(d)}`,
+        segnale: annulla.current.signal,
+      })
+      const r = estraiGrafici(t)
+      // se ha chiesto un grafico e Gemini non l'ha messo, lo aggiunge l'app
+      risposta(r.testo, r.grafici.length ? r.grafici : /grafic|andament|fammi vedere|mostrami/i.test(domanda) ? chiesti : [])
     } catch (e) {
       if ((e as Error).name === 'AbortError') return
       risposta(pronta || (e instanceof ErroreGemini ? e.message : 'Non riesco a contattare Gemini adesso. Riprova tra poco.'))
@@ -73,7 +91,7 @@ export default function Coach() {
     <>
       <IntestazionePagina
         titolo="Coach"
-        sottotitolo="Chiedimi dei tuoi allenamenti: conosco il piano, i pesi, le corse e come stai."
+        sottotitolo="Chiedimi dati, riepiloghi e grafici: allenamenti, corse, peso, sonno, cibo e integratori."
         azioni={
           voceDisponibile() ? (
             <Bottone
@@ -110,9 +128,13 @@ export default function Coach() {
             {chat.length === 0 && <p className="py-6 text-center text-mut">Fai una domanda o tocca una di quelle pronte.</p>}
             <ul className="grid gap-3">
               {chat.map((m, i) => (
-                <li key={i} className={clsx('max-w-[88%] rounded-2xl px-4 py-2.5 text-[15px] whitespace-pre-line', m.da === 'io' ? 'justify-self-end bg-acc text-acc-ink' : 'justify-self-start bg-s2')}>
+                <li key={i} className={clsx('max-w-[88%] rounded-2xl px-4 py-2.5 text-[15px] whitespace-pre-line', m.da === 'io' ? 'justify-self-end bg-acc text-acc-ink' : 'justify-self-start bg-s2', m.grafici?.length && 'w-full max-w-full')}>
                   <span className="sr-only">{m.da === 'io' ? 'Tu: ' : 'Coach: '}</span>
                   {m.testo}
+                  {dati &&
+                    m.grafici?.map((g) => (
+                      <GraficoChat key={g} d={dati} id={g} />
+                    ))}
                 </li>
               ))}
               {attesa && (
@@ -143,7 +165,7 @@ export default function Coach() {
               <label className="sr-only" htmlFor="domanda">
                 La tua domanda
               </label>
-              <input id="domanda" value={testo} onChange={(e) => setTesto(e.target.value)} placeholder="es. Come miglioro il ritmo nei 10 km?" className="min-h-12 min-w-0 flex-1 rounded-xl border border-line bg-s1 px-3" />
+              <input id="domanda" value={testo} onChange={(e) => setTesto(e.target.value)} placeholder="es. Fammi vedere il grafico della panca" className="min-h-12 min-w-0 flex-1 rounded-xl border border-line bg-s1 px-3" />
               <Bottone type="submit" variante="primario" aria-label="Invia" disabled={!testo.trim() || attesa}>
                 <Send aria-hidden="true" />
               </Bottone>

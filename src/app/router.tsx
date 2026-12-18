@@ -18,6 +18,8 @@ const Progressi = lazy(() => import('../pages/Progressi'))
 const Corpo = lazy(() => import('../pages/Corpo'))
 const Coach = lazy(() => import('../pages/Coach'))
 const Impostazioni = lazy(() => import('../pages/Impostazioni'))
+const Cibo = lazy(() => import('../pages/Cibo'))
+const Integratori = lazy(() => import('../pages/Integratori'))
 const NonTrovata = lazy(() => import('../pages/NonTrovata'))
 
 const attesa = (el: ReactNode) => <Suspense fallback={<p className="py-10 text-center text-mut">Caricamento…</p>}>{el}</Suspense>
@@ -40,6 +42,8 @@ export const router = createHashRouter([
       { path: 'progressi', element: attesa(<Progressi />) },
       { path: 'corpo', element: attesa(<Corpo />) },
       { path: 'coach', element: attesa(<Coach />) },
+      { path: 'cibo', element: attesa(<Cibo />) },
+      { path: 'integratori', element: attesa(<Integratori />) },
       { path: 'impostazioni', element: attesa(<Impostazioni />) },
       { path: '*', element: attesa(<NonTrovata />) },
     ],

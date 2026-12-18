@@ -1,9 +1,10 @@
 import { db } from '../../db/db'
+import { leggiIntegratori, PASTI, UMORI, tuttiIPasti, tuttiIPresi } from '../diario/diario'
 import { kgMassimo, record } from '../allenamento/calcoli'
 import { giorno, leggiPiano, NOMI_GIORNI, NOMI_TIPO_GIORNO, numero, piuGiorni } from '../allenamento/piano'
 import { formatoRitmo, NOMI_CORSA, ritmo } from '../corsa/corsa'
 import { trovaEsercizio } from '../esercizi/catalogo'
-import { cosaMigliorare, puntiForti, serieDiGiorni, settimana, type Dati } from './analisi'
+import { puntiForti, serieDiGiorni, settimana, type Dati } from './analisi'
 
 /** Le routine di mobilità fatte: in meta "mobilita:AAAA-MM-GG" = elenco di routine. */
 export async function leggiMobilita(): Promise<{ data: string; routine: string }[]> {
@@ -18,15 +19,18 @@ export async function segnaMobilita(routine: string, data = giorno()) {
 }
 
 export async function caricaDati(oggi = new Date()): Promise<Dati> {
-  const [sedute, corse, misure, benessere, piano, mobilita] = await Promise.all([
+  const [sedute, corse, misure, benessere, piano, mobilita, pasti, integratori, presi] = await Promise.all([
     db.sedute.toArray(),
     db.corse.toArray(),
     db.misure.toArray(),
     db.benessere.toArray(),
     leggiPiano(),
     leggiMobilita(),
+    tuttiIPasti(),
+    leggiIntegratori(),
+    tuttiIPresi(),
   ])
-  return { sedute, corse, misure, benessere, piano, mobilita, oggi }
+  return { sedute, corse, misure, benessere, piano, mobilita, oggi, pasti, integratori, presi }
 }
 
 /** I dati della persona in testo, per il coach con l'intelligenza artificiale. */
@@ -70,15 +74,26 @@ export function profiloTesto(d: Dati, nome: string, eta?: number): string {
     r.push(`Misure (${ultimeMisure.id}): ${[['vita', ultimeMisure.vita], ['petto', ultimeMisure.petto], ['braccio', ultimeMisure.braccio], ['coscia', ultimeMisure.coscia], ['fianchi', ultimeMisure.fianchi]].filter(([, v]) => v).map(([k, v]) => `${k} ${v} cm`).join(', ')}.`)
   const ben = d.benessere.filter((b) => b.id >= giorno(piuGiorni(d.oggi, -7))).sort((a, b) => a.id.localeCompare(b.id))
   if (ben.length) {
-    r.push('Come sta (ultimi 7 giorni; sonno, fatica e umore da 1 a 5):')
-    for (const b of ben) r.push(`- ${b.id}: sonno ${b.sonnoOre ? `${b.sonnoOre} ore, ` : ''}qualità ${b.sonno}, fatica ${b.fatica}, umore ${b.umore}${b.dolori.length ? `, dolori: ${b.dolori.join(', ')}` : ''}.`)
+    r.push('Come sta (ultimi 7 giorni):')
+    for (const b of ben) r.push(`- ${b.id}: ${b.sonnoOre ? `dormito ${b.sonnoOre} ore, ` : ''}umore ${UMORI[b.umore - 1]?.toLowerCase() ?? b.umore}${b.dolori.length ? `, dolori: ${b.dolori.join(', ')}` : ''}.`)
+  }
+  const pasti = (d.pasti ?? []).filter(([data]) => data >= giorno(piuGiorni(d.oggi, -7)))
+  if (pasti.length) {
+    r.push('Cosa ha mangiato (ultimi 7 giorni):')
+    for (const [data, p] of pasti) r.push(`- ${data}: ${PASTI.filter((x) => p[x.id]?.length).map((x) => `${x.nome.toLowerCase()}: ${p[x.id]!.join(', ')}`).join('; ')}.`)
+  }
+  if (d.integratori?.length) {
+    r.push('Integratori che prende:')
+    for (const x of d.integratori) {
+      const n = Array.from({ length: 7 }, (_, i) => giorno(piuGiorni(d.oggi, -i))).filter((g) => d.presi?.[g]?.includes(x.id)).length
+      r.push(`- ${x.nome}, ${x.quando.toLowerCase()}: preso ${n} giorni su 7${d.presi?.[giorno(d.oggi)]?.includes(x.id) ? ' (oggi sì)' : ' (oggi non ancora)'}.`)
+    }
   }
   const s = settimana(d, d.oggi)
   r.push(`Questa settimana: ${s.fatti} allenamenti su ${s.previsti} previsti finora, ${numero(s.km)} km di corsa, ${s.mobilita} routine di mobilità.`)
   r.push(`Giorni di fila rispettando il piano: ${serieDiGiorni(d)}. Routine di stretching e mobilità in tutto: ${d.mobilita.length}.`)
   const forti = puntiForti(d)
   if (forti.length) r.push(`Punti forti: ${forti.join(' ')}`)
-  r.push(`Da migliorare: ${cosaMigliorare(d).map((p) => p.testo).join(' ')}`)
   const fermi = d.sedute.length ? '' : 'Non ha ancora segnato sedute in palestra.'
   if (fermi) r.push(fermi)
   return r.join('\n')

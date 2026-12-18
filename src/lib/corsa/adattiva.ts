@@ -1,4 +1,4 @@
-import type { Corsa, Sensazione, TipoCorsa } from '../../db/db'
+import { leggiMeta, scriviMeta, type Corsa, type Sensazione, type TipoCorsa } from '../../db/db'
 
 /** La fatica (1-10) che corrisponde a com'è andata, per chi guarda ancora la fatica. */
 export const FATICA_DI: Record<Sensazione, number> = { facile: 3, medio: 6, difficile: 9 }
@@ -10,7 +10,15 @@ export function sensazioneDi(c: Pick<Corsa, 'sensazione' | 'fatica'>): Sensazion
   return c.fatica <= 4 ? 'facile' : c.fatica >= 8 ? 'difficile' : 'medio'
 }
 
-const MINIMO = 2
+/** I km della prossima corsa decisi a mano (con − e +): valgono dalla data indicata fino alla prima corsa fatta. */
+export interface KmScelti {
+  data: string
+  km: number
+}
+export const leggiKmScelti = () => leggiMeta<KmScelti | null>('corsa-km-scelti', null)
+export const salvaKmScelti = (s: KmScelti) => scriviMeta('corsa-km-scelti', s)
+
+export const MINIMO = 2
 const MASSIMO = 21
 const mezzo = (km: number) => Math.round(km * 2) / 2
 
@@ -19,7 +27,9 @@ const mezzo = (km: number) => Math.round(km * 2) / 2
  * facile → mezzo km in più, medio → uguale, difficile → mezzo km in meno.
  * Senza corse precedenti vale il piano.
  */
-export function kmDiOggi(tipo: TipoCorsa, data: string, corse: Corsa[], dalPiano: number): { km: number; perche: string } {
+export function kmDiOggi(tipo: TipoCorsa, data: string, corse: Corsa[], dalPiano: number, scelta?: KmScelti | null): { km: number; perche: string } {
+  // i km decisi da te valgono fino alla prima corsa fatta da quel giorno in poi
+  if (scelta && scelta.data <= data && !corse.some((c) => c.data >= scelta.data && c.data < data)) return { km: scelta.km, perche: 'Decisi da te.' }
   const stesse = corse.filter((c) => c.data < data && (c.tipo === tipo || (tipo !== 'lunga' && c.tipo !== 'lunga'))).sort((a, b) => b.data.localeCompare(a.data))
   const ultima = stesse[0]
   if (!ultima) {

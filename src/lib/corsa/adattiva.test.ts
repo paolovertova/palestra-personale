@@ -21,4 +21,13 @@ describe('corsa che si adatta', () => {
     expect(sensazioneDi({ fatica: 9 })).toBe('difficile')
     expect(sensazioneDi({ fatica: 6 })).toBe('medio')
   })
+  it('i km decisi da te valgono fino alla prima corsa fatta', () => {
+    const prima = [c('2026-12-16', 4, 'facile', { sensazione: 'medio' })]
+    const scelta = { data: '2026-12-18', km: 3.5 }
+    expect(kmDiOggi('facile', '2026-12-19', prima, 3, scelta).km).toBe(3.5)
+    // dopo una corsa fatta dal 18 in poi torna ad adattarsi
+    expect(kmDiOggi('facile', '2026-12-22', [...prima, c('2026-12-19', 3.5, 'facile', { sensazione: 'facile' })], 3, scelta).km).toBe(4)
+    // non vale per i giorni prima della scelta
+    expect(kmDiOggi('facile', '2026-12-17', prima, 3, scelta).km).toBe(4)
+  })
 })

@@ -3,6 +3,7 @@ import { kgMassimo, record, serieLavoro, volumeSeduta } from '../allenamento/cal
 import { daGiorno, giorno, giornoDelPiano, giornoSettimana, lunediDi, NOMI_GIORNI, numero, piuGiorni, type Piano, type VocePiano } from '../allenamento/piano'
 import { formatoRitmo, ritmo } from '../corsa/corsa'
 import { trovaEsercizio } from '../esercizi/catalogo'
+import type { Integratore, Pasti } from '../diario/diario'
 
 /** Tutti i dati che servono al coach. */
 export interface Dati {
@@ -14,6 +15,10 @@ export interface Dati {
   /** Date in cui hai fatto una routine di mobilità o stretching. */
   mobilita: { data: string; routine: string }[]
   oggi: Date
+  /** Diario: pasti segnati, integratori e quelli presi (data → id). */
+  pasti?: [string, Pasti][]
+  integratori?: Integratore[]
+  presi?: Record<string, string[]>
 }
 
 /** Cosa c'era in programma in un giorno e se l'hai fatto. */

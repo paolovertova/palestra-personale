@@ -97,6 +97,8 @@ export function sostituisci(p: Piano, da: string, a: string, zavorra = false): P
   return { ...p, giorni: giorni(p.giorni), ...(p.prossimo ? { prossimo: { ...p.prossimo, giorni: giorni(p.prossimo.giorni) } } : {}) }
 }
 
+const CORSA_3_5 = '2026-12-corsa-3-5'
+
 export async function applicaSostituzioni(): Promise<void> {
   try {
     const fatte = await leggiMeta<string[]>('sostituzioni', [])
@@ -104,7 +106,10 @@ export async function applicaSostituzioni(): Promise<void> {
     const giorniDaFare = CAMBI_GIORNO.filter((c) => !fatte.includes(c.id))
     const corsa = !fatte.includes(PROGRAMMA_NUOVO.id)
     const adattiva = !fatte.includes(CORSA_ADATTIVA)
-    if (!daFare.length && !giorniDaFare.length && !corsa && !adattiva) return
+    const treEMezzo = !fatte.includes(CORSA_3_5)
+    if (!daFare.length && !giorniDaFare.length && !corsa && !adattiva && !treEMezzo) return
+    // dicembre 2026: la prossima corsa da 3,5 km (non 4)
+    if (treEMezzo) await scriviMeta('corsa-km-scelti', { data: '2026-12-18', km: 3.5 })
     const piano = (await db.meta.get('piano'))?.valore as Piano | undefined
     if (piano) {
       let dopo = daFare.reduce((p, s) => sostituisci(p, s.da, s.a, s.zavorra), piano)
@@ -121,7 +126,7 @@ export async function applicaSostituzioni(): Promise<void> {
       }
       await scriviMeta('piano', dopo)
     }
-    await scriviMeta('sostituzioni', [...fatte, ...daFare.map((s) => s.id), ...giorniDaFare.map((c) => c.id), ...(corsa ? [PROGRAMMA_NUOVO.id] : []), ...(adattiva ? [CORSA_ADATTIVA] : [])])
+    await scriviMeta('sostituzioni', [...fatte, ...daFare.map((s) => s.id), ...giorniDaFare.map((c) => c.id), ...(corsa ? [PROGRAMMA_NUOVO.id] : []), ...(adattiva ? [CORSA_ADATTIVA] : []), ...(treEMezzo ? [CORSA_3_5] : [])])
   } catch {
     /* se non riesce ci riprova alla prossima apertura */
   }

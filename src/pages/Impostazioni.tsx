@@ -1,8 +1,9 @@
-import { RotateCcw } from 'lucide-react'
+import { ClipboardPaste, RotateCcw, Scale } from 'lucide-react'
+import { Link } from 'react-router'
 import { useState, type ReactNode } from 'react'
 import { PannelloBackup } from '../components/cloud/PannelloBackup'
 import { PannelloCloud } from '../components/cloud/PannelloCloud'
-import { Bottone } from '../components/ui/Bottone'
+import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
 import { IntestazionePagina } from '../components/ui/IntestazionePagina'
 import { Interruttore } from '../components/ui/Interruttore'
@@ -34,6 +35,24 @@ export default function Impostazioni() {
               valore={s.fcMassima}
               onCambia={(v) => s.imposta('fcMassima', v === 0 ? 0 : limita(v, 120, 230))}
             />
+          </Sezione>
+
+          <Sezione titolo="Il mio piano">
+            <div className="py-2.5">
+              <p className="mb-3 text-[15px] text-mut">Per cambiare il piano incolla quello nuovo (anche quello preparato in chat): lo leggo e lo metto io nei giorni giusti.</p>
+              <Link to="/piano/importa" className={classiBottone('primario')}>
+                <ClipboardPaste aria-hidden="true" /> Incolla il piano
+              </Link>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 py-2.5">
+              <span>
+                <span className="block font-medium">Peso e misure</span>
+                <span className="block text-[13px] text-mut">I grafici li chiedi al Coach</span>
+              </span>
+              <Link to="/corpo" className={classiBottone('normale', true)}>
+                <Scale aria-hidden="true" /> Apri
+              </Link>
+            </div>
           </Sezione>
 
           <Sezione titolo="Allenamento">
