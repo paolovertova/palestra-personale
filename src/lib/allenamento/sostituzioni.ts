@@ -1,3 +1,4 @@
+import { PIANO_CIBO_PAOLO } from '../diario/pianoCiboPaolo'
 import { db, leggiMeta, scriviMeta } from '../../db/db'
 import type { Programma } from '../corsa/corsa'
 import { conCambio, fonteDelGiorno, giornoDelPiano, RIPOSO, scambia, type GiornoPiano, type Piano, type VocePiano } from './piano'
@@ -100,6 +101,7 @@ export function sostituisci(p: Piano, da: string, a: string, zavorra = false): P
 const CORSA_3_5 = '2026-12-corsa-3-5'
 const SETTIMANA_14_DIC = '2026-12-settimana-14'
 const RIPRISTINA_19_DIC = '2026-12-ripristina-19'
+const PIANO_CIBO = '2026-12-piano-cibo'
 
 /**
  * La settimana dal 14 dicembre come l'hai fatta davvero: le ripetute di mercoledì 16 saltate (riposo)
@@ -139,9 +141,12 @@ export async function applicaSostituzioni(): Promise<void> {
     const treEMezzo = !fatte.includes(CORSA_3_5)
     const settimana = !fatte.includes(SETTIMANA_14_DIC)
     const sabato = !fatte.includes(RIPRISTINA_19_DIC)
-    if (!daFare.length && !giorniDaFare.length && !corsa && !adattiva && !treEMezzo && !settimana && !sabato) return
+    const cibo = !fatte.includes(PIANO_CIBO)
+    if (!daFare.length && !giorniDaFare.length && !corsa && !adattiva && !treEMezzo && !settimana && !sabato && !cibo) return
     // dicembre 2026: la prossima corsa da 3,5 km (non 4)
     if (treEMezzo) await scriviMeta('corsa-km-scelti', { data: '2026-12-18', km: 3.5 })
+    // il piano alimentare di Paolo, da lunedì 21 dicembre (solo se non ne ha già messo uno)
+    if (cibo && !(await db.meta.get('piano-cibo'))) await scriviMeta('piano-cibo', PIANO_CIBO_PAOLO)
     const piano = (await db.meta.get('piano'))?.valore as Piano | undefined
     if (piano) {
       let dopo = daFare.reduce((p, s) => sostituisci(p, s.da, s.a, s.zavorra), piano)
@@ -160,7 +165,7 @@ export async function applicaSostituzioni(): Promise<void> {
       if (sabato) dopo = ripristina19(dopo)
       await scriviMeta('piano', dopo)
     }
-    await scriviMeta('sostituzioni', [...fatte, ...daFare.map((s) => s.id), ...giorniDaFare.map((c) => c.id), ...(corsa ? [PROGRAMMA_NUOVO.id] : []), ...(adattiva ? [CORSA_ADATTIVA] : []), ...(treEMezzo ? [CORSA_3_5] : []), ...(settimana ? [SETTIMANA_14_DIC] : []), ...(sabato ? [RIPRISTINA_19_DIC] : [])])
+    await scriviMeta('sostituzioni', [...fatte, ...daFare.map((s) => s.id), ...giorniDaFare.map((c) => c.id), ...(corsa ? [PROGRAMMA_NUOVO.id] : []), ...(adattiva ? [CORSA_ADATTIVA] : []), ...(treEMezzo ? [CORSA_3_5] : []), ...(settimana ? [SETTIMANA_14_DIC] : []), ...(sabato ? [RIPRISTINA_19_DIC] : []), ...(cibo ? [PIANO_CIBO] : [])])
   } catch {
     /* se non riesce ci riprova alla prossima apertura */
   }

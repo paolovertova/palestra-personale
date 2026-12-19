@@ -11,6 +11,12 @@ export interface PianoCibo {
   inizio: string
   giorni: Pasti[]
   cambi?: Record<string, Pasti>
+  /** Cosa si fa quel giorno, dal piano (es. «corsa», «palestra», «riposo»), lunedì = 0. */
+  etichette?: string[]
+  /** Altre idee per pasto, da usare quando vuoi cambiare. */
+  idee?: Partial<Record<IdPasto, string[]>>
+  /** Regole fisse e consigli del piano. */
+  note?: string[]
 }
 
 export const leggiPianoCibo = () => leggiMeta<PianoCibo | null>('piano-cibo', null)
@@ -37,7 +43,7 @@ function pulisci(p: PianoCibo): PianoCibo {
   const limite = giorno(piuGiorni(new Date(), -60))
   const pieni = (x: Pasti): Pasti => Object.fromEntries(Object.entries(x).filter(([, v]) => v?.length))
   const cambi = Object.fromEntries(Object.entries(p.cambi ?? {}).filter(([d]) => d >= limite).map(([d, x]) => [d, pieni(x)]))
-  return { inizio: p.inizio, giorni: p.giorni.map(pieni), ...(Object.keys(cambi).length ? { cambi } : {}) }
+  return { ...p, giorni: p.giorni.map(pieni), cambi }
 }
 
 const conCambi = (p: PianoCibo, nuovi: Record<string, Pasti | null>): PianoCibo => {
@@ -194,6 +200,7 @@ export function daJsonGemini(testo: string): Pasti[] | null {
 export function pianoCiboTesto(p: PianoCibo | null, da: string): string[] {
   if (!p) return []
   const r = [`Piano alimentare (parte dal ${p.inizio}); i prossimi 7 giorni:`]
+  for (const n of p.note ?? []) r.push(`- Regola del piano: ${n}`)
   for (let i = 0; i < 7; i++) {
     const d = giorno(piuGiorni(daGiorno(da), i))
     const x = pastiDelPiano(p, d)

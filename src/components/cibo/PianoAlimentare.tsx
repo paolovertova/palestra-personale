@@ -97,6 +97,7 @@ function Settimana({ piano, onRifai }: { piano: PianoCibo; onRifai: () => void }
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-lg font-bold">
                   {nomeData(d)}
+                  {piano.etichette?.[giornoSettimana(daGiorno(d))] && <span className="ml-1.5 text-sm font-medium text-mut">· {piano.etichette[giornoSettimana(daGiorno(d))]}</span>}
                   {d === oggi && <span className="ml-2 rounded-full bg-acc px-2 py-0.5 align-middle text-xs font-bold text-acc-ink">Oggi</span>}
                 </h2>
                 {p && (
@@ -135,6 +136,19 @@ function Settimana({ piano, onRifai }: { piano: PianoCibo; onRifai: () => void }
           )
         })}
       </div>
+      {!!piano.note?.length && (
+        <Card>
+          <h2 className="text-lg font-bold">Regole del piano</h2>
+          <ul className="mt-2 grid gap-1.5 text-[15px]">
+            {piano.note.map((n) => (
+              <li key={n} className="flex gap-2">
+                <span className="mt-2 size-1.5 shrink-0 rounded-full bg-acc" aria-hidden="true" />
+                <span>{n}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
       <div className="mt-2 flex flex-wrap gap-2">
         <Bottone onClick={onRifai}>
           <FileUp aria-hidden="true" /> Sostituisci il piano
@@ -194,6 +208,18 @@ function FinestraPasto({ piano, data, id, giorni, onChiudi }: { piano: PianoCibo
         <span className="text-sm font-semibold">Cosa mangi (una cosa per riga)</span>
         <textarea value={testo} onChange={(e) => setTesto(e.target.value)} rows={4} className="rounded-xl border border-line bg-s1 p-3" />
       </label>
+      {!!piano.idee?.[id]?.length && (
+        <div className="mt-3">
+          <p className="mb-1.5 text-[13px] font-semibold text-mut">Altre idee dal tuo piano (tocca per usarla):</p>
+          <div className="flex flex-wrap gap-1.5">
+            {piano.idee[id]!.map((x) => (
+              <button key={x} type="button" onClick={() => setTesto(x)} aria-pressed={testo === x} className={clsx('rounded-full border px-3 py-1.5 text-left text-sm', testo === x ? 'border-acc bg-acc/15' : 'border-line bg-s1 hover:bg-s2')}>
+                {x}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="mt-3 flex flex-wrap gap-2">
         <Bottone variante="primario" onClick={() => salva(false)}>
           Solo questa volta
