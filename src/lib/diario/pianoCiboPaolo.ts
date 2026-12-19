@@ -12,15 +12,17 @@ const giorno = (colazione: string, pranzo: string, merenda: string, cena: string
 
 export const PIANO_CIBO_PAOLO: PianoCibo = {
   inizio: '2026-12-21',
-  etichette: ['corsa', 'palestra', 'riposo', 'palestra · pranzo fuori', 'corsa', 'palestra', 'riposo'],
+  // i giorni seguono la settimana di allenamento: lun palestra, mar riposo, mer corsa, gio palestra,
+  // ven corsa, sab riposo, dom palestra (la granola a colazione solo nei giorni di allenamento)
+  etichette: ['palestra', 'riposo', 'corsa', 'palestra · pranzo fuori', 'corsa', 'riposo', 'palestra'],
   giorni: [
-    giorno(COLAZIONE_ALLENAMENTO, 'Riso allo zafferano 90 g, zucchine, petto di pollo 150 g (leggero, poi corri)', '3 gallette di riso con 20 g di burro d’arachidi', 'Hamburger di scottona 150 g, pane da hamburger, insalata, pomodori, 1 cucchiaino di maionese'),
     giorno(COLAZIONE_ALLENAMENTO, 'Pasta 100 g con gamberetti 150 g (circa 20) e panna 50 ml', 'Panino: pane 80 g e prosciutto crudo 60 g', 'Piadina con pollo a straccetti 120 g, insalata e pomodori'),
     giorno(COLAZIONE, 'Riso bollito 80 g, carne 150 g, insalata', 'Yogurt greco 170 g con 20 g di granola', 'Frittata di 3 uova con zucchine, 1 fetta di pane'),
+    giorno(COLAZIONE_ALLENAMENTO, 'Riso allo zafferano 90 g, zucchine, petto di pollo 150 g (leggero, poi corri)', '3 gallette di riso con 20 g di burro d’arachidi', 'Hamburger di scottona 150 g, pane da hamburger, insalata, pomodori, 1 cucchiaino di maionese'),
     giorno(COLAZIONE_ALLENAMENTO, 'Poké: base di riso, proteina doppia (salmone, tonno, pollo o gamberi), edamame, avocado, verdure. Salsa soia o teriyaki; fritti e salse alla maionese con moderazione', 'Barretta proteica e 1 mela', 'Piadina con bresaola 80 g, rucola e grana 20 g'),
     giorno(COLAZIONE_ALLENAMENTO, 'Riso allo zafferano 90 g, zucchine, gamberetti 150 g', '3 gallette di riso con 20 g di burro d’arachidi', 'Riso bollito 80 g, carne 150 g, insalata'),
-    giorno(COLAZIONE_ALLENAMENTO, 'Pasta 100 g con pollo 150 g e zucchine', 'Panino con il crudo oppure parmigiano 30 g e 1 mela', 'Pasto fuori libero: il tuo sgarro della settimana'),
-    giorno(COLAZIONE, 'Quello che c’è in famiglia, con una porzione di carne o pesce', 'Yogurt greco 170 g con 20 g di granola', 'Hamburger come lunedì, oppure piadina con tonno e pomodori'),
+    giorno(COLAZIONE, 'Pasta 100 g con pollo 150 g e zucchine', 'Yogurt greco 170 g con 20 g di granola', 'Pasto fuori libero: il tuo sgarro della settimana'),
+    giorno(COLAZIONE_ALLENAMENTO, 'Quello che c’è in famiglia, con una porzione di carne o pesce', 'Panino con il crudo oppure parmigiano 30 g e 1 mela', 'Hamburger come mercoledì, oppure piadina con tonno e pomodori'),
   ],
   idee: {
     pranzo: ['Poké: base di riso, proteina doppia, edamame, avocado, verdure', 'Pasta 100 g al pomodoro con 2 scatolette di tonno'],
