@@ -3,6 +3,8 @@ import { Outlet, useLocation } from 'react-router'
 import { preparaAudio } from '../../lib/strumenti/suoni'
 import { sbloccaVoce } from '../../lib/assistente/voce'
 import { BarraTimer } from '../../components/allenamento/BarraTimer'
+import { Promemoria } from '../../components/oggi/Promemoria'
+import { Festa } from '../../components/ui/Festa'
 import { SchermataAccesso } from '../../components/cloud/SchermataAccesso'
 import { usePersonali } from '../../hooks/usePersonali'
 import { useCloud } from '../../store/cloud'
@@ -64,6 +66,8 @@ export function Struttura() {
       <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top)] bg-bg" />
       <BarraSchede />
       <BarraTimer />
+      <Promemoria />
+      <Festa />
     </div>
   )
 }

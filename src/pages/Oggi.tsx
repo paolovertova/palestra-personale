@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { FotoOFigura } from '../components/figure/Figura'
 import { CheckIn } from '../components/oggi/CheckIn'
+import { Obiettivi } from '../components/oggi/Obiettivi'
 import { leggiAppuntamenti, prossimi } from '../lib/diario/calendario'
 import { fraseDelGiorno } from '../lib/diario/frasi'
 import { RigaAppuntamento } from './Calendario'
@@ -113,6 +114,8 @@ export default function Oggi() {
           <ListaIntegratori data={oggi} compatta />
         </Card>
 
+        {dati && <Obiettivi d={dati.d} />}
+
         {dati && (
           <div role="group" aria-label="Giorni della settimana" className="grid grid-cols-7 gap-1.5">
             {settimana.map((data, i) => {
@@ -153,13 +156,13 @@ function Giorno({ data, g, piano, settimana }: { data: string; g: GiornoPiano; p
   const fonte = fonteDelGiorno(piano, data)
   const spostato = fonte !== giornoSettimana(daGiorno(data))
   return (
-    <section aria-labelledby="titolo-giorno">
+    <section aria-labelledby="titolo-giorno" className="min-w-0">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="titolo-giorno" className="text-2xl font-bold">
           {titolo}: {g.nome}
         </h2>
         <button type="button" onClick={() => setCambia(true)} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-acct">
-          <ArrowLeftRight className="size-4" aria-hidden="true" /> Cambia questo giorno
+          <ArrowLeftRight className="size-4" aria-hidden="true" /> Altre scelte
         </button>
       </div>
       {spostato && (
@@ -171,6 +174,7 @@ function Giorno({ data, g, piano, settimana }: { data: string; g: GiornoPiano; p
           </button>
         </p>
       )}
+      <ScambioVeloce data={data} piano={piano} settimana={settimana} />
       {cambia && <CambiaGiorno data={data} piano={piano} settimana={settimana} onChiudi={() => setCambia(false)} />}
       {g.tipo === 'palestra' && <GiornoPalestra data={data} g={g} />}
       {g.tipo === 'corsa' && <GiornoCorsa data={data} g={g} />}
@@ -188,6 +192,47 @@ function Giorno({ data, g, piano, settimana }: { data: string; g: GiornoPiano; p
         </Card>
       )}
     </section>
+  )
+}
+
+/** Scambio con un tocco: «oggi faccio quello di sabato». L'altro giorno prende quello di oggi. */
+function ScambioVeloce({ data, piano, settimana }: { data: string; piano: Piano; settimana: string[] }) {
+  const qui = giornoDelPiano(piano, data)
+  const altri = settimana.filter((d) => d !== data && (giornoDelPiano(piano, d).tipo !== qui.tipo || giornoDelPiano(piano, d).nome !== qui.nome))
+  if (!altri.length) return null
+  return (
+    <div className="-mt-1 mb-3 min-w-0">
+      <p className="mb-1.5 text-[13px] font-semibold text-mut">Scambia con un tocco:</p>
+      <div className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
+        {altri.map((d) => {
+          const g = giornoDelPiano(piano, d)
+          return (
+            <button
+              key={d}
+              type="button"
+              onClick={() => void salvaPiano(scambia(piano, data, d))}
+              aria-label={`Scambia con ${NOMI_GIORNI[giornoSettimana(daGiorno(d))]}: ${g.nome}`}
+              className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-s1 px-3 text-sm hover:bg-s2"
+            >
+              <span className={clsx('size-2 rounded-full', COLORE_TIPO[g.tipo])} aria-hidden="true" />
+              <b className="font-semibold">{NOMI_GIORNI[giornoSettimana(daGiorno(d))].slice(0, 3)}</b>
+              <span className="max-w-36 truncate text-mut">{g.nome}</span>
+            </button>
+          )
+        })}
+        {qui.tipo !== 'riposo' && (
+          <button
+            type="button"
+            onClick={() => void salvaPiano(conCambio(piano, { [data]: RIPOSO }))}
+            className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-s1 px-3 text-sm hover:bg-s2"
+          >
+            <span className="size-2 rounded-full bg-s3" aria-hidden="true" />
+            <b className="font-semibold">Salto</b>
+            <span className="text-mut">oggi riposo</span>
+          </button>
+        )}
+      </div>
+    </div>
   )
 }
 

@@ -149,3 +149,40 @@ h3 {
 @media (prefers-reduced-motion: reduce) {
   .punto-pensa { animation: none; }
 }
+
+/* Coriandoli e spunte: piccole feste quando completi qualcosa */
+.coriandolo {
+  position: absolute;
+  top: -12px;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  animation-name: coriandolo;
+  animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  animation-fill-mode: forwards;
+}
+@keyframes coriandolo {
+  to { transform: translate(var(--dx), 105vh) rotate(var(--giro)); opacity: 0.2; }
+}
+.festa-testo { animation: festa-testo 2.6s ease both; }
+@keyframes festa-testo {
+  0% { opacity: 0; transform: scale(0.6); }
+  12% { opacity: 1; transform: scale(1.08); }
+  20%, 85% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.95); }
+}
+.spunta { animation: spunta 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes spunta {
+  0% { transform: scale(0.4); }
+  60% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+.riga-presa { animation: riga-presa 0.6s ease; }
+@keyframes riga-presa {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc) 60%, transparent); }
+  100% { box-shadow: 0 0 0 12px transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coriandolo { display: none; }
+  .festa-testo, .spunta, .riga-presa { animation: none; }
+}

@@ -1,6 +1,6 @@
 import { db, leggiMeta, scriviMeta } from '../../db/db'
 import type { Programma } from '../corsa/corsa'
-import type { GiornoPiano, Piano, VocePiano } from './piano'
+import { conCambio, giornoDelPiano, RIPOSO, scambia, type GiornoPiano, type Piano, type VocePiano } from './piano'
 
 /**
  * Cambi di esercizio chiesti da te, fatti una volta sola sul piano salvato (anche nella fase dopo).
@@ -98,6 +98,21 @@ export function sostituisci(p: Piano, da: string, a: string, zavorra = false): P
 }
 
 const CORSA_3_5 = '2026-12-corsa-3-5'
+const SETTIMANA_14_DIC = '2026-12-settimana-14'
+
+/**
+ * La settimana dal 14 dicembre come l'hai fatta davvero: le ripetute di mercoledì 16 saltate (riposo)
+ * e l'allenamento di domenica 20 fatto sabato 19 (domenica riposo). Solo se non l'hai già cambiata tu.
+ */
+export async function settimanaDel14(p: Piano): Promise<Piano> {
+  let dopo = p
+  const libero = (d: string) => p.cambi?.[d] === undefined
+  if (libero('2026-12-19') && libero('2026-12-20') && giornoDelPiano(p, '2026-12-19').tipo === 'riposo' && giornoDelPiano(p, '2026-12-20').tipo === 'palestra')
+    dopo = scambia(dopo, '2026-12-19', '2026-12-20')
+  if (libero('2026-12-16') && giornoDelPiano(p, '2026-12-16').tipo === 'corsa' && !(await db.corse.where('data').equals('2026-12-16').count()))
+    dopo = conCambio(dopo, { '2026-12-16': RIPOSO })
+  return dopo
+}
 
 export async function applicaSostituzioni(): Promise<void> {
   try {
@@ -107,7 +122,8 @@ export async function applicaSostituzioni(): Promise<void> {
     const corsa = !fatte.includes(PROGRAMMA_NUOVO.id)
     const adattiva = !fatte.includes(CORSA_ADATTIVA)
     const treEMezzo = !fatte.includes(CORSA_3_5)
-    if (!daFare.length && !giorniDaFare.length && !corsa && !adattiva && !treEMezzo) return
+    const settimana = !fatte.includes(SETTIMANA_14_DIC)
+    if (!daFare.length && !giorniDaFare.length && !corsa && !adattiva && !treEMezzo && !settimana) return
     // dicembre 2026: la prossima corsa da 3,5 km (non 4)
     if (treEMezzo) await scriviMeta('corsa-km-scelti', { data: '2026-12-18', km: 3.5 })
     const piano = (await db.meta.get('piano'))?.valore as Piano | undefined
@@ -124,9 +140,10 @@ export async function applicaSostituzioni(): Promise<void> {
         if (attivo?.id === CORSA_GRADUALE.id) await scriviMeta('programma-corsa', null)
         dopo = { ...dopo, ...(dopo.prossimo ? { prossimo: { ...dopo.prossimo, giorni: corseDelPiano(dopo.prossimo.giorni, 3, 3.5) } } : {}) }
       }
+      if (settimana) dopo = await settimanaDel14(dopo)
       await scriviMeta('piano', dopo)
     }
-    await scriviMeta('sostituzioni', [...fatte, ...daFare.map((s) => s.id), ...giorniDaFare.map((c) => c.id), ...(corsa ? [PROGRAMMA_NUOVO.id] : []), ...(adattiva ? [CORSA_ADATTIVA] : []), ...(treEMezzo ? [CORSA_3_5] : [])])
+    await scriviMeta('sostituzioni', [...fatte, ...daFare.map((s) => s.id), ...giorniDaFare.map((c) => c.id), ...(corsa ? [PROGRAMMA_NUOVO.id] : []), ...(adattiva ? [CORSA_ADATTIVA] : []), ...(treEMezzo ? [CORSA_3_5] : []), ...(settimana ? [SETTIMANA_14_DIC] : [])])
   } catch {
     /* se non riesce ci riprova alla prossima apertura */
   }

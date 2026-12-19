@@ -8,7 +8,9 @@ import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
 import { IntestazionePagina } from '../components/ui/IntestazionePagina'
 import { db, type Corsa as TCorsa, type Sensazione, type TipoCorsa } from '../db/db'
-import { dataBreve, daGiorno, giorno, lunediDi, numero, piuGiorni } from '../lib/allenamento/piano'
+import { dataBreve, daGiorno, giorno, leggiPiano, lunediDi, numero, piuGiorni, salvaPiano } from '../lib/allenamento/piano'
+import { scambioPerCorsa } from '../lib/allenamento/scambi'
+import { festeggia } from '../components/ui/Festa'
 import { ErroreImport, formatoDurata, formatoRitmo, leggiDurata, leggiFileCorsa, NOMI_CORSA, ritmiDa5k, ritmo, stima5k, zoneCardiache } from '../lib/corsa/corsa'
 import { FATICA_DI } from '../lib/corsa/adattiva'
 import { useImpostazioni } from '../store/impostazioni'
@@ -199,8 +201,13 @@ function NuovaCorsa({ dataIniziale, tipoIniziale }: { dataIniziale: string; tipo
 
   const salva = async () => {
     if (!valida || !min) return
+    // corsa in un giorno che non era di corsa: l'app scambia da sola con la corsa della settimana non ancora fatta
+    const [piano, corse] = await Promise.all([leggiPiano(), db.corse.toArray()])
+    const scambiato = scambioPerCorsa(piano, data, corse)
+    if (scambiato) await salvaPiano(scambiato)
     await db.corse.put({ id: `${data}-${Date.now().toString(36)}`, data, km: kmN, minuti: min, tipo, fcMedia: Number(fc) || undefined, fatica: FATICA_DI[sens], sensazione: sens, fonte: 'manuale', note: note.trim() || undefined })
-    setFatto(`Salvata: ${numero(kmN)} km a ${formatoRitmo(min / kmN)} /km. Ora lo stretching!`)
+    festeggia(`Corsa fatta! ${numero(kmN)} km 🏃`)
+    setFatto(`Salvata: ${numero(kmN)} km a ${formatoRitmo(min / kmN)} /km.${scambiato ? ' Ho spostato la corsa del piano a questo giorno.' : ''} Ora lo stretching!`)
     setKm('')
     setDurata('')
     setFc('')
