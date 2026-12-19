@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowLeftRight, CalendarDays, ChevronRight, Flame, Footprints, Moon, PersonStanding, Pill, TriangleAlert } from 'lucide-react'
+import { ArrowLeftRight, CalendarDays, ChevronRight, Flame, Footprints, Moon, PersonStanding, Pill, TriangleAlert, Undo2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { FotoOFigura } from '../components/figure/Figura'
@@ -169,11 +169,12 @@ function Giorno({ data, g, piano, settimana }: { data: string; g: GiornoPiano; p
         <p className="-mt-1 mb-3 text-sm text-mut">
           Spostato solo per questa data
           {fonte !== RIPOSO ? ` (nel piano è di ${NOMI_GIORNI[fonte].toLowerCase()})` : ''}.{' '}
-          <button type="button" className="font-semibold text-acct underline" onClick={() => void salvaPiano(conCambio(piano, { [data]: null }))}>
+          <button type="button" className="font-semibold text-acct underline" onClick={() => void salvaConAnnulla(piano, conCambio(piano, { [data]: null }))}>
             Rimetti come da piano
           </button>
         </p>
       )}
+      <Annulla piano={piano} />
       <ScambioVeloce data={data} piano={piano} settimana={settimana} />
       {cambia && <CambiaGiorno data={data} piano={piano} settimana={settimana} onChiudi={() => setCambia(false)} />}
       {g.tipo === 'palestra' && <GiornoPalestra data={data} g={g} />}
@@ -195,6 +196,39 @@ function Giorno({ data, g, piano, settimana }: { data: string; g: GiornoPiano; p
   )
 }
 
+/** Prima di ogni cambio di giorno si tiene da parte com'era, così un tocco sbagliato si annulla. */
+const CHIAVE_ANNULLA = 'annulla-cambio-giorno'
+async function salvaConAnnulla(prima: Piano, dopo: Piano) {
+  localStorage.setItem(CHIAVE_ANNULLA, JSON.stringify({ quando: giorno(), cambi: prima.cambi ?? {} }))
+  await salvaPiano(dopo)
+}
+
+/** «Annulla l'ultimo cambio»: rimette i giorni com'erano prima dell'ultimo tocco (vale per la giornata). */
+function Annulla({ piano }: { piano: Piano }) {
+  const [, aggiorna] = useState(0)
+  let salvato: { quando: string; cambi: Record<string, number> } | null = null
+  try {
+    salvato = JSON.parse(localStorage.getItem(CHIAVE_ANNULLA) ?? 'null')
+  } catch {
+    salvato = null
+  }
+  if (!salvato || salvato.quando !== giorno() || JSON.stringify(salvato.cambi) === JSON.stringify(piano.cambi ?? {})) return null
+  const cambi = salvato.cambi
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        localStorage.removeItem(CHIAVE_ANNULLA)
+        aggiorna((n) => n + 1)
+        void salvaPiano({ ...piano, cambi })
+      }}
+      className="-mt-1 mb-3 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-s1 px-3 text-sm font-semibold text-acct hover:bg-s2"
+    >
+      <Undo2 className="size-4" aria-hidden="true" /> Annulla l’ultimo cambio
+    </button>
+  )
+}
+
 /** Scambio con un tocco: «oggi faccio quello di sabato». L'altro giorno prende quello di oggi. */
 function ScambioVeloce({ data, piano, settimana }: { data: string; piano: Piano; settimana: string[] }) {
   const qui = giornoDelPiano(piano, data)
@@ -210,7 +244,7 @@ function ScambioVeloce({ data, piano, settimana }: { data: string; piano: Piano;
             <button
               key={d}
               type="button"
-              onClick={() => void salvaPiano(scambia(piano, data, d))}
+              onClick={() => void salvaConAnnulla(piano, scambia(piano, data, d))}
               aria-label={`Scambia con ${NOMI_GIORNI[giornoSettimana(daGiorno(d))]}: ${g.nome}`}
               className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-s1 px-3 text-sm hover:bg-s2"
             >
@@ -223,7 +257,7 @@ function ScambioVeloce({ data, piano, settimana }: { data: string; piano: Piano;
         {qui.tipo !== 'riposo' && (
           <button
             type="button"
-            onClick={() => void salvaPiano(conCambio(piano, { [data]: RIPOSO }))}
+            onClick={() => void salvaConAnnulla(piano, conCambio(piano, { [data]: RIPOSO }))}
             className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-s1 px-3 text-sm hover:bg-s2"
           >
             <span className="size-2 rounded-full bg-s3" aria-hidden="true" />
@@ -240,7 +274,7 @@ function ScambioVeloce({ data, piano, settimana }: { data: string; piano: Piano;
 function CambiaGiorno({ data, piano, settimana, onChiudi }: { data: string; piano: Piano; settimana: string[]; onChiudi: () => void }) {
   const fonte = fonteDelGiorno(piano, data)
   const salva = async (p: Piano) => {
-    await salvaPiano(p)
+    await salvaConAnnulla(piano, p)
     onChiudi()
   }
   const nomeData = (d: string) => `${NOMI_GIORNI[giornoSettimana(daGiorno(d))]} ${daGiorno(d).getDate()}`
