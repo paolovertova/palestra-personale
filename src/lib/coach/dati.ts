@@ -1,3 +1,4 @@
+import { leggiPianoCibo, pianoCiboTesto } from '../diario/pianoCibo'
 import { db } from '../../db/db'
 import { leggiIntegratori, PASTI, UMORI, tuttiIPasti, tuttiIPresi } from '../diario/diario'
 import { kgMassimo, record } from '../allenamento/calcoli'
@@ -19,7 +20,7 @@ export async function segnaMobilita(routine: string, data = giorno()) {
 }
 
 export async function caricaDati(oggi = new Date()): Promise<Dati> {
-  const [sedute, corse, misure, benessere, piano, mobilita, pasti, integratori, presi] = await Promise.all([
+  const [sedute, corse, misure, benessere, piano, mobilita, pasti, integratori, presi, pianoCibo] = await Promise.all([
     db.sedute.toArray(),
     db.corse.toArray(),
     db.misure.toArray(),
@@ -29,8 +30,9 @@ export async function caricaDati(oggi = new Date()): Promise<Dati> {
     tuttiIPasti(),
     leggiIntegratori(),
     tuttiIPresi(),
+    leggiPianoCibo(),
   ])
-  return { sedute, corse, misure, benessere, piano, mobilita, oggi, pasti, integratori, presi }
+  return { sedute, corse, misure, benessere, piano, mobilita, oggi, pasti, integratori, presi, pianoCibo }
 }
 
 /** I dati della persona in testo, per il coach con l'intelligenza artificiale. */
@@ -82,6 +84,7 @@ export function profiloTesto(d: Dati, nome: string, eta?: number): string {
     r.push('Cosa ha mangiato (ultimi 7 giorni):')
     for (const [data, p] of pasti) r.push(`- ${data}: ${PASTI.filter((x) => p[x.id]?.length).map((x) => `${x.nome.toLowerCase()}: ${p[x.id]!.join(', ')}`).join('; ')}.`)
   }
+  r.push(...pianoCiboTesto(d.pianoCibo ?? null, giorno(d.oggi)))
   if (d.integratori?.length) {
     r.push('Integratori che prende:')
     for (const x of d.integratori) {

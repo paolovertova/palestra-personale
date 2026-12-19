@@ -1,3 +1,4 @@
+import type { PianoCibo } from '../diario/pianoCibo'
 import type { Benessere, Corsa, Misure, Seduta } from '../../db/db'
 import { kgMassimo, record, serieLavoro, volumeSeduta } from '../allenamento/calcoli'
 import { daGiorno, giorno, giornoDelPiano, giornoSettimana, lunediDi, NOMI_GIORNI, numero, piuGiorni, type Piano, type VocePiano } from '../allenamento/piano'
@@ -19,6 +20,8 @@ export interface Dati {
   pasti?: [string, Pasti][]
   integratori?: Integratore[]
   presi?: Record<string, string[]>
+  /** Il piano alimentare (se c'è). */
+  pianoCibo?: PianoCibo | null
 }
 
 /** Cosa c'era in programma in un giorno e se l'hai fatto. */

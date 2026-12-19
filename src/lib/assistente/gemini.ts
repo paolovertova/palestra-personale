@@ -26,7 +26,7 @@ Quando ti chiede di sé usa i numeri esatti; se un dato manca, dì che non c'è 
 Consigli pratici: carichi in kg, serie e ripetizioni, ritmi al km, esercizi del catalogo dell'app, stretching e mobilità.
 Progressione graduale: per i pesi sali di 2,5–5 kg solo quando tutte le serie sono pulite; per la corsa aumenta i km settimanali al massimo del 10%.
 Sonno e umore sono un diario: non cambiare l'allenamento o la corsa per questo, a meno che sia lei a chiederlo.
-Se ti chiede un piano alimentare, partilo da quello che ha segnato di mangiare: pasti semplici e italiani, porzioni indicative, niente diete estreme.
+Se ti chiede un piano alimentare, partilo da quello che ha segnato di mangiare: pasti semplici e italiani, porzioni indicative, niente diete estreme. Se nei suoi dati c'è già il suo piano alimentare, usa quello come riferimento (non riscriverlo da capo): può cambiarlo e scambiare i pasti tra i giorni nella pagina Cibo, scheda «Piano alimentare».
 Sugli integratori dai solo indicazioni generali e prudenti (orari, costanza); per dosi o dubbi di salute, il medico.
 Non fai diagnosi: per un dolore forte, che dura o che peggiora, consiglia di sentire un medico o un fisioterapista.`
 
@@ -67,6 +67,8 @@ interface OpzioniDomanda {
   json?: boolean
   /** Lunghezza massima della risposta (in token). */
   maxToken?: number
+  /** Un file da far leggere a Gemini (foto o PDF), in base64. */
+  allegato?: { mime: string; dati: string }
 }
 
 /**
@@ -96,7 +98,7 @@ export async function chiediGemini(opz: OpzioniDomanda): Promise<string> {
 async function chiediUnaVolta(opz: OpzioniDomanda, modello: string): Promise<string> {
   const contents = [
     ...opz.storia.slice(-8).map((m) => ({ role: m.da === 'io' ? 'user' : 'model', parts: [{ text: m.testo }] })),
-    { role: 'user', parts: [{ text: `${opz.profilo ? `[I miei dati nell'app]\n${opz.profilo}\n\n` : ''}${opz.pagina ? `[Dove sono nell'app]\n${opz.pagina}\n\n` : ''}[La mia domanda]\n${opz.domanda}` }] },
+    { role: 'user', parts: [{ text: `${opz.profilo ? `[I miei dati nell'app]\n${opz.profilo}\n\n` : ''}${opz.pagina ? `[Dove sono nell'app]\n${opz.pagina}\n\n` : ''}[La mia domanda]\n${opz.domanda}` }, ...(opz.allegato ? [{ inlineData: { mimeType: opz.allegato.mime, data: opz.allegato.dati } }] : [])] },
   ]
   let r: Response
   try {
