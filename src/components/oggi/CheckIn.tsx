@@ -5,7 +5,11 @@ import { db, type Benessere } from '../../db/db'
 import { UMORI } from '../../lib/diario/diario'
 import { Bottone } from '../ui/Bottone'
 import { Card } from '../ui/Card'
+import { scoppio } from '../ui/Festa'
 
+
+// l'emoji che vola quando salvi, una per umore (Triste … Felice)
+const UMORI_EMOJI = ['😢', '😕', '🙂', '😊', '😄']
 
 /** «Come stai oggi?»: solo umore e ore di sonno. È un diario: non cambia l'allenamento né la corsa. */
 export function CheckIn({ data, attuale }: { data: string; attuale?: Benessere }) {
@@ -68,7 +72,8 @@ export function CheckIn({ data, attuale }: { data: string; attuale?: Benessere }
         {attuale && <Bottone onClick={() => setAperto(false)}>Annulla</Bottone>}
         <Bottone
           variante="primario"
-          onClick={async () => {
+          onClick={async (ev) => {
+            scoppio(UMORI_EMOJI[b.umore - 1] ?? '✨', ev.currentTarget)
             await db.benessere.put({ ...b, id: data })
             setAperto(false)
           }}

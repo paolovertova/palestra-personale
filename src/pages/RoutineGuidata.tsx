@@ -6,6 +6,7 @@ import { Link, useParams } from 'react-router'
 import { Figura } from '../components/figure/Figura'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
+import { festeggia } from '../components/ui/Festa'
 import { parla, stopVoce } from '../lib/assistente/voce'
 import { segnaMobilita } from '../lib/coach/dati'
 import { haDuePosizioni } from '../lib/esercizi/figure'
@@ -80,6 +81,7 @@ export default function RoutineGuidata() {
       setFinita(true)
       if (!salvata.current && routine) {
         salvata.current = true
+        festeggia('Routine fatta! 🧘')
         void segnaMobilita(routine.id)
       }
       if (voce) parla('Finito, ottimo lavoro!')

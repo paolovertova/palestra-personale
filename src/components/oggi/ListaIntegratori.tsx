@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Check } from 'lucide-react'
 import { useState } from 'react'
 import { leggiIntegratori, leggiPresi, segnaPreso } from '../../lib/diario/diario'
-import { festeggia } from '../ui/Festa'
+import { festeggia, scoppio } from '../ui/Festa'
 
 /** Gli integratori di un giorno: tocchi e lo segni come preso (ritocchi e lo togli). */
 export function ListaIntegratori({ data, compatta = false }: { data: string; compatta?: boolean }) {
@@ -21,11 +21,11 @@ export function ListaIntegratori({ data, compatta = false }: { data: string; com
             <button
               type="button"
               aria-pressed={preso}
-              onClick={() => {
+              onClick={(ev) => {
                 void segnaPreso(data, x.id, !preso)
                 if (preso) return
                 setAppena(x.id)
-                navigator.vibrate?.(20)
+                scoppio('💊', ev.currentTarget.firstElementChild)
                 // l'ultimo che mancava: festa
                 const mancano = info.lista.filter((y) => y.id !== x.id && !info.presi.includes(y.id)).length
                 if (!mancano) festeggia('Tutti gli integratori presi! 💊✨')

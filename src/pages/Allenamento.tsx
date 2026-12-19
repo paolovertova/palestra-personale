@@ -6,6 +6,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { Figura, LegendaMuscoli, MappaMuscoli } from '../components/figure/Figura'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
+import { scoppio } from '../components/ui/Festa'
 import { db, type Sensazione, type Serie } from '../db/db'
 import { consiglioCarico, dischi, massimale, record, serieLavoro, serieProposte } from '../lib/allenamento/calcoli'
 import { avvisoDolore, leggiLeggera } from '../lib/allenamento/oggi'
@@ -205,7 +206,10 @@ export default function Allenamento() {
                       type="button"
                       aria-pressed={s.fatta}
                       aria-label={`${etichetta} fatta`}
-                      onClick={() => spunta(k)}
+                      onClick={(ev) => {
+                        if (!s.fatta) scoppio('💪', ev.currentTarget)
+                        spunta(k)
+                      }}
                       className={clsx('grid size-12 place-items-center rounded-xl border-2', s.fatta ? 'border-acc bg-acc text-acc-ink' : 'border-line bg-s1 text-mut')}
                     >
                       <Check className="size-6" aria-hidden="true" />

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
+import { scoppio } from '../components/ui/Festa'
 import { IntestazionePagina } from '../components/ui/IntestazionePagina'
 import { daGiorno, dataLunga, giorno, piuGiorni } from '../lib/allenamento/piano'
 import { aggiungiCibo, leggiPasti, PASTI, salvaPasti, togliCibo, type IdPasto, type Pasti } from '../lib/diario/diario'
@@ -33,7 +34,7 @@ export default function Cibo() {
       {pasti && (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {PASTI.map((p) => (
-            <Pasto key={`${data}-${p.id}`} nome={p.nome} voci={pasti[p.id] ?? []} onCambia={(fn) => void salvaPasti(data, fn(pasti, p.id))} />
+            <Pasto key={`${data}-${p.id}`} emoji={EMOJI[p.id]} nome={p.nome} voci={pasti[p.id] ?? []} onCambia={(fn) => void salvaPasti(data, fn(pasti, p.id))} />
           ))}
         </div>
       )}
@@ -44,7 +45,10 @@ export default function Cibo() {
   )
 }
 
-function Pasto({ nome, voci, onCambia }: { nome: string; voci: string[]; onCambia: (fn: (p: Pasti, id: IdPasto) => Pasti) => void }) {
+// un'emoji per pasto, per l'animazione quando aggiungi qualcosa
+const EMOJI: Record<IdPasto, string> = { colazione: '☕', spuntino: '🍎', pranzo: '🍝', merenda: '🍪', cena: '🍽️' }
+
+function Pasto({ emoji, nome, voci, onCambia }: { emoji: string; nome: string; voci: string[]; onCambia: (fn: (p: Pasti, id: IdPasto) => Pasti) => void }) {
   const [testo, setTesto] = useState('')
   const id = `cibo-${nome}`
   return (
@@ -68,6 +72,7 @@ function Pasto({ nome, voci, onCambia }: { nome: string; voci: string[]; onCambi
           e.preventDefault()
           if (!testo.trim()) return
           onCambia((p, pasto) => aggiungiCibo(p, pasto, testo))
+          scoppio(emoji, e.currentTarget.querySelector('button[type=submit]'))
           setTesto('')
         }}
       >

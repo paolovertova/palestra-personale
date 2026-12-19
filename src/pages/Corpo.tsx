@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { GraficoLinea } from '../components/grafici/Linea'
 import { Bottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
+import { scoppio } from '../components/ui/Festa'
 import { IntestazionePagina } from '../components/ui/IntestazionePagina'
 import { Segmentato } from '../components/ui/Segmentato'
 import { db, type Misure } from '../db/db'
@@ -116,6 +117,7 @@ function NuoveMisure({ ultime }: { ultime?: Misure }) {
     await db.misure.put({ ...prima, ...m })
     setValori({})
     setFatto(true)
+    scoppio('📏')
   }
   const vuoto = !CAMPI.some((c) => Number((valori[c.k] ?? '').replace(',', '.')) > 0)
   return (

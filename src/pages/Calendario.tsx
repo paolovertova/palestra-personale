@@ -4,6 +4,7 @@ import { Bell, BellOff, CalendarPlus, ChevronLeft, ChevronRight, Pencil, Plus, R
 import { useState } from 'react'
 import { Bottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
+import { scoppio } from '../components/ui/Festa'
 import { Finestra } from '../components/ui/Finestra'
 import { IntestazionePagina } from '../components/ui/IntestazionePagina'
 import { daGiorno, dataLunga, giorno, giornoSettimana, NOMI_GIORNI } from '../lib/allenamento/piano'
@@ -164,6 +165,7 @@ function Modulo({ iniziale, nuovo, onChiudi }: { iniziale: Appuntamento; nuovo: 
   const pulito = (): Appuntamento => ({ ...a, titolo: a.titolo.trim(), nota: a.nota?.trim() || undefined, ora: a.ora || undefined })
   const salva = async () => {
     await salvaAppuntamento(pulito())
+    scoppio('📅')
     onChiudi()
   }
   // scarica il file .ics: il telefono lo apre nel suo calendario, con l'avviso anche ad app chiusa

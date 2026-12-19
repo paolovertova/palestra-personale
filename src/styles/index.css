@@ -162,14 +162,46 @@ h3 {
   animation-fill-mode: forwards;
 }
 @keyframes coriandolo {
-  to { transform: translate(var(--dx), 105vh) rotate(var(--giro)); opacity: 0.2; }
+  to { transform: translate3d(var(--dx), 105vh, 120px) rotate3d(var(--asse), var(--giro)); opacity: 0.3; }
 }
-.festa-testo { animation: festa-testo 2.6s ease both; }
+/* le animazioni 3D: prospettiva sulla scena, i pezzi ruotano nello spazio */
+.scena-3d { perspective: 600px; transform-style: preserve-3d; }
+.festa-testo { animation: festa-testo 2.8s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; backface-visibility: hidden; }
 @keyframes festa-testo {
-  0% { opacity: 0; transform: scale(0.6); }
-  12% { opacity: 1; transform: scale(1.08); }
-  20%, 85% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(0.95); }
+  0% { opacity: 0; transform: rotateX(-100deg) scale(0.6); }
+  14% { opacity: 1; transform: rotateX(15deg) scale(1.06); }
+  22% { transform: rotateX(-6deg) scale(1); }
+  28%, 86% { opacity: 1; transform: rotateX(0) scale(1); }
+  100% { opacity: 0; transform: rotateX(70deg) scale(0.9); }
+}
+.moneta-3d {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 44px;
+  line-height: 1;
+  translate: -50% -50%;
+  filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.35));
+  animation: moneta-3d 1.2s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+@keyframes moneta-3d {
+  0% { opacity: 0; transform: translateZ(0) rotateY(0) scale(0.3); }
+  25% { opacity: 1; transform: translate3d(0, -40px, 120px) rotateY(360deg) scale(1.35); }
+  60% { opacity: 1; transform: translate3d(0, -70px, 60px) rotateY(720deg) scale(1.1); }
+  100% { opacity: 0; transform: translate3d(0, -120px, 0) rotateY(900deg) scale(0.8); }
+}
+.scheggia-3d {
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  animation: scheggia-3d 0.95s cubic-bezier(0.15, 0.7, 0.4, 1) forwards;
+}
+@keyframes scheggia-3d {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) rotate3d(var(--asse), 0deg) scale(0.4); }
+  100% { opacity: 0; transform: translate3d(var(--dx), calc(var(--dy) + 40px), var(--dz)) rotate3d(var(--asse), 540deg) scale(1); }
 }
 .spunta { animation: spunta 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
 @keyframes spunta {
@@ -182,7 +214,12 @@ h3 {
   0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc) 60%, transparent); }
   100% { box-shadow: 0 0 0 12px transparent; }
 }
+@keyframes moneta-calma {
+  0%, 100% { opacity: 0; }
+  20%, 70% { opacity: 1; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .coriandolo { display: none; }
+  .coriandolo, .scheggia-3d { display: none; }
+  .moneta-3d { animation: moneta-calma 1.2s ease forwards; }
   .festa-testo, .spunta, .riga-presa { animation: none; }
 }
