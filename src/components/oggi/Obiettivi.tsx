@@ -51,6 +51,12 @@ export function Obiettivi({ d }: { d: Dati }) {
       </ul>
       <p className="border-t border-line pt-2.5 text-[14px] text-mut">
         Settimana: <b className="text-ink">{sett.allenamenti.fatti} {sett.allenamenti.fatti === 1 ? 'allenamento' : 'allenamenti'} su {sett.allenamenti.previsti}</b>
+        {sett.cibo.passati > 0 && (
+          <>
+            {' '}
+            · piano alimentare <b className="text-ink">{sett.cibo.giorni} {sett.cibo.giorni === 1 ? 'giorno' : 'giorni'} su {sett.cibo.passati}</b>
+          </>
+        )}
         {sett.integratori.passati > 0 && (
           <>
             {' '}

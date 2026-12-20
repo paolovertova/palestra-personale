@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowLeftRight, CalendarDays, ChevronRight, Flame, Footprints, Moon, PersonStanding, Pill, TriangleAlert, Undo2 } from 'lucide-react'
+import { ArrowLeftRight, CalendarDays, ChevronRight, Flame, Footprints, Moon, PersonStanding, Pill, TriangleAlert, Undo2, Utensils } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { FotoOFigura } from '../components/figure/Figura'
@@ -10,6 +10,7 @@ import { leggiAppuntamenti, prossimi } from '../lib/diario/calendario'
 import { fraseDelGiorno } from '../lib/diario/frasi'
 import { RigaAppuntamento } from './Calendario'
 import { ListaIntegratori } from '../components/oggi/ListaIntegratori'
+import { ListaPasti } from '../components/cibo/ListaPasti'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Finestra } from '../components/ui/Finestra'
 import { Card } from '../components/ui/Card'
@@ -112,6 +113,12 @@ export default function Oggi() {
             <Pill className="size-5 text-acct" aria-hidden="true" /> Integratori di oggi
           </h2>
           <ListaIntegratori data={oggi} compatta />
+        </Card>
+        <Card>
+          <h2 className="mb-3 flex items-center gap-2 text-lg font-bold">
+            <Utensils className="size-5 text-acct" aria-hidden="true" /> Piano alimentare di oggi
+          </h2>
+          <ListaPasti data={oggi} compatta />
         </Card>
 
         {dati && <Obiettivi d={dati.d} />}

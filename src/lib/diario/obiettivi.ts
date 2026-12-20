@@ -1,3 +1,4 @@
+import { pianoRispettato } from './pianoCibo'
 import { giorno, giornoDelPiano } from '../allenamento/piano'
 import { settimanaDi } from '../allenamento/scambi'
 import { fattoIl, type Dati } from '../coach/analisi'
@@ -17,7 +18,7 @@ export function integratoriCompleti(d: Dati, data: string): { presi: number; tot
   return { presi, totale: lista.length }
 }
 
-/** Gli obiettivi di un giorno: integratori, allenamento, come stai e cosa mangi. */
+/** Gli obiettivi di un giorno: integratori, allenamento, come stai e il piano alimentare. */
 export function obiettiviDelGiorno(d: Dati, data = giorno(d.oggi)): Obiettivo[] {
   const r: Obiettivo[] = []
   const int = integratoriCompleti(d, data)
@@ -30,14 +31,14 @@ export function obiettiviDelGiorno(d: Dati, data = giorno(d.oggi)): Obiettivo[] 
     fatto: g.tipo === 'riposo' || f.fatto,
   })
   r.push({ id: 'umore', testo: 'Segna come stai', fatto: d.benessere.some((b) => b.id === data) })
-  const pasti = d.pasti?.find(([x]) => x === data)?.[1] ?? {}
-  const nPasti = Object.values(pasti).filter((v) => v?.length).length
-  r.push({ id: 'cibo', testo: 'Segna almeno 2 pasti', fatto: nPasti >= 2, dettaglio: `${nPasti} di 2` })
+  // il piano alimentare conta solo dai giorni in cui c'è (parte lunedì 21 dicembre)
+  const cibo = pianoRispettato(d.pianoCibo, d.ciboFatti, data)
+  if (cibo) r.push({ id: 'cibo', testo: 'Rispetta il piano alimentare', fatto: cibo.fatti >= cibo.totale, dettaglio: `${cibo.fatti} di ${cibo.totale}` })
   return r
 }
 
 /** La settimana: allenamenti fatti (in qualsiasi ordine) e giorni con tutti gli integratori. */
-export function obiettiviDellaSettimana(d: Dati): { allenamenti: { fatti: number; previsti: number }; integratori: { giorni: number; passati: number } } {
+export function obiettiviDellaSettimana(d: Dati): { allenamenti: { fatti: number; previsti: number }; integratori: { giorni: number; passati: number }; cibo: { giorni: number; passati: number } } {
   const oggi = giorno(d.oggi)
   const giorni = settimanaDi(oggi)
   const previsti = giorni.filter((x) => giornoDelPiano(d.piano, x).tipo !== 'riposo').length
@@ -48,5 +49,9 @@ export function obiettiviDellaSettimana(d: Dati): { allenamenti: { fatti: number
   return {
     allenamenti: { fatti: Math.min(fatti, previsti), previsti },
     integratori: { giorni: tot ? passati.filter((x) => integratoriCompleti(d, x).presi >= tot).length : 0, passati: passati.length },
+    cibo: (() => {
+      const conPiano = passati.map((x) => pianoRispettato(d.pianoCibo, d.ciboFatti, x)).filter((x) => x !== null)
+      return { giorni: conPiano.filter((x) => x.fatti >= x.totale).length, passati: conPiano.length }
+    })(),
   }
 }

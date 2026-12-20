@@ -1,4 +1,4 @@
-import { leggiPianoCibo, pianoCiboTesto } from '../diario/pianoCibo'
+import { leggiPianoCibo, pianoCiboTesto, pianoRispettato, tuttiIFatti } from '../diario/pianoCibo'
 import { db } from '../../db/db'
 import { leggiIntegratori, PASTI, UMORI, tuttiIPasti, tuttiIPresi } from '../diario/diario'
 import { kgMassimo, record } from '../allenamento/calcoli'
@@ -20,7 +20,7 @@ export async function segnaMobilita(routine: string, data = giorno()) {
 }
 
 export async function caricaDati(oggi = new Date()): Promise<Dati> {
-  const [sedute, corse, misure, benessere, piano, mobilita, pasti, integratori, presi, pianoCibo] = await Promise.all([
+  const [sedute, corse, misure, benessere, piano, mobilita, pasti, integratori, presi, pianoCibo, ciboFatti] = await Promise.all([
     db.sedute.toArray(),
     db.corse.toArray(),
     db.misure.toArray(),
@@ -31,8 +31,9 @@ export async function caricaDati(oggi = new Date()): Promise<Dati> {
     leggiIntegratori(),
     tuttiIPresi(),
     leggiPianoCibo(),
+    tuttiIFatti(),
   ])
-  return { sedute, corse, misure, benessere, piano, mobilita, oggi, pasti, integratori, presi, pianoCibo }
+  return { sedute, corse, misure, benessere, piano, mobilita, oggi, pasti, integratori, presi, pianoCibo, ciboFatti }
 }
 
 /** I dati della persona in testo, per il coach con l'intelligenza artificiale. */
@@ -85,6 +86,13 @@ export function profiloTesto(d: Dati, nome: string, eta?: number): string {
     for (const [data, p] of pasti) r.push(`- ${data}: ${PASTI.filter((x) => p[x.id]?.length).map((x) => `${x.nome.toLowerCase()}: ${p[x.id]!.join(', ')}`).join('; ')}.`)
   }
   r.push(...pianoCiboTesto(d.pianoCibo ?? null, giorno(d.oggi)))
+  const rispetto = Array.from({ length: 7 }, (_, i) => giorno(piuGiorni(d.oggi, -i)))
+    .map((g) => [g, pianoRispettato(d.pianoCibo, d.ciboFatti, g)] as const)
+    .filter(([, x]) => x)
+  if (rispetto.length) {
+    r.push('Piano alimentare rispettato (pasti spuntati, ultimi 7 giorni):')
+    for (const [g, x] of rispetto) r.push(`- ${g}: ${x!.fatti} pasti su ${x!.totale}${x!.fatti === x!.totale ? ' (tutto rispettato)' : ''}.`)
+  }
   if (d.integratori?.length) {
     r.push('Integratori che prende:')
     for (const x of d.integratori) {

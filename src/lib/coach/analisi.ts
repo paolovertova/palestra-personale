@@ -1,3 +1,4 @@
+import type { IdPasto } from '../diario/diario'
 import type { PianoCibo } from '../diario/pianoCibo'
 import type { Benessere, Corsa, Misure, Seduta } from '../../db/db'
 import { kgMassimo, record, serieLavoro, volumeSeduta } from '../allenamento/calcoli'
@@ -22,6 +23,8 @@ export interface Dati {
   presi?: Record<string, string[]>
   /** Il piano alimentare (se c'è). */
   pianoCibo?: PianoCibo | null
+  /** I pasti del piano spuntati, per data. */
+  ciboFatti?: Record<string, IdPasto[]>
 }
 
 /** Cosa c'era in programma in un giorno e se l'hai fatto. */

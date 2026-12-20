@@ -209,3 +209,32 @@ export function pianoCiboTesto(p: PianoCibo | null, da: string): string[] {
   }
   return r.length > 1 ? r : [`Piano alimentare: parte dal ${p.inizio}.`]
 }
+
+// ——— le spunte: «ho mangiato come da piano» ———
+// meta "cibo-fatti:AAAA-MM-GG" = i pasti del piano rispettati quel giorno
+
+/** I pasti da spuntare in una data: quelli che il piano prevede (vuoto prima che il piano parta). */
+export function pastiDaSpuntare(p: PianoCibo | null | undefined, data: string): IdPasto[] {
+  const x = pastiDelPiano(p, data)
+  return x ? PASTI.filter((m) => x[m.id]?.length).map((m) => m.id) : []
+}
+
+export const leggiFatti = (data: string) => leggiMeta<IdPasto[]>(`cibo-fatti:${data}`, [])
+export async function segnaPasto(data: string, id: IdPasto, fatto: boolean) {
+  const prima = await leggiFatti(data)
+  const dopo = fatto ? [...new Set([...prima, id])] : prima.filter((x) => x !== id)
+  await (dopo.length ? scriviMeta(`cibo-fatti:${data}`, dopo) : db.meta.delete(`cibo-fatti:${data}`))
+}
+
+/** Tutti i giorni con dei pasti spuntati: data → pasti rispettati. */
+export async function tuttiIFatti(): Promise<Record<string, IdPasto[]>> {
+  const righe = await db.meta.where('chiave').startsWith('cibo-fatti:').toArray()
+  return Object.fromEntries(righe.map((r) => [r.chiave.slice(11), r.valore as IdPasto[]]))
+}
+
+/** Quanti pasti del piano rispettati quel giorno (null se quel giorno il piano non c'è). */
+export function pianoRispettato(p: PianoCibo | null | undefined, fatti: Record<string, IdPasto[]> | undefined, data: string): { fatti: number; totale: number } | null {
+  const da = pastiDaSpuntare(p, data)
+  if (!da.length) return null
+  return { fatti: da.filter((m) => fatti?.[data]?.includes(m)).length, totale: da.length }
+}
