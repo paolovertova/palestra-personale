@@ -40,6 +40,8 @@ const CAMBI_GIORNO: { id: string; giorno: string[]; togli: string; metti: VocePi
   // il giovedì (prima della corsa lunga) resta solo un richiamo leggero di gambe
   { id: '2026-12-giovedi-goblet-leggero', giorno: ['goblet-squat', 'step-up'], togli: 'goblet-squat', metti: [{ esercizio: 'goblet-squat', serie: 2, rip: 10, recupero: 90 }] },
   { id: '2026-12-giovedi-senza-step-up', giorno: ['goblet-squat', 'step-up'], togli: 'step-up', metti: [] },
+  // lunedì: gambe solo con leg press e leg curl (lo step-up via, chiesto da Paolo il 20/12)
+  { id: '2026-12-lunedi-senza-step-up', giorno: ['chest', 'step-up'], togli: 'step-up', metti: [] },
 ]
 
 /** La corsa che cresce piano: 2 corse a settimana, mezzo km in più ogni tanto e una settimana di scarico ogni 4. */
