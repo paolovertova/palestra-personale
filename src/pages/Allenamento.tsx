@@ -8,7 +8,7 @@ import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
 import { scoppio } from '../components/ui/Festa'
 import { db, type Sensazione, type Serie } from '../db/db'
-import { aumentoPeso, bravoAumento, consiglioCarico, dischi, massimale, record, serieLavoro, serieProposte } from '../lib/allenamento/calcoli'
+import { aumentoPeso, bravoAumento, ripConPiuPeso, consiglioCarico, dischi, massimale, record, serieLavoro, serieProposte } from '../lib/allenamento/calcoli'
 import { avvisoDolore, leggiLeggera } from '../lib/allenamento/oggi'
 import { dataBreve, giorno, giornoDelPiano, leggiPiano, numero } from '../lib/allenamento/piano'
 import { trovaEsercizio } from '../lib/esercizi/catalogo'
@@ -99,14 +99,22 @@ export default function Allenamento() {
         : `La prossima volta: ${prossima.testo.charAt(0).toLowerCase()}${prossima.testo.slice(1)}`
     if (su) {
       scoppio(nuova === 'difficile' ? '💪' : '🏆', el)
-      setAvviso(`${bravoAumento(su, nuova, voce.rip)} ${dopo}`)
+      setAvviso(`${bravoAumento(su, nuova)} ${dopo}`)
     } else if (serieLavoro({ id: '', data, esercizio: e.id, serie }).length) setAvviso(`Segnato: ${nuova}. ${dopo}`)
   }
   const cambia = (k: number, x: Partial<Serie>) => salva(serie.map((s, j) => (j === k ? { ...s, ...x } : s)))
-  // se alzi il peso di una serie, le serie dopo (non ancora fatte, con lo stesso peso) salgono con lei
+  // se alzi il peso di una serie, le serie dopo (non ancora fatte, con lo stesso peso) salgono con lei;
+  // e con più peso le ripetizioni proposte scendono da sole (se lo riabbassi, tornano quelle del consiglio)
   const cambiaKg = (k: number, kg: number) => {
     const vecchio = serie[k].kg
-    salva(serie.map((s, j) => (j === k || (j > k && !s.fatta && !s.riscaldamento && !serie[k].riscaldamento && s.kg === vecchio) ? { ...s, kg } : s)))
+    const conPeso = !e.aTempo && consiglio.kg > 0 && !serie[k].riscaldamento
+    salva(
+      serie.map((s, j) =>
+        j === k || (j > k && !s.fatta && !s.riscaldamento && !serie[k].riscaldamento && s.kg === vecchio)
+          ? { ...s, kg, ...(conPeso && !s.fatta ? { rip: ripConPiuPeso(consiglio.kg, consiglio.rip, kg) } : {}) }
+          : s,
+      ),
+    )
   }
 
   // Superserie: il compagno successivo (si fa subito, senza recupero)
@@ -218,6 +226,9 @@ export default function Allenamento() {
                 <br />
                 Serie fatte a {numero(su.ora)} kg: <b className="tabular-nums">{su.fatte} di {su.totali}</b>
                 {su.fatte >= su.totali ? ' 💪 Ora dimmi com’è andata qui sotto.' : ''}
+                {!e.aTempo && consiglio.kg > 0 && su.ora > consiglio.kg && su.fatte < su.totali && (
+                  <span className="mt-1 block text-[13px] text-mut">Con più peso ti propongo meno ripetizioni ({ripConPiuPeso(consiglio.kg, consiglio.rip, su.ora)}): è normale, poi le fai risalire.</span>
+                )}
               </p>
             )}
             <ul className="mt-3 grid gap-2">

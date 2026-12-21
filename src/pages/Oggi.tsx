@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowLeftRight, CalendarDays, ChevronRight, Flame, Footprints, Moon, PersonStanding, Pill, TriangleAlert, Undo2, Utensils } from 'lucide-react'
+import { ArrowLeftRight, CalendarDays, ChevronRight, Flame, Footprints, Moon, PersonStanding, Pill, TriangleAlert, Plus, Undo2, Utensils, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { FotoOFigura } from '../components/figure/Figura'
@@ -14,10 +14,12 @@ import { ListaPasti } from '../components/cibo/ListaPasti'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Finestra } from '../components/ui/Finestra'
 import { Card } from '../components/ui/Card'
+import { scoppio } from '../components/ui/Festa'
 import { db, type Sensazione } from '../db/db'
 import { consiglioCarico, serieLavoro } from '../lib/allenamento/calcoli'
 import { avvisoDolore, corsaDelProgramma, impostaLeggera, leggiLeggera, leggiProgramma } from '../lib/allenamento/oggi'
 import {
+  conAggiunta,
   conCambio,
   daGiorno,
   dataLunga,
@@ -40,7 +42,7 @@ import { fattoIl, serieDiGiorni } from '../lib/coach/analisi'
 import { caricaDati, leggiMobilita } from '../lib/coach/dati'
 import { formatoRitmo, NOMI_CORSA, ritmo } from '../lib/corsa/corsa'
 import { FATICA_DI, kmDiOggi, leggiKmScelti, MINIMO, salvaKmScelti, sensazioneDi } from '../lib/corsa/adattiva'
-import { trovaEsercizio } from '../lib/esercizi/catalogo'
+import { cercaEsercizi, trovaEsercizio } from '../lib/esercizi/catalogo'
 import { durataRoutine, routinePronte, trovaMovimento } from '../lib/mobilita/movimenti'
 import { tutteLeRoutine } from '../lib/mobilita/routine'
 import { useImpostazioni } from '../store/impostazioni'
@@ -185,6 +187,7 @@ function Giorno({ data, g, piano, settimana }: { data: string; g: GiornoPiano; p
       <ScambioVeloce data={data} piano={piano} settimana={settimana} />
       {cambia && <CambiaGiorno data={data} piano={piano} settimana={settimana} onChiudi={() => setCambia(false)} />}
       {g.tipo === 'palestra' && <GiornoPalestra data={data} g={g} />}
+      {g.tipo === 'palestra' && <AggiuntaDelGiorno data={data} piano={piano} />}
       {g.tipo === 'corsa' && <GiornoCorsa data={data} g={g} />}
       {g.tipo === 'mobilita' && <GiornoMobilita g={g} />}
       {g.tipo === 'riposo' && (
@@ -200,6 +203,115 @@ function Giorno({ data, g, piano, settimana }: { data: string; g: GiornoPiano; p
         </Card>
       )}
     </section>
+  )
+}
+
+/** «Aggiungi un esercizio solo per oggi»: in fondo al giorno, senza toccare il piano delle altre settimane. */
+function AggiuntaDelGiorno({ data, piano }: { data: string; piano: Piano }) {
+  const [aperta, setAperta] = useState(false)
+  const [cerca, setCerca] = useState('')
+  const [scelto, setScelto] = useState<string | null>(null)
+  const [voce, setVoce] = useState({ serie: 3, rip: 10, kg: 0 })
+  const aggiunte = piano.aggiunte?.[data] ?? []
+  const trovati = cercaEsercizi(cerca).slice(0, 8)
+  const es = scelto ? trovaEsercizio(scelto) : undefined
+  const chiudi = () => {
+    setAperta(false)
+    setScelto(null)
+    setCerca('')
+  }
+  return (
+    <>
+      <button type="button" onClick={() => setAperta(true)} className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-dashed border-line px-4 text-sm font-semibold text-acct hover:bg-s2">
+        <Plus className="size-4" aria-hidden="true" /> Aggiungi un esercizio solo per oggi
+      </button>
+      {aperta && (
+        <Finestra titolo="Esercizio in più, solo per questa data" onChiudi={chiudi}>
+          {aggiunte.length > 0 && (
+            <ul className="mb-4 grid gap-2">
+              {aggiunte.map((v, k) => (
+                <li key={k} className="flex items-center gap-2 rounded-xl bg-s2 p-2.5">
+                  <span className="min-w-0 flex-1">
+                    <b className="font-semibold">{trovaEsercizio(v.esercizio)?.nome ?? v.esercizio}</b>
+                    <span className="block text-sm text-mut">
+                      {v.serie}×{v.rip}
+                      {v.kg ? ` · ${numero(v.kg)} kg` : ''}
+                    </span>
+                  </span>
+                  <button type="button" aria-label="Togli" onClick={() => void salvaPiano(conAggiunta(piano, data, null, k))} className="grid size-10 place-items-center rounded-xl text-rosso hover:bg-s3">
+                    <X className="size-5" aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {!es ? (
+            <>
+              <label className="grid gap-1.5">
+                <span className="text-sm font-semibold">Cerca l’esercizio</span>
+                <input value={cerca} onChange={(e) => setCerca(e.target.value)} placeholder="es. squat, curl…" className="min-h-11 rounded-xl border border-line bg-s1 px-3" />
+              </label>
+              <ul className="mt-2 grid gap-1.5">
+                {trovati.map((x) => (
+                  <li key={x.id}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setScelto(x.id)
+                        setVoce({ serie: 3, rip: 10, kg: x.kgIniziale })
+                      }}
+                      className="flex w-full items-center justify-between gap-2 rounded-xl bg-s2 p-3 text-left hover:bg-s3"
+                    >
+                      <span className="font-semibold">{x.nome}</span>
+                      <span className="text-sm text-mut">{x.gruppo}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <div className="grid gap-3">
+              <p className="font-semibold">{es.nome}</p>
+              <div className="grid grid-cols-3 gap-2">
+                {(
+                  [
+                    ['serie', 'Serie'],
+                    ['rip', es.aTempo ? 'Secondi' : 'Ripetizioni'],
+                    ['kg', 'Kg'],
+                  ] as const
+                ).map(([k, nome]) => (
+                  <label key={k} className="grid gap-1">
+                    <span className="text-sm text-mut">{nome}</span>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      min={0}
+                      value={voce[k] || ''}
+                      onChange={(e) => setVoce((v) => ({ ...v, [k]: Number(e.target.value.replace(',', '.')) || 0 }))}
+                      className="min-h-11 rounded-xl border border-line bg-s1 px-3 tabular-nums"
+                    />
+                  </label>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Bottone
+                  variante="primario"
+                  disabled={!voce.serie || !voce.rip}
+                  onClick={(ev) => {
+                    scoppio('💪', ev.currentTarget)
+                    void salvaPiano(conAggiunta(piano, data, { esercizio: es.id, serie: voce.serie, rip: voce.rip, recupero: 90, ...(voce.kg ? { kg: voce.kg } : {}) }))
+                    chiudi()
+                  }}
+                >
+                  Aggiungi
+                </Bottone>
+                <Bottone onClick={() => setScelto(null)}>Indietro</Bottone>
+              </div>
+            </div>
+          )}
+        </Finestra>
+      )}
+    </>
   )
 }
 

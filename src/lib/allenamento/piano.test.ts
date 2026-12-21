@@ -63,3 +63,14 @@ describe('cambi di un giorno', () => {
     expect(p.giorni[1].esercizi.map((v) => v.esercizio)).toEqual(['hip-thrust'])
   })
 })
+
+describe('esercizi in più per un giorno', () => {
+  it('compaiono solo in quella data, in fondo', async () => {
+    const { conAggiunta, giornoDelPiano, PIANO_INIZIALE } = await import('./piano')
+    const p = conAggiunta(PIANO_INIZIALE, '2026-12-21', { esercizio: 'goblet-squat', serie: 3, rip: 10, recupero: 90, kg: 14 })
+    const g = giornoDelPiano(p, '2026-12-21')
+    expect(g.esercizi.at(-1)).toMatchObject({ esercizio: 'goblet-squat', kg: 14 })
+    expect(giornoDelPiano(p, '2026-12-28').esercizi.some((v) => v.esercizio === 'goblet-squat')).toBe(false)
+    expect(giornoDelPiano(conAggiunta(p, '2026-12-21', null, 0), '2026-12-21').esercizi.length).toBe(g.esercizi.length - 1)
+  })
+})

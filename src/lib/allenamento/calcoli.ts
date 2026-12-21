@@ -169,12 +169,22 @@ export function aumentoPeso(oggi: Serie[], storico: Seduta[], kgPiano = 0): Aume
 }
 
 /** Il messaggio quando dici com'è andata dopo aver alzato il peso. */
-export function bravoAumento(a: Aumento, sens: Sensazione, rip: number): string {
+export function bravoAumento(a: Aumento, sens: Sensazione): string {
   const diff = `+${fmt(a.ora - a.prima)} kg`
   const serie = a.fatte === 1 ? '1 serie' : `${a.fatte} serie`
-  const tutte = a.fatte >= a.totali && a.ripetizioni.every((r) => r >= rip)
-  const fatto = a.fatte ? `Hai fatto ${serie} su ${a.totali} a ${fmt(a.ora)} kg${tutte ? `, tutte da ${rip}` : ` (${a.ripetizioni.join(', ')} ripetizioni)`}.` : `Non hai ancora spuntato serie a ${fmt(a.ora)} kg.`
+  const uguali = a.fatte >= a.totali && a.ripetizioni.every((r) => r === a.ripetizioni[0])
+  const fatto = a.fatte ? `Hai fatto ${serie} su ${a.totali} a ${fmt(a.ora)} kg${uguali ? `, tutte da ${a.ripetizioni[0]}` : ` (${a.ripetizioni.join(', ')} ripetizioni)`}.` : `Non hai ancora spuntato serie a ${fmt(a.ora)} kg.`
   if (sens === 'facile') return `Grande! Hai alzato di ${diff} (da ${fmt(a.prima)} a ${fmt(a.ora)}) e ti è sembrato facile. ${fatto}`
   if (sens === 'medio') return `Bravo! Hai alzato di ${diff} (da ${fmt(a.prima)} a ${fmt(a.ora)}) e ti è sembrato medio: è il peso giusto. ${fatto}`
   return `Bravo per averci provato: ${diff} (da ${fmt(a.prima)} a ${fmt(a.ora)}) e ti è sembrato difficile. ${fatto}`
+}
+
+/**
+ * Le ripetizioni giuste se alzi il peso: con la stessa fatica (stesso massimale, formula di Epley)
+ * con più chili se ne fanno meno. Es. 65 kg × 10 → 70 kg × 7. Mai meno di 3, mai più di quelle di partenza.
+ */
+export function ripConPiuPeso(kgBase: number, ripBase: number, kg: number): number {
+  if (!kgBase || kg <= kgBase) return ripBase
+  const r = Math.round(30 * ((kgBase * (1 + ripBase / 30)) / kg - 1))
+  return Math.min(ripBase, Math.max(3, ripBase - 5, r))
 }

@@ -34,6 +34,8 @@ export interface Piano {
    * (0 = quello del lunedì … 6 = quello della domenica, 7 = riposo).
    */
   cambi?: Record<string, number>
+  /** Esercizi in più solo per una data (es. «oggi aggiungo il goblet squat»): data → voci, in fondo al giorno. */
+  aggiunte?: Record<string, VocePiano[]>
 }
 
 export const RIPOSO = 7
@@ -49,7 +51,22 @@ export const fonteDelGiorno = (piano: Piano, data: string): number => piano.camb
 /** L'allenamento di una data: quello del suo giorno della settimana, o quello scelto al suo posto. */
 export function giornoDelPiano(piano: Piano, data: string): GiornoPiano {
   const f = fonteDelGiorno(piano, data)
-  return f === RIPOSO ? GIORNO_RIPOSO : piano.giorni[f]
+  const g = f === RIPOSO ? GIORNO_RIPOSO : piano.giorni[f]
+  const extra = piano.aggiunte?.[data]
+  return extra?.length && g.tipo === 'palestra' ? { ...g, esercizi: [...g.esercizi, ...extra] } : g
+}
+
+/** Aggiunge (o toglie, con l'indice) un esercizio solo per una data. Toglie le aggiunte di più di 60 giorni fa. */
+export function conAggiunta(piano: Piano, data: string, voce: VocePiano | null, togli?: number): Piano {
+  const limite = giorno(piuGiorni(new Date(), -60))
+  const tutte: Record<string, VocePiano[]> = {}
+  for (const [d, v] of Object.entries(piano.aggiunte ?? {})) if (d >= limite) tutte[d] = v
+  let qui = [...(tutte[data] ?? [])]
+  if (togli !== undefined) qui = qui.filter((_, k) => k !== togli)
+  if (voce) qui.push(voce)
+  if (qui.length) tutte[data] = qui
+  else delete tutte[data]
+  return { ...piano, aggiunte: tutte }
 }
 
 /** Cambia cosa fare in una data (null = torna al piano). Tiene solo i cambi degli ultimi due mesi. */
