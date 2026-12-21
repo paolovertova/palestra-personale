@@ -8,7 +8,7 @@ import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
 import { scoppio } from '../components/ui/Festa'
 import { db, type Sensazione, type Serie } from '../db/db'
-import { consiglioCarico, dischi, massimale, record, serieLavoro, serieProposte } from '../lib/allenamento/calcoli'
+import { aumentoPeso, bravoAumento, consiglioCarico, dischi, massimale, record, serieLavoro, serieProposte } from '../lib/allenamento/calcoli'
 import { avvisoDolore, leggiLeggera } from '../lib/allenamento/oggi'
 import { dataBreve, giorno, giornoDelPiano, leggiPiano, numero } from '../lib/allenamento/piano'
 import { trovaEsercizio } from '../lib/esercizi/catalogo'
@@ -80,12 +80,34 @@ export default function Allenamento() {
     setSerie(nuove)
     void db.sedute.put({ id: `${data}|${e.id}`, data, esercizio: e.id, serie: nuove, note: n || undefined, ...(x ? { sensazione: x } : {}) })
   }
-  const scegli = (x: Sensazione) => {
+  const scegli = (x: Sensazione, el?: Element) => {
     const nuova = sens === x ? undefined : x
     setSens(nuova)
     salva(serie, note, nuova)
+    if (!nuova) return setAvviso('')
+    // com'è andata: se hai alzato il peso te lo dico, e ti dico già cosa fare la prossima volta
+    const su = aumentoPeso(serie, info.storico ?? [], voce.kg)
+    const prossima = consiglioCarico(e, voce, [...(info.storico ?? []), { id: `${data}|${e.id}`, data, esercizio: e.id, serie, sensazione: nuova }])
+    const oggiKg = Math.max(0, ...serie.filter((x) => !x.riscaldamento).map((x) => x.kg))
+    const dopo =
+      prossima.kg > 0 && oggiKg > 0
+        ? prossima.kg > oggiKg
+          ? `La prossima volta ti propongo ${numero(prossima.kg)} kg.`
+          : prossima.kg < oggiKg
+            ? `La prossima volta scendiamo a ${numero(prossima.kg)} kg.`
+            : `La prossima volta resti a ${numero(prossima.kg)} kg per consolidare.`
+        : `La prossima volta: ${prossima.testo.charAt(0).toLowerCase()}${prossima.testo.slice(1)}`
+    if (su) {
+      scoppio(nuova === 'difficile' ? '💪' : '🏆', el)
+      setAvviso(`${bravoAumento(su, nuova, voce.rip)} ${dopo}`)
+    } else if (serieLavoro({ id: '', data, esercizio: e.id, serie }).length) setAvviso(`Segnato: ${nuova}. ${dopo}`)
   }
   const cambia = (k: number, x: Partial<Serie>) => salva(serie.map((s, j) => (j === k ? { ...s, ...x } : s)))
+  // se alzi il peso di una serie, le serie dopo (non ancora fatte, con lo stesso peso) salgono con lei
+  const cambiaKg = (k: number, kg: number) => {
+    const vecchio = serie[k].kg
+    salva(serie.map((s, j) => (j === k || (j > k && !s.fatta && !s.riscaldamento && !serie[k].riscaldamento && s.kg === vecchio) ? { ...s, kg } : s)))
+  }
 
   // Superserie: il compagno successivo (si fa subito, senza recupero)
   const compagni = voce.superserie ? g.esercizi.map((v, j) => ({ v, j })).filter((x) => x.v.superserie === voce.superserie) : []
@@ -117,6 +139,7 @@ export default function Allenamento() {
     }
   }
 
+  const su = aumentoPeso(serie, info.storico ?? [], voce.kg)
   const lavoro = serieLavoro({ id: '', data, esercizio: e.id, serie })
   const rmOggi = Math.max(0, ...lavoro.map((s) => massimale(s.kg, s.rip)))
   const rec = record(info.storico ?? [])
@@ -187,6 +210,16 @@ export default function Allenamento() {
               <h2 className="text-lg font-bold">Le serie</h2>
               <p className="text-sm text-mut">Recupero {voce.recupero} s</p>
             </div>
+            {su && (
+              <p className="mt-3 rounded-xl border border-acc bg-acc/10 p-3 text-[15px]" role="status">
+                <b className="font-semibold text-acct">
+                  ⬆️ Hai alzato: da {numero(su.prima)} a {numero(su.ora)} kg (+{numero(su.ora - su.prima)})
+                </b>
+                <br />
+                Serie fatte a {numero(su.ora)} kg: <b className="tabular-nums">{su.fatte} di {su.totali}</b>
+                {su.fatte >= su.totali ? ' 💪 Ora dimmi com’è andata qui sotto.' : ''}
+              </p>
+            )}
             <ul className="mt-3 grid gap-2">
               {serie.map((s, k) => {
                 if (!s.riscaldamento) nLavoro++
@@ -197,7 +230,7 @@ export default function Allenamento() {
                       {s.riscaldamento ? 'Riscaldamento' : etichetta}
                     </span>
                     {e.kgIniziale > 0 || s.kg > 0 || (voce.kg ?? 0) > 0 ? (
-                      <Numero valore={s.kg} passo={e.salto >= 5 ? 2.5 : 1.25} unita="kg" etichetta={`${etichetta}, chili`} onCambia={(kg) => cambia(k, { kg })} />
+                      <Numero valore={s.kg} passo={e.salto >= 5 ? 2.5 : 1.25} unita="kg" etichetta={`${etichetta}, chili`} onCambia={(kg) => cambiaKg(k, kg)} />
                     ) : (
                       <span className="text-center text-sm text-mut">corpo libero</span>
                     )}
@@ -232,7 +265,7 @@ export default function Allenamento() {
                     key={x}
                     type="button"
                     aria-pressed={sens === x}
-                    onClick={() => scegli(x)}
+                    onClick={(ev) => scegli(x, ev.currentTarget)}
                     className={clsx('min-h-11 rounded-xl border-2 text-[15px] font-semibold', sens === x ? 'border-acc bg-acc text-acc-ink' : 'border-line bg-s1 text-ink')}
                   >
                     {nome}

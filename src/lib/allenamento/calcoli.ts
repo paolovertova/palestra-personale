@@ -141,3 +141,40 @@ export function record(storico: Seduta[]) {
   }
   return { kg, massimale: rm, quando }
 }
+
+export interface Aumento {
+  /** Il peso dell'ultima volta (o del piano, la prima volta). */
+  prima: number
+  /** Il peso di oggi (il più alto tra le serie di lavoro). */
+  ora: number
+  /** Le serie di lavoro di oggi e quante fatte al peso nuovo, con le ripetizioni di ognuna. */
+  totali: number
+  fatte: number
+  ripetizioni: number[]
+}
+
+/**
+ * Hai alzato il peso rispetto all'ultima volta? Confronta le serie di lavoro di oggi con l'ultima seduta
+ * (o, se non ce n'è, col peso del piano). Null se il peso non è salito.
+ */
+export function aumentoPeso(oggi: Serie[], storico: Seduta[], kgPiano = 0): Aumento | null {
+  const ultima = storico.filter((s) => serieLavoro(s).length).sort((a, b) => b.data.localeCompare(a.data))[0]
+  const prima = ultima ? kgMassimo(ultima) : kgPiano
+  const lavoro = oggi.filter((s) => !s.riscaldamento)
+  const ora = Math.max(0, ...lavoro.map((s) => s.kg))
+  if (!prima || ora <= prima) return null
+  const nuove = lavoro.filter((s) => s.kg >= ora)
+  const fatte = nuove.filter((s) => s.fatta)
+  return { prima, ora, totali: nuove.length, fatte: fatte.length, ripetizioni: fatte.map((s) => s.rip) }
+}
+
+/** Il messaggio quando dici com'è andata dopo aver alzato il peso. */
+export function bravoAumento(a: Aumento, sens: Sensazione, rip: number): string {
+  const diff = `+${fmt(a.ora - a.prima)} kg`
+  const serie = a.fatte === 1 ? '1 serie' : `${a.fatte} serie`
+  const tutte = a.fatte >= a.totali && a.ripetizioni.every((r) => r >= rip)
+  const fatto = a.fatte ? `Hai fatto ${serie} su ${a.totali} a ${fmt(a.ora)} kg${tutte ? `, tutte da ${rip}` : ` (${a.ripetizioni.join(', ')} ripetizioni)`}.` : `Non hai ancora spuntato serie a ${fmt(a.ora)} kg.`
+  if (sens === 'facile') return `Grande! Hai alzato di ${diff} (da ${fmt(a.prima)} a ${fmt(a.ora)}) e ti è sembrato facile. ${fatto}`
+  if (sens === 'medio') return `Bravo! Hai alzato di ${diff} (da ${fmt(a.prima)} a ${fmt(a.ora)}) e ti è sembrato medio: è il peso giusto. ${fatto}`
+  return `Bravo per averci provato: ${diff} (da ${fmt(a.prima)} a ${fmt(a.ora)}) e ti è sembrato difficile. ${fatto}`
+}
