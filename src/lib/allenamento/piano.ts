@@ -35,8 +35,11 @@ export interface Piano {
    */
   cambi?: Record<string, number>
   /** Esercizi in più solo per una data (es. «oggi aggiungo il goblet squat»): data → voci, in fondo al giorno. */
-  aggiunte?: Record<string, VocePiano[]>
+  aggiunte?: Record<string, Aggiunta[]>
 }
+
+/** Un esercizio in più per una data: `dopo` = dopo quale esercizio del giorno (indice), se no in fondo. */
+export type Aggiunta = VocePiano & { dopo?: number }
 
 export const RIPOSO = 7
 const GIORNO_RIPOSO: GiornoPiano = {
@@ -53,13 +56,22 @@ export function giornoDelPiano(piano: Piano, data: string): GiornoPiano {
   const f = fonteDelGiorno(piano, data)
   const g = f === RIPOSO ? GIORNO_RIPOSO : piano.giorni[f]
   const extra = piano.aggiunte?.[data]
-  return extra?.length && g.tipo === 'palestra' ? { ...g, esercizi: [...g.esercizi, ...extra] } : g
+  if (!extra?.length || g.tipo !== 'palestra') return g
+  const esercizi: VocePiano[] = [...g.esercizi]
+  // prima quelle con un posto (dalla più in fondo alla più in alto, così gli indici restano giusti), poi le altre in fondo
+  const conPosto = extra.map((v, k) => ({ v, k })).filter((x) => x.v.dopo !== undefined).sort((a, b) => b.v.dopo! - a.v.dopo! || b.k - a.k)
+  for (const { v } of conPosto) {
+    const { dopo, ...voce } = v
+    esercizi.splice(Math.min(dopo! + 1, esercizi.length), 0, voce)
+  }
+  for (const v of extra) if (v.dopo === undefined) esercizi.push(v)
+  return { ...g, esercizi }
 }
 
 /** Aggiunge (o toglie, con l'indice) un esercizio solo per una data. Toglie le aggiunte di più di 60 giorni fa. */
-export function conAggiunta(piano: Piano, data: string, voce: VocePiano | null, togli?: number): Piano {
+export function conAggiunta(piano: Piano, data: string, voce: Aggiunta | null, togli?: number): Piano {
   const limite = giorno(piuGiorni(new Date(), -60))
-  const tutte: Record<string, VocePiano[]> = {}
+  const tutte: Record<string, Aggiunta[]> = {}
   for (const [d, v] of Object.entries(piano.aggiunte ?? {})) if (d >= limite) tutte[d] = v
   let qui = [...(tutte[data] ?? [])]
   if (togli !== undefined) qui = qui.filter((_, k) => k !== togli)

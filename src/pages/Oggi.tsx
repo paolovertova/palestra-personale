@@ -43,6 +43,7 @@ import { caricaDati, leggiMobilita } from '../lib/coach/dati'
 import { formatoRitmo, NOMI_CORSA, ritmo } from '../lib/corsa/corsa'
 import { FATICA_DI, kmDiOggi, leggiKmScelti, MINIMO, salvaKmScelti, sensazioneDi } from '../lib/corsa/adattiva'
 import { cercaEsercizi, trovaEsercizio } from '../lib/esercizi/catalogo'
+import { dopoStessoGruppo } from '../lib/allenamento/aggiunte'
 import { durataRoutine, routinePronte, trovaMovimento } from '../lib/mobilita/movimenti'
 import { tutteLeRoutine } from '../lib/mobilita/routine'
 import { useImpostazioni } from '../store/impostazioni'
@@ -299,7 +300,7 @@ function AggiuntaDelGiorno({ data, piano }: { data: string; piano: Piano }) {
                   disabled={!voce.serie || !voce.rip}
                   onClick={(ev) => {
                     scoppio('💪', ev.currentTarget)
-                    void salvaPiano(conAggiunta(piano, data, { esercizio: es.id, serie: voce.serie, rip: voce.rip, recupero: 90, ...(voce.kg ? { kg: voce.kg } : {}) }))
+                    void salvaPiano(conAggiunta(piano, data, { esercizio: es.id, serie: voce.serie, rip: voce.rip, recupero: 90, ...(voce.kg ? { kg: voce.kg } : {}), dopo: dopoStessoGruppo(giornoDelPiano({ ...piano, aggiunte: {} }, data), es.id) }))
                     chiudi()
                   }}
                 >

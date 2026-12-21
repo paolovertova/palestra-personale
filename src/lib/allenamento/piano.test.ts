@@ -74,3 +74,16 @@ describe('esercizi in più per un giorno', () => {
     expect(giornoDelPiano(conAggiunta(p, '2026-12-21', null, 0), '2026-12-21').esercizi.length).toBe(g.esercizi.length - 1)
   })
 })
+
+describe('esercizio aggiunto dopo quelli dello stesso gruppo', () => {
+  it('lo squat va dopo il leg curl, prima della superserie degli addominali', async () => {
+    const { conAggiunta, giornoDelPiano } = await import('./piano')
+    const { dopoStessoGruppo } = await import('./aggiunte')
+    const v = (esercizio: string, superserie?: string) => ({ esercizio, serie: 3, rip: 10, recupero: 90, ...(superserie ? { superserie } : {}) })
+    const lunedi = { tipo: 'palestra' as const, nome: 'Lunedì', esercizi: [v('chest'), v('leg'), v('leg-curl'), v('knee-tuck', 'A'), v('russian-twist', 'A')] }
+    const piano = { giorni: [lunedi, ...Array.from({ length: 6 }, () => ({ tipo: 'riposo' as const, nome: 'Riposo', esercizi: [] }))] }
+    const dopo = dopoStessoGruppo(lunedi, 'goblet-squat')
+    const p = conAggiunta(piano, '2026-12-21', { esercizio: 'goblet-squat', serie: 3, rip: 10, recupero: 90, kg: 14, dopo })
+    expect(giornoDelPiano(p, '2026-12-21').esercizi.map((x) => x.esercizio)).toEqual(['chest', 'leg', 'leg-curl', 'goblet-squat', 'knee-tuck', 'russian-twist'])
+  })
+})
