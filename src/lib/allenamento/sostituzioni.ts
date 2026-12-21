@@ -1,4 +1,4 @@
-import type { PianoCibo } from '../diario/pianoCibo'
+import { cambiaPasto, type PianoCibo } from '../diario/pianoCibo'
 import { PIANO_CIBO_PAOLO } from '../diario/pianoCiboPaolo'
 import { db, leggiMeta, scriviMeta } from '../../db/db'
 import type { Programma } from '../corsa/corsa'
@@ -107,6 +107,7 @@ const RIPRISTINA_19_DIC = '2026-12-ripristina-19'
 const PIANO_CIBO = '2026-12-piano-cibo'
 const PIANO_CIBO_GIORNI = '2026-12-piano-cibo-giorni'
 const GOBLET_21 = '2026-12-21-goblet'
+const MERENDA_21 = '2026-12-21-merenda-leggera'
 
 /**
  * La settimana dal 14 dicembre come l'hai fatta davvero: le ripetute di mercoledì 16 saltate (riposo)
@@ -149,7 +150,8 @@ export async function applicaSostituzioni(): Promise<void> {
     const cibo = !fatte.includes(PIANO_CIBO)
     const ciboGiorni = !fatte.includes(PIANO_CIBO_GIORNI)
     const goblet = !fatte.includes(GOBLET_21)
-    if (!daFare.length && !giorniDaFare.length && !corsa && !adattiva && !treEMezzo && !settimana && !sabato && !cibo && !ciboGiorni && !goblet) return
+    const merenda = !fatte.includes(MERENDA_21)
+    if (!daFare.length && !giorniDaFare.length && !corsa && !adattiva && !treEMezzo && !settimana && !sabato && !cibo && !ciboGiorni && !goblet && !merenda) return
     // dicembre 2026: la prossima corsa da 3,5 km (non 4)
     if (treEMezzo) await scriviMeta('corsa-km-scelti', { data: '2026-12-18', km: 3.5 })
     // il piano alimentare di Paolo, da lunedì 21 dicembre (solo se non ne ha già messo uno)
@@ -158,6 +160,11 @@ export async function applicaSostituzioni(): Promise<void> {
     if (ciboGiorni) {
       const c = await leggiMeta<PianoCibo | null>('piano-cibo', null)
       if (!c || c.inizio === PIANO_CIBO_PAOLO.inizio) await scriviMeta('piano-cibo', { ...PIANO_CIBO_PAOLO, ...(c?.cambi ? { cambi: c.cambi } : {}) })
+    }
+    // lunedì 21 dicembre lavora alle 18: merenda leggera, solo quel giorno
+    if (merenda) {
+      const c = await leggiMeta<PianoCibo | null>('piano-cibo', null)
+      if (c) await scriviMeta('piano-cibo', cambiaPasto(c, '2026-12-21', 'merenda', ['3 gallette di riso con 20 g di burro d’arachidi'], false))
     }
     const piano = (await db.meta.get('piano'))?.valore as Piano | undefined
     if (piano) {
@@ -180,7 +187,7 @@ export async function applicaSostituzioni(): Promise<void> {
         dopo = conAggiunta(dopo, '2026-12-21', { esercizio: 'goblet-squat', serie: 3, rip: 10, recupero: 90, kg: 14 })
       await scriviMeta('piano', dopo)
     }
-    await scriviMeta('sostituzioni', [...fatte, ...daFare.map((s) => s.id), ...giorniDaFare.map((c) => c.id), ...(corsa ? [PROGRAMMA_NUOVO.id] : []), ...(adattiva ? [CORSA_ADATTIVA] : []), ...(treEMezzo ? [CORSA_3_5] : []), ...(settimana ? [SETTIMANA_14_DIC] : []), ...(sabato ? [RIPRISTINA_19_DIC] : []), ...(cibo ? [PIANO_CIBO] : []), ...(ciboGiorni ? [PIANO_CIBO_GIORNI] : []), ...(goblet ? [GOBLET_21] : [])])
+    await scriviMeta('sostituzioni', [...fatte, ...daFare.map((s) => s.id), ...giorniDaFare.map((c) => c.id), ...(corsa ? [PROGRAMMA_NUOVO.id] : []), ...(adattiva ? [CORSA_ADATTIVA] : []), ...(treEMezzo ? [CORSA_3_5] : []), ...(settimana ? [SETTIMANA_14_DIC] : []), ...(sabato ? [RIPRISTINA_19_DIC] : []), ...(cibo ? [PIANO_CIBO] : []), ...(ciboGiorni ? [PIANO_CIBO_GIORNI] : []), ...(goblet ? [GOBLET_21] : []), ...(merenda ? [MERENDA_21] : [])])
   } catch {
     /* se non riesce ci riprova alla prossima apertura */
   }

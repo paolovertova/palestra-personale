@@ -10,14 +10,23 @@ import { Interruttore } from '../components/ui/Interruttore'
 import { Segmentato } from '../components/ui/Segmentato'
 import { modelloValido, provaChiave } from '../lib/assistente/gemini'
 import { parla, voceDisponibile } from '../lib/assistente/voce'
-import { zoneCardiache } from '../lib/corsa/corsa'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { db } from '../db/db'
+import { giorno, numero } from '../lib/allenamento/piano'
 import { preparaAudio, segnaleFine } from '../lib/strumenti/suoni'
 import { CREDITI_DISEGNI, LICENZA_DISEGNI } from '../lib/esercizi/disegni'
 import { limita, useImpostazioni } from '../store/impostazioni'
 
 export default function Impostazioni() {
   const s = useImpostazioni()
-  const massima = zoneCardiache(s.eta, s.fcRiposo, s.fcMassima || undefined).massima
+  // il peso è l'ultimo segnato in «Peso e misure»; cambiarlo qui lo segna con la data di oggi
+  const peso = useLiveQuery(async () => (await db.misure.toArray()).filter((m) => m.peso).sort((a, b) => b.id.localeCompare(a.id))[0]?.peso ?? 0, []) ?? 0
+  const salvaPeso = async (v: number) => {
+    if (!v || v < 30 || v > 250) return
+    const oggi = giorno()
+    const prima = await db.misure.get(oggi)
+    await db.misure.put({ ...prima, id: oggi, peso: Math.round(v * 10) / 10 })
+  }
 
   return (
     <>
@@ -26,15 +35,8 @@ export default function Impostazioni() {
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
           <Sezione titolo="Profilo">
             <Testo id="nome" etichetta="Il tuo nome" valore={s.nome} onCambia={(v) => s.imposta('nome', v)} />
-            <Numero id="eta" etichetta="Età" valore={s.eta} onCambia={(v) => s.imposta('eta', limita(v, 12, 99))} />
-            <Numero id="fcr" etichetta="Battiti a riposo" aiuto="Contali al mattino appena sveglio, per un minuto." valore={s.fcRiposo} onCambia={(v) => s.imposta('fcRiposo', limita(v, 30, 110))} />
-            <Numero
-              id="fcm"
-              etichetta="Battiti massimi"
-              aiuto={`Lascia 0 per stimarli dall’età (oggi: ${massima}). Se li conosci da un test o dall’orologio, scrivili.`}
-              valore={s.fcMassima}
-              onCambia={(v) => s.imposta('fcMassima', v === 0 ? 0 : limita(v, 120, 230))}
-            />
+            <CampoNumero id="altezza" etichetta="Altezza" unita="cm" valore={s.altezza} onCambia={(v) => s.imposta('altezza', v ? limita(Math.round(v), 120, 230) : 0)} />
+            <CampoNumero id="peso" etichetta="Peso" unita="kg" valore={peso} aiuto="Lo segno anche in Peso e misure, con la data di oggi." onCambia={(v) => void salvaPeso(v)} />
           </Sezione>
 
           <Sezione titolo="Il mio piano">
@@ -218,25 +220,30 @@ function Testo({ id, etichetta, valore, onCambia }: { id: string; etichetta: str
   )
 }
 
-function Numero({ id, etichetta, valore, onCambia, aiuto }: { id: string; etichetta: string; valore: number; onCambia: (v: number) => void; aiuto?: string }) {
-  const [testo, setTesto] = useState(String(valore))
+/** Un numero con la virgola (altezza, peso): si salva quando esci dal campo. */
+function CampoNumero({ id, etichetta, unita, valore, onCambia, aiuto }: { id: string; etichetta: string; unita: string; valore: number; onCambia: (v: number) => void; aiuto?: string }) {
+  const [testo, setTesto] = useState<string | null>(null)
   return (
     <div className="py-2.5">
       <div className="flex items-center justify-between gap-3">
         <label htmlFor={id} className="font-medium">
           {etichetta}
         </label>
-        <input
-          id={id}
-          inputMode="numeric"
-          value={testo}
-          onChange={(e) => setTesto(e.target.value.replace(/\D/g, ''))}
-          onBlur={() => {
-            onCambia(Number(testo) || 0)
-            setTesto(String(useImpostazioni.getState()[id === 'eta' ? 'eta' : id === 'fcr' ? 'fcRiposo' : 'fcMassima']))
-          }}
-          className="min-h-11 w-24 rounded-xl border border-line bg-s2 px-3 text-right tabular-nums"
-        />
+        <span className="flex items-center gap-2">
+          <input
+            id={id}
+            inputMode="decimal"
+            value={testo ?? (valore ? numero(valore) : '')}
+            placeholder="—"
+            onChange={(e) => setTesto(e.target.value.replace(/[^\d,.]/g, ''))}
+            onBlur={() => {
+              if (testo !== null) onCambia(Number(testo.replace(',', '.')) || 0)
+              setTesto(null)
+            }}
+            className="min-h-11 w-24 rounded-xl border border-line bg-s2 px-3 text-right tabular-nums"
+          />
+          <span className="w-6 text-sm text-mut">{unita}</span>
+        </span>
       </div>
       {aiuto && <p className="mt-1.5 text-[13px] text-mut">{aiuto}</p>}
     </div>

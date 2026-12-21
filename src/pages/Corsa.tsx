@@ -127,7 +127,7 @@ export default function Corsa() {
           <Card>
             <h2 className="text-lg font-bold">Zone del battito</h2>
             <p className="mt-1 text-[13px] text-mut">
-              Massimo {zone.massima} battiti{fcMassima ? '' : ' (stimato dall’età)'}, a riposo {fcRiposo}. Cambiali in Impostazioni.
+              Massimo {zone.massima} battiti{fcMassima ? '' : ' (stimato dall’età)'}.
             </p>
             <table className="mt-2 w-full text-[15px]">
               <tbody>

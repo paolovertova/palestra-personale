@@ -13,6 +13,10 @@ import { BarraSchede } from './BarraSchede'
 import { BarraSuperiore } from './BarraSuperiore'
 import { Sidebar } from './Sidebar'
 
+/** Dove eri arrivato in ogni pagina (si perde chiudendo l'app). */
+const posizioni = new Map<string, number>()
+let ripristino = false
+
 /** Struttura dell'app: sidebar su schermi larghi, barra superiore e schede in basso su quelli stretti. */
 export function Struttura() {
   const tema = useImpostazioni((s) => s.tema)
@@ -36,9 +40,38 @@ export function Struttura() {
     return () => media.removeEventListener('change', applica)
   }, [tema])
 
-  // Torna in cima cambiando pagina
+  // Cambiando pagina: se ci eri già stato torni dov'eri (es. da un esercizio di nuovo a Oggi), se no in cima
   useEffect(() => {
-    window.scrollTo(0, 0)
+    const salvata = posizioni.get(pathname) ?? 0
+    let fermo = false
+    let tentativi = 0
+    ripristino = true
+    // la pagina si riempie un po' alla volta (i dati arrivano dal database): riprovo finché è alta abbastanza
+    const prova = () => {
+      if (fermo) return
+      window.scrollTo(0, salvata)
+      if (Math.abs(window.scrollY - salvata) > 2 && tentativi++ < 30) requestAnimationFrame(() => setTimeout(prova, 30))
+      else ripristino = false
+    }
+    prova()
+    // se tocchi lo schermo mentre riprovo, lascio stare: comandi tu
+    const tocco = () => {
+      fermo = true
+      ripristino = false
+    }
+    window.addEventListener('touchstart', tocco, { passive: true, once: true })
+    window.addEventListener('wheel', tocco, { passive: true, once: true })
+    const segna = () => {
+      if (!ripristino) posizioni.set(pathname, window.scrollY)
+    }
+    window.addEventListener('scroll', segna, { passive: true })
+    return () => {
+      fermo = true
+      ripristino = false
+      window.removeEventListener('scroll', segna)
+      window.removeEventListener('touchstart', tocco)
+      window.removeEventListener('wheel', tocco)
+    }
   }, [pathname])
 
   // L'app è privata: senza accesso si vede solo la pagina con email e password

@@ -7,6 +7,8 @@ export interface Impostazioni {
   tema: Tema
   /** Il nome con cui l'app ti saluta. */
   nome: string
+  /** Altezza in cm (0 = non detta). */
+  altezza: number
   eta: number
   /** Battiti a riposo e massimi (0 = stimato dall'età), per le zone della corsa. */
   fcRiposo: number
@@ -31,6 +33,7 @@ export interface Impostazioni {
 export const PREDEFINITE: Impostazioni = {
   tema: 'scuro',
   nome: 'Paolo',
+  altezza: 0,
   eta: 40,
   fcRiposo: 60,
   fcMassima: 0,
