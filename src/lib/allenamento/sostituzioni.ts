@@ -112,6 +112,8 @@ const MERENDA_21 = '2026-12-21-merenda-leggera'
 const PRANZO_22 = '2026-12-22-pranzo-scuola'
 const GOBLET_DOPO_GAMBE = '2026-12-21-goblet-dopo-gambe'
 const PASTI_21_22 = '2026-12-21-pasti-veri'
+const CORSA_23 = '2026-12-23-corsa-riferimento'
+const NOTA_23 = 'Punto di partenza da ricordare: 3,26 km in 27:16, passo 8:22/km. Ero stanco dai carichi alzati lunedì; primo km lento, secondo più veloce, terzo normale, poi 250 m in più per uscire dalla zona di comfort.'
 
 /**
  * La settimana dal 14 dicembre come l'hai fatta davvero: le ripetute di mercoledì 16 saltate (riposo)
@@ -158,7 +160,8 @@ export async function applicaSostituzioni(): Promise<void> {
     const pranzo22 = !fatte.includes(PRANZO_22)
     const gobletSu = !fatte.includes(GOBLET_DOPO_GAMBE)
     const pasti2122 = !fatte.includes(PASTI_21_22)
-    if (!daFare.length && !giorniDaFare.length && !corsa && !adattiva && !treEMezzo && !settimana && !sabato && !cibo && !ciboGiorni && !goblet && !merenda && !pranzo22 && !gobletSu && !pasti2122) return
+    const corsa23 = !fatte.includes(CORSA_23)
+    if (!daFare.length && !giorniDaFare.length && !corsa && !adattiva && !treEMezzo && !settimana && !sabato && !cibo && !ciboGiorni && !goblet && !merenda && !pranzo22 && !gobletSu && !pasti2122 && !corsa23) return
     // dicembre 2026: la prossima corsa da 3,5 km (non 4)
     if (treEMezzo) await scriviMeta('corsa-km-scelti', { data: '2026-12-18', km: 3.5 })
     // il piano alimentare di Paolo, da lunedì 21 dicembre (solo se non ne ha già messo uno)
@@ -177,6 +180,13 @@ export async function applicaSostituzioni(): Promise<void> {
     if (pranzo22) {
       const c = await leggiMeta<PianoCibo | null>('piano-cibo', null)
       if (c && !pastiDelPiano(c, '2026-12-22')?.pranzo?.some((x) => /zafferano/i.test(x))) await scriviMeta('piano-cibo', scambiaPasto(c, '2026-12-22', '2026-12-25', 'pranzo'))
+    }
+    // la corsa di mercoledì 23: 3,26 km in 27:16 (8:22/km), da ricordare per vedere i progressi
+    if (corsa23) {
+      const minuti = 27 + 16 / 60
+      const gia = (await db.corse.where('data').equals('2026-12-23').toArray()).sort((a, b) => b.km - a.km)[0]
+      if (gia) await db.corse.put({ ...gia, km: 3.26, minuti, note: gia.note ? `${gia.note} ${NOTA_23}` : NOTA_23 })
+      else await db.corse.put({ id: '2026-12-23-riferimento', data: '2026-12-23', km: 3.26, minuti, tipo: 'facile', sensazione: 'medio', fatica: 6, fonte: 'manuale', note: NOTA_23 })
     }
     // lunedì 21 com'è andato davvero (pranzo riso giallo col pollo, cena hamburger) e martedì 22 sera la piadina col pollo
     if (pasti2122) {
@@ -216,7 +226,7 @@ export async function applicaSostituzioni(): Promise<void> {
       }
       await scriviMeta('piano', dopo)
     }
-    await scriviMeta('sostituzioni', [...fatte, ...daFare.map((s) => s.id), ...giorniDaFare.map((c) => c.id), ...(corsa ? [PROGRAMMA_NUOVO.id] : []), ...(adattiva ? [CORSA_ADATTIVA] : []), ...(treEMezzo ? [CORSA_3_5] : []), ...(settimana ? [SETTIMANA_14_DIC] : []), ...(sabato ? [RIPRISTINA_19_DIC] : []), ...(cibo ? [PIANO_CIBO] : []), ...(ciboGiorni ? [PIANO_CIBO_GIORNI] : []), ...(goblet ? [GOBLET_21] : []), ...(merenda ? [MERENDA_21] : []), ...(pranzo22 ? [PRANZO_22] : []), ...(gobletSu ? [GOBLET_DOPO_GAMBE] : []), ...(pasti2122 ? [PASTI_21_22] : [])])
+    await scriviMeta('sostituzioni', [...fatte, ...daFare.map((s) => s.id), ...giorniDaFare.map((c) => c.id), ...(corsa ? [PROGRAMMA_NUOVO.id] : []), ...(adattiva ? [CORSA_ADATTIVA] : []), ...(treEMezzo ? [CORSA_3_5] : []), ...(settimana ? [SETTIMANA_14_DIC] : []), ...(sabato ? [RIPRISTINA_19_DIC] : []), ...(cibo ? [PIANO_CIBO] : []), ...(ciboGiorni ? [PIANO_CIBO_GIORNI] : []), ...(goblet ? [GOBLET_21] : []), ...(merenda ? [MERENDA_21] : []), ...(pranzo22 ? [PRANZO_22] : []), ...(gobletSu ? [GOBLET_DOPO_GAMBE] : []), ...(pasti2122 ? [PASTI_21_22] : []), ...(corsa23 ? [CORSA_23] : [])])
   } catch {
     /* se non riesce ci riprova alla prossima apertura */
   }

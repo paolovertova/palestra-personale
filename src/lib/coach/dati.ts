@@ -66,8 +66,15 @@ export function profiloTesto(d: Dati, nome: string, eta?: number): string {
   const corse = [...d.corse].sort((a, b) => b.data.localeCompare(a.data))
   if (corse.length) {
     r.push(`Corse: ${corse.length} in tutto, ${numero(Math.round(corse.reduce((t, c) => t + c.km, 0)))} km. Ultime:`)
-    for (const c of corse.slice(0, 6))
-      r.push(`- ${c.data}: ${NOMI_CORSA[c.tipo]} ${numero(c.km)} km in ${Math.round(c.minuti)} min (${formatoRitmo(ritmo(c))}/km)${c.fcMedia ? `, battito medio ${c.fcMedia}` : ''}${c.fatica ? `, fatica ${c.fatica}/10` : ''}.`)
+    const riga = (c: (typeof corse)[number]) =>
+      `- ${c.data}: ${NOMI_CORSA[c.tipo]} ${numero(c.km)} km in ${Math.round(c.minuti)} min (${formatoRitmo(ritmo(c))}/km)${c.fcMedia ? `, battito medio ${c.fcMedia}` : ''}${c.fatica ? `, fatica ${c.fatica}/10` : ''}.${c.note ? ` Nota: ${c.note}` : ''}`
+    for (const c of corse.slice(0, 6)) r.push(riga(c))
+    // le corse con una nota restano sempre davanti al coach, anche dopo mesi: servono a fargli vedere i progressi
+    const daRicordare = corse.slice(6).filter((c) => c.note)
+    if (daRicordare.length) {
+      r.push('Corse da ricordare (punti di riferimento per confrontare i progressi):')
+      for (const c of daRicordare.slice(0, 10)) r.push(riga(c))
+    }
   }
   const misure = [...d.misure].sort((a, b) => a.id.localeCompare(b.id))
   const ultimaPeso = misure.filter((m) => m.peso).pop()

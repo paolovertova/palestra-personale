@@ -178,6 +178,7 @@ function RigaCorsa({ c }: { c: TCorsa }) {
           {c.sensazione ? ` · ${c.sensazione}` : c.fatica ? ` · fatica ${c.fatica}/10` : ''}
           {c.fonte === 'file' ? ' · da file' : ''}
         </span>
+        {c.note && <span className="mt-1 block text-[13px]">📌 {c.note}</span>}
       </span>
       <button type="button" aria-label={`Elimina la corsa del ${dataBreve(c.data)}`} onClick={() => confirm('Eliminare questa corsa?') && void db.corse.delete(c.id)} className="grid size-11 place-items-center rounded-xl text-mut hover:text-rosso">
         <Trash2 className="size-5" aria-hidden="true" />
