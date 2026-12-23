@@ -11,15 +11,15 @@ import {
   cambiaCodice,
   CODICE_MINIMO,
   codiceValido,
-  creaCassaforte,
+  creaAlbum,
   creaCopia,
   elencoFoto,
   leggiConfig,
   provaCodice,
   togliFoto,
   urlFoto,
-  type FotoSegreta,
-} from '../lib/cassaforte/cassaforte'
+  type FotoAlbum,
+} from '../lib/album/album'
 
 // mentre scegli le foto o salvi la copia il telefono può «nascondere» la pagina: in quel momento non va richiusa
 let inScelta = false
@@ -28,8 +28,8 @@ const scelgo = () => {
 }
 const finitoDiScegliere = () => setTimeout(() => (inScelta = false), 800)
 
-/** Sezione nascosta: si apre tenendo premuto il logo. Le foto restano cifrate e solo su questo telefono. */
-export default function Cassaforte() {
+/** Album: le foto restano cifrate e solo su questo telefono. */
+export default function Album() {
   const [chiave, setChiave] = useState<CryptoKey | null>(null)
   const naviga = useNavigate()
   // si richiude da sola appena esci dall'app o cambi pagina
@@ -47,7 +47,7 @@ export default function Cassaforte() {
 
   return (
     <div className="grid gap-4">
-      <IntestazionePagina titolo="Cassaforte" sottotitolo="Foto private, cifrate col tuo codice. Restano solo su questo telefono." />
+      <IntestazionePagina titolo="Album" sottotitolo="Foto cifrate col tuo codice. Restano solo su questo telefono." />
       {chiave ? <Galleria chiave={chiave} onChiave={setChiave} onChiudi={() => naviga('/', { replace: true })} /> : <Sblocca onApri={setChiave} />}
     </div>
   )
@@ -68,7 +68,7 @@ function Sblocca({ onApri }: { onApri: (k: CryptoKey) => void }) {
     if (!codiceValido(codice)) return setErrore(`Il codice deve avere almeno ${CODICE_MINIMO} cifre.`)
     if (nuova && codice !== conferma) return setErrore('I due codici non sono uguali.')
     setAttesa(true)
-    const k = nuova ? await creaCassaforte(codice) : await provaCodice(codice, config)
+    const k = nuova ? await creaAlbum(codice) : await provaCodice(codice, config)
     setAttesa(false)
     if (!k) {
       setCodice('')
@@ -89,7 +89,7 @@ function Sblocca({ onApri }: { onApri: (k: CryptoKey) => void }) {
         {nuova && <CampoCodice etichetta="Ripeti il codice" valore={conferma} onCambia={setConferma} />}
         {errore && <p className="text-sm text-rosso">{errore}</p>}
         <Bottone variante="primario" type="submit" disabled={attesa}>
-          {attesa ? 'Un attimo…' : nuova ? 'Crea la cassaforte' : 'Apri'}
+          {attesa ? 'Un attimo…' : nuova ? 'Crea l’album' : 'Apri'}
         </Bottone>
       </form>
     </Card>
@@ -122,7 +122,7 @@ function useConfig() {
 }
 
 function Galleria({ chiave, onChiave, onChiudi }: { chiave: CryptoKey; onChiave: (k: CryptoKey) => void; onChiudi: () => void }) {
-  const [foto, setFoto] = useState<FotoSegreta[] | null>(null)
+  const [foto, setFoto] = useState<FotoAlbum[] | null>(null)
   const [mini, setMini] = useState<Record<string, string>>({})
   const [aperta, setAperta] = useState<number | null>(null)
   const [stato, setStato] = useState('')
@@ -169,7 +169,7 @@ function Galleria({ chiave, onChiave, onChiudi }: { chiave: CryptoKey; onChiave:
         /* un file che non è un'immagine si salta */
       }
     }
-    setStato(n ? `${n === 1 ? 'Foto salvata' : `${n} foto salvate`} nella cassaforte. Ora puoi cancellarle dalla galleria del telefono.` : 'Nessuna foto salvata: il file non era un’immagine.')
+    setStato(n ? `${n === 1 ? 'Foto salvata' : `${n} foto salvate`} nell’album. Ora puoi cancellarle dalla galleria del telefono.` : 'Nessuna foto salvata: il file non era un’immagine.')
     if (input.current) input.current.value = ''
     await ricarica()
   }
@@ -238,7 +238,7 @@ function Galleria({ chiave, onChiave, onChiudi }: { chiave: CryptoKey; onChiave:
   )
 }
 
-function Visore({ chiave, foto, indice, onIndice, onTogli }: { chiave: CryptoKey; foto: FotoSegreta[]; indice: number; onIndice: (i: number | null) => void; onTogli: (id: string) => Promise<void> }) {
+function Visore({ chiave, foto, indice, onIndice, onTogli }: { chiave: CryptoKey; foto: FotoAlbum[]; indice: number; onIndice: (i: number | null) => void; onTogli: (id: string) => Promise<void> }) {
   const f = foto[indice]
   const [url, setUrl] = useState('')
   useEffect(() => {
@@ -263,7 +263,7 @@ function Visore({ chiave, foto, indice, onIndice, onTogli }: { chiave: CryptoKey
           <Bottone aria-label="Foto precedente" disabled={indice === 0} onClick={() => onIndice(indice - 1)}>
             <ChevronLeft className="size-5" aria-hidden="true" />
           </Bottone>
-          <Bottone variante="trasparente" onClick={() => confirm('Eliminare questa foto dalla cassaforte?') && void onTogli(f.id)}>
+          <Bottone variante="trasparente" onClick={() => confirm('Eliminare questa foto dall’album?') && void onTogli(f.id)}>
             <Trash2 className="size-5" aria-hidden="true" /> Elimina
           </Bottone>
           <Bottone aria-label="Foto successiva" disabled={indice === foto.length - 1} onClick={() => onIndice(indice + 1)}>
@@ -283,7 +283,7 @@ function FinestraCopia({ chiave, onChiudi, onCaricate }: { chiave: CryptoKey; on
   const salva = async () => {
     setMsg('Preparo il file…')
     const blob = await creaCopia()
-    const nome = `cassaforte-${new Date().toISOString().slice(0, 10)}.cassaforte`
+    const nome = `album-${new Date().toISOString().slice(0, 10)}.album`
     const f = new File([blob], nome, { type: 'application/octet-stream' })
     // su iPhone si apre il menu Condividi: scegli «Salva su File» (iCloud Drive)
     if (navigator.canShare?.({ files: [f] })) {

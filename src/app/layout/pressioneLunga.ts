@@ -2,10 +2,9 @@ import { useRef } from 'react'
 import { useNavigate } from 'react-router'
 
 /**
- * Tenendo premuto il logo per 2 secondi si apre la cassaforte (sezione nascosta).
- * Un tocco normale continua a portare a Oggi.
+ * Tenendo premuto il logo per 2 secondi si apre l'album. Un tocco normale porta a Oggi.
  */
-export function usaPressioneLunga(destinazione = '/cassaforte', ms = 2000) {
+export function usaPressioneLunga(destinazione = '/album', ms = 2000) {
   const naviga = useNavigate()
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const scattata = useRef(false)

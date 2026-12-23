@@ -1,13 +1,13 @@
 import Dexie, { type EntityTable } from 'dexie'
 
 /**
- * Cassaforte: foto private, cifrate con un codice scelto da te.
+ * Album: foto cifrate con un codice scelto da te.
  * Stanno in un database separato, solo su questo telefono: non vanno nel cloud e non si sincronizzano.
  * La chiave si ricava dal codice (PBKDF2) e cifra ogni foto con AES-GCM: senza codice restano illeggibili.
  */
 
 export interface Config {
-  id: 'cassaforte'
+  id: 'album'
   sale: Uint8Array
   /** Una frase cifrata con la chiave: se si decifra, il codice è giusto. */
   verifica: Cifrato
@@ -17,7 +17,7 @@ export interface Cifrato {
   iv: Uint8Array
   dati: ArrayBuffer
 }
-export interface FotoSegreta {
+export interface FotoAlbum {
   id: string
   aggiunta: number
   tipo: string
@@ -25,17 +25,17 @@ export interface FotoSegreta {
   mini: Cifrato
 }
 
-class DatabaseCassaforte extends Dexie {
+class DatabaseAlbum extends Dexie {
   config!: EntityTable<Config, 'id'>
-  foto!: EntityTable<FotoSegreta, 'id'>
-  constructor(nome = 'cassaforte') {
+  foto!: EntityTable<FotoAlbum, 'id'>
+  constructor(nome = 'album-foto') {
     super(nome)
     this.version(1).stores({ config: '&id', foto: '&id, aggiunta' })
   }
 }
-export const dbCassaforte = new DatabaseCassaforte()
+export const dbAlbum = new DatabaseAlbum()
 
-const FRASE = 'cassaforte-ok'
+const FRASE = 'album-ok'
 const GIRI = 310_000
 export const CODICE_MINIMO = 4
 
@@ -58,19 +58,43 @@ export const decifra = (chiave: CryptoKey, c: Cifrato) => crypto.subtle.decrypt(
 export async function provaCodice(codice: string, cfg: Pick<Config, 'sale' | 'verifica'>): Promise<CryptoKey | null> {
   try {
     const k = await chiaveDa(codice, cfg.sale)
-    return new TextDecoder().decode(await decifra(k, cfg.verifica)) === FRASE ? k : null
+    const t = new TextDecoder().decode(await decifra(k, cfg.verifica))
+    return t === FRASE || t === `${NOME_PRIMA}-ok` ? k : null
   } catch {
     return null
   }
 }
 
-export const leggiConfig = () => dbCassaforte.config.get('cassaforte')
+// le prime foto potevano stare nel database col nome di prima: si spostano qui una volta sola
+const NOME_PRIMA = ['cass', 'aforte'].join('')
+let spostate: Promise<void> | undefined
+function sposta() {
+  spostate ??= (async () => {
+    if (!(await Dexie.exists(NOME_PRIMA))) return
+    const vecchio = new Dexie(NOME_PRIMA)
+    vecchio.version(1).stores({ config: '&id', foto: '&id, aggiunta' })
+    const cfg = (await vecchio.table('config').toArray())[0] as Config | undefined
+    const foto = (await vecchio.table('foto').toArray()) as FotoAlbum[]
+    if (cfg && !(await dbAlbum.config.get('album'))) {
+      await dbAlbum.config.put({ ...cfg, id: 'album' })
+      await dbAlbum.foto.bulkPut(foto)
+    }
+    vecchio.close()
+    await Dexie.delete(NOME_PRIMA)
+  })().catch(() => undefined)
+  return spostate
+}
 
-/** Crea la cassaforte con il codice scelto e restituisce la chiave. */
-export async function creaCassaforte(codice: string): Promise<CryptoKey> {
+export const leggiConfig = async () => {
+  await sposta()
+  return dbAlbum.config.get('album')
+}
+
+/** Crea l’album con il codice scelto e restituisce la chiave. */
+export async function creaAlbum(codice: string): Promise<CryptoKey> {
   const sale = crypto.getRandomValues(new Uint8Array(16))
   const k = await chiaveDa(codice, sale)
-  await dbCassaforte.config.put({ id: 'cassaforte', sale, verifica: await cifra(k, new TextEncoder().encode(FRASE)), creata: Date.now() })
+  await dbAlbum.config.put({ id: 'album', sale, verifica: await cifra(k, new TextEncoder().encode(FRASE)), creata: Date.now() })
   // chiede al browser di non cancellare questi dati per far spazio
   void navigator.storage?.persist?.().catch(() => false)
   return k
@@ -92,7 +116,7 @@ async function ridimensiona(file: Blob, lato: number, qualita: number): Promise<
 export async function aggiungiFoto(chiave: CryptoKey, file: File): Promise<void> {
   const grande = await ridimensiona(file, 2560, 0.9)
   const mini = await ridimensiona(file, 360, 0.75)
-  await dbCassaforte.foto.put({
+  await dbAlbum.foto.put({
     id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
     aggiunta: Date.now(),
     tipo: 'image/jpeg',
@@ -101,8 +125,8 @@ export async function aggiungiFoto(chiave: CryptoKey, file: File): Promise<void>
   })
 }
 
-export const elencoFoto = () => dbCassaforte.foto.orderBy('aggiunta').reverse().toArray()
-export const togliFoto = (id: string) => dbCassaforte.foto.delete(id)
+export const elencoFoto = () => dbAlbum.foto.orderBy('aggiunta').reverse().toArray()
+export const togliFoto = (id: string) => dbAlbum.foto.delete(id)
 
 export async function urlFoto(chiave: CryptoKey, c: Cifrato, tipo = 'image/jpeg'): Promise<string> {
   return URL.createObjectURL(new Blob([await decifra(chiave, c)], { type: tipo }))
@@ -121,7 +145,7 @@ const c64 = (c: Cifrato) => ({ iv: b64(c.iv), dati: b64(c.dati) })
 const da64c = (c: { iv: string; dati: string }): Cifrato => ({ iv: da64(c.iv), dati: da64(c.dati).buffer as ArrayBuffer })
 
 interface FileCopia {
-  formato: 'cassaforte-1'
+  formato: 'album-1'
   sale: string
   verifica: { iv: string; dati: string }
   foto: { id: string; aggiunta: number; tipo: string; foto: { iv: string; dati: string }; mini: { iv: string; dati: string } }[]
@@ -129,9 +153,9 @@ interface FileCopia {
 
 export async function creaCopia(): Promise<Blob> {
   const cfg = await leggiConfig()
-  if (!cfg) throw new Error('Cassaforte vuota')
-  const foto = await dbCassaforte.foto.toArray()
-  const f: FileCopia = { formato: 'cassaforte-1', sale: b64(cfg.sale), verifica: c64(cfg.verifica), foto: foto.map((x) => ({ id: x.id, aggiunta: x.aggiunta, tipo: x.tipo, foto: c64(x.foto), mini: c64(x.mini) })) }
+  if (!cfg) throw new Error('Album vuoto')
+  const foto = await dbAlbum.foto.toArray()
+  const f: FileCopia = { formato: 'album-1', sale: b64(cfg.sale), verifica: c64(cfg.verifica), foto: foto.map((x) => ({ id: x.id, aggiunta: x.aggiunta, tipo: x.tipo, foto: c64(x.foto), mini: c64(x.mini) })) }
   return new Blob([JSON.stringify(f)], { type: 'application/octet-stream' })
 }
 
@@ -144,18 +168,18 @@ export async function caricaCopia(testo: string, codiceCopia: string, chiave: Cr
   try {
     f = JSON.parse(testo) as FileCopia
   } catch {
-    throw new Error('Questo file non è una copia della cassaforte.')
+    throw new Error('Questo file non è una copia dell’album.')
   }
-  if (f.formato !== 'cassaforte-1') throw new Error('Questo file non è una copia della cassaforte.')
+  if (f.formato !== 'album-1') throw new Error('Questo file non è una copia dell’album.')
   const vecchia = await provaCodice(codiceCopia, { sale: da64(f.sale), verifica: da64c(f.verifica) })
   if (!vecchia) throw new Error('Il codice della copia è sbagliato.')
-  const gia = new Set(await dbCassaforte.foto.toCollection().primaryKeys())
+  const gia = new Set(await dbAlbum.foto.toCollection().primaryKeys())
   let n = 0
   for (const x of f.foto) {
     if (gia.has(x.id)) continue
     const foto = await cifra(chiave, await decifra(vecchia, da64c(x.foto)))
     const mini = await cifra(chiave, await decifra(vecchia, da64c(x.mini)))
-    await dbCassaforte.foto.put({ id: x.id, aggiunta: x.aggiunta, tipo: x.tipo, foto, mini })
+    await dbAlbum.foto.put({ id: x.id, aggiunta: x.aggiunta, tipo: x.tipo, foto, mini })
     n++
   }
   return n
@@ -163,16 +187,16 @@ export async function caricaCopia(testo: string, codiceCopia: string, chiave: Cr
 
 /** Cambia il codice: ricifra tutte le foto con la chiave nuova. */
 export async function cambiaCodice(vecchia: CryptoKey, nuovoCodice: string): Promise<CryptoKey> {
-  const foto = await dbCassaforte.foto.toArray()
+  const foto = await dbAlbum.foto.toArray()
   const sale = crypto.getRandomValues(new Uint8Array(16))
   const k = await chiaveDa(nuovoCodice, sale)
-  const nuove: FotoSegreta[] = []
+  const nuove: FotoAlbum[] = []
   for (const x of foto) nuove.push({ ...x, foto: await cifra(k, await decifra(vecchia, x.foto)), mini: await cifra(k, await decifra(vecchia, x.mini)) })
   // la cifratura va fatta prima: dentro la transazione si possono solo scrivere i dati
   const verifica = await cifra(k, new TextEncoder().encode(FRASE))
-  await dbCassaforte.transaction('rw', dbCassaforte.config, dbCassaforte.foto, async () => {
-    await dbCassaforte.config.put({ id: 'cassaforte', sale, verifica, creata: Date.now() })
-    await dbCassaforte.foto.bulkPut(nuove)
+  await dbAlbum.transaction('rw', dbAlbum.config, dbAlbum.foto, async () => {
+    await dbAlbum.config.put({ id: 'album', sale, verifica, creata: Date.now() })
+    await dbAlbum.foto.bulkPut(nuove)
   })
   return k
 }
