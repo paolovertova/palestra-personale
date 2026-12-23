@@ -20,12 +20,13 @@ export const salvaKmScelti = (s: KmScelti) => scriviMeta('corsa-km-scelti', s)
 
 export const MINIMO = 2
 const MASSIMO = 21
-const mezzo = (km: number) => Math.round(km * 2) / 2
+/** Si sale di 250 m alla volta (ogni corsa dello stesso tipo, cioè una volta a settimana). */
+export const PASSO = 0.25
+const quarto = (km: number) => Math.round(km * 4) / 4
 
 /**
- * Quanti km fare oggi, partendo dall'ultima corsa dello stesso tipo:
- * facile → mezzo km in più, medio → uguale, difficile → mezzo km in meno.
- * Senza corse precedenti vale il piano.
+ * Quanti km fare oggi, partendo dall'ultima corsa dello stesso tipo: si sale piano, 250 m in più ogni settimana.
+ * Se l'ultima volta è stata dura si resta uguali. Senza corse precedenti vale il piano.
  */
 export function kmDiOggi(tipo: TipoCorsa, data: string, corse: Corsa[], dalPiano: number, scelta?: KmScelti | null): { km: number; perche: string } {
   // i km decisi da te valgono fino alla prima corsa fatta da quel giorno in poi
@@ -33,22 +34,15 @@ export function kmDiOggi(tipo: TipoCorsa, data: string, corse: Corsa[], dalPiano
   const stesse = corse.filter((c) => c.data < data && (c.tipo === tipo || (tipo !== 'lunga' && c.tipo !== 'lunga'))).sort((a, b) => b.data.localeCompare(a.data))
   const ultima = stesse[0]
   if (!ultima) {
-    // la prima lunga: mezzo km più dell'ultima corsa fatta
+    // la prima lunga: 250 m più dell'ultima corsa fatta
     const qualsiasi = corse.filter((c) => c.data < data).sort((a, b) => b.data.localeCompare(a.data))[0]
-    if (tipo === 'lunga' && qualsiasi) return { km: Math.min(MASSIMO, mezzo(qualsiasi.km) + 0.5), perche: 'La lunga: mezzo km più della tua ultima corsa.' }
+    if (tipo === 'lunga' && qualsiasi) return { km: Math.min(MASSIMO, quarto(qualsiasi.km) + PASSO), perche: 'La lunga: 250 m più della tua ultima corsa.' }
     return { km: dalPiano, perche: 'Dal piano: la prima volta si parte da qui.' }
   }
   const s = sensazioneDi(ultima)
-  const fatti = mezzo(ultima.km)
+  const fatti = quarto(ultima.km)
   const n = (km: number) => km.toLocaleString('it-IT')
-  if (s === 'facile') {
-    const km = Math.min(MASSIMO, fatti + 0.5)
-    return { km, perche: `L’ultima volta ${n(fatti)} km ti sono sembrati facili: oggi mezzo km in più.` }
-  }
-  if (s === 'difficile') {
-    const km = Math.max(MINIMO, fatti - 0.5)
-    return { km, perche: `L’ultima volta ${n(fatti)} km sono stati duri: oggi mezzo km in meno.` }
-  }
-  if (s === 'medio') return { km: Math.max(MINIMO, fatti), perche: `L’ultima volta ${n(fatti)} km sono andati bene: oggi uguale.` }
-  return { km: Math.max(MINIMO, fatti), perche: `Come l’ultima volta. Dopo la corsa dimmi com’è andata e la prossima si adatta.` }
+  if (s === 'difficile') return { km: Math.max(MINIMO, fatti), perche: `L’ultima volta ${n(fatti)} km sono stati duri: oggi resti uguale.` }
+  const km = Math.min(MASSIMO, fatti + PASSO)
+  return { km, perche: `L’ultima volta ${n(fatti)} km: oggi 250 m in più, si sale piano.` }
 }

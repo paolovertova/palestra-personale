@@ -41,7 +41,7 @@ import {
 import { fattoIl, serieDiGiorni } from '../lib/coach/analisi'
 import { caricaDati, leggiMobilita } from '../lib/coach/dati'
 import { formatoRitmo, NOMI_CORSA, ritmo } from '../lib/corsa/corsa'
-import { FATICA_DI, kmDiOggi, leggiKmScelti, MINIMO, salvaKmScelti, sensazioneDi } from '../lib/corsa/adattiva'
+import { FATICA_DI, kmDiOggi, leggiKmScelti, MINIMO, PASSO, salvaKmScelti, sensazioneDi } from '../lib/corsa/adattiva'
 import { cercaEsercizi, trovaEsercizio } from '../lib/esercizi/catalogo'
 import { dopoStessoGruppo } from '../lib/allenamento/aggiunte'
 import { durataRoutine, routinePronte, trovaMovimento } from '../lib/mobilita/movimenti'
@@ -601,13 +601,13 @@ function GiornoCorsa({ data, g }: { data: string; g: GiornoPiano }) {
                 <p className="text-[13px] text-mut">{NOMI_CORSA[g.corsa?.tipo ?? 'facile']}</p>
                 <div className="flex items-center gap-2">
                   {!fatta && (
-                    <Bottone piccolo aria-label="Mezzo km in meno" onClick={() => void salvaKmScelti({ data, km: Math.max(MINIMO, info.adatta.km - 0.5) })}>
+                    <Bottone piccolo aria-label="250 metri in meno" onClick={() => void salvaKmScelti({ data, km: Math.max(MINIMO, info.adatta.km - PASSO) })}>
                       −
                     </Bottone>
                   )}
                   <p className="font-titolo text-xl font-bold tabular-nums">{numero(info.adatta.km)} km</p>
                   {!fatta && (
-                    <Bottone piccolo aria-label="Mezzo km in più" onClick={() => void salvaKmScelti({ data, km: Math.min(21, info.adatta.km + 0.5) })}>
+                    <Bottone piccolo aria-label="250 metri in più" onClick={() => void salvaKmScelti({ data, km: Math.min(21, info.adatta.km + PASSO) })}>
                       +
                     </Bottone>
                   )}
