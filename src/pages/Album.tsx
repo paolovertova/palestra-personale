@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Download, ImagePlus, KeyRound, Lock, Trash2, Upload } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Download, ImagePlus, KeyRound, Lock, Play, Trash2, Upload } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
@@ -14,6 +14,7 @@ import {
   creaAlbum,
   creaCopia,
   elencoFoto,
+  eVideo,
   leggiConfig,
   provaCodice,
   togliFoto,
@@ -27,6 +28,8 @@ const scelgo = () => {
   inScelta = true
 }
 const finitoDiScegliere = () => setTimeout(() => (inScelta = false), 800)
+
+const durata = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`
 
 /** Album: le foto restano cifrate e solo su questo telefono. */
 export default function Album() {
@@ -47,7 +50,7 @@ export default function Album() {
 
   return (
     <div className="grid gap-4">
-      <IntestazionePagina titolo="Album" sottotitolo="Foto cifrate col tuo codice. Restano solo su questo telefono." />
+      <IntestazionePagina titolo="Album" sottotitolo="Foto e video cifrati col tuo codice. Restano solo su questo telefono." />
       {chiave ? <Galleria chiave={chiave} onChiave={setChiave} onChiudi={() => naviga('/', { replace: true })} /> : <Sblocca onApri={setChiave} />}
     </div>
   )
@@ -159,17 +162,24 @@ function Galleria({ chiave, onChiave, onChiudi }: { chiave: CryptoKey; onChiave:
   const carica = async (files: FileList | null) => {
     finitoDiScegliere()
     if (!files?.length) return
+    const lista = [...files]
     let n = 0
-    for (const f of files) {
-      setStato(`Salvo la foto ${n + 1} di ${files.length}…`)
+    const saltati: string[] = []
+    for (const [i, f] of lista.entries()) {
+      setStato(`Salvo ${i + 1} di ${lista.length}…${f.type.startsWith('video/') ? ' (i video lunghi ci mettono un po’)' : ''}`)
       try {
         await aggiungiFoto(chiave, f)
         n++
-      } catch {
-        /* un file che non è un'immagine si salta */
+      } catch (e) {
+        saltati.push(e instanceof Error && e.message.includes('troppo grande') ? `${f.name}: ${e.message}` : `${f.name}: non riesco a leggerlo.`)
       }
+      // aggiorna la griglia man mano
+      if (lista.length > 3 && i % 3 === 2) await ricarica()
     }
-    setStato(n ? `${n === 1 ? 'Foto salvata' : `${n} foto salvate`} nell’album. Ora puoi cancellarle dalla galleria del telefono.` : 'Nessuna foto salvata: il file non era un’immagine.')
+    setStato(
+      (n ? `${n === 1 ? '1 elemento salvato' : `${n} elementi salvati`} nell’album. Ora puoi cancellarli dalla galleria del telefono.` : 'Niente salvato.') +
+        (saltati.length ? ` Saltati: ${saltati.join(' ')}` : ''),
+    )
     if (input.current) input.current.value = ''
     await ricarica()
   }
@@ -179,8 +189,8 @@ function Galleria({ chiave, onChiave, onChiudi }: { chiave: CryptoKey; onChiave:
     <>
       <div className="flex flex-wrap gap-2">
         <label className={classiBottone('primario')}>
-          <ImagePlus className="size-5" aria-hidden="true" /> Aggiungi foto
-          <input ref={input} type="file" accept="image/*" multiple className="sr-only" onClick={scelgo} onChange={(e) => void carica(e.target.files)} />
+          <ImagePlus className="size-5" aria-hidden="true" /> Aggiungi foto e video
+          <input ref={input} type="file" accept="image/*,video/*" multiple className="sr-only" onClick={scelgo} onChange={(e) => void carica(e.target.files)} />
         </label>
         <Bottone onClick={() => setFinestra('copia')}>
           <Download className="size-5" aria-hidden="true" /> Copia di sicurezza
@@ -194,19 +204,25 @@ function Galleria({ chiave, onChiave, onChiudi }: { chiave: CryptoKey; onChiave:
       </div>
       {stato && <p className="text-sm text-mut" role="status">{stato}</p>}
       {foto.length === 0 ? (
-        <Card className="text-center text-mut">Ancora nessuna foto. Premi «Aggiungi foto» e scegli dalla galleria.</Card>
+        <Card className="text-center text-mut">Ancora niente. Premi «Aggiungi foto e video»: nella galleria puoi sceglierne tanti insieme.</Card>
       ) : (
         <ul className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 lg:grid-cols-6">
           {foto.map((f, i) => (
             <li key={f.id}>
-              <button type="button" onClick={() => setAperta(i)} className="block aspect-square w-full overflow-hidden rounded-lg bg-s2" aria-label={`Apri la foto ${i + 1}`}>
+              <button type="button" onClick={() => setAperta(i)} aria-label={`Apri ${eVideo(f) ? 'il video' : 'la foto'} ${i + 1}`} className="relative block aspect-square w-full overflow-hidden rounded-lg bg-s2">
                 {mini[f.id] && <img src={mini[f.id]} alt="" className="size-full object-cover" />}
+                {eVideo(f) && (
+                  <span className="absolute right-1 bottom-1 flex items-center gap-0.5 rounded-md bg-black/70 px-1.5 py-0.5 text-[11px] font-semibold text-white">
+                    <Play className="size-3 fill-white" aria-hidden="true" />
+                    {f.durata ? durata(f.durata) : ''}
+                  </span>
+                )}
               </button>
             </li>
           ))}
         </ul>
       )}
-      <p className="text-[13px] text-mut">{foto.length} foto · si richiude da sola quando esci dall’app. Fai ogni tanto la copia di sicurezza: se cancelli i dati del browser o cambi telefono, le foto si recuperano solo da lì.</p>
+      <p className="text-[13px] text-mut">{foto.length} tra foto e video · si richiude da sola quando esci dall’app. Fai ogni tanto la copia di sicurezza: se cancelli i dati del browser o cambi telefono, le foto si recuperano solo da lì.</p>
       {aperta !== null && foto[aperta] && (
         <Visore
           chiave={chiave}
@@ -256,14 +272,14 @@ function Visore({ chiave, foto, indice, onIndice, onTogli }: { chiave: CryptoKey
     }
   }, [chiave, f])
   return (
-    <Finestra titolo={`Foto ${indice + 1} di ${foto.length}`} onChiudi={() => onIndice(null)}>
+    <Finestra titolo={`${eVideo(f) ? 'Video' : 'Foto'} ${indice + 1} di ${foto.length}`} onChiudi={() => onIndice(null)}>
       <div className="grid gap-3">
-        <div className="grid min-h-60 place-items-center overflow-hidden rounded-xl bg-black">{url ? <img src={url} alt={`Foto ${indice + 1}`} className="max-h-[65dvh] w-auto" /> : <p className="text-mut">Apro la foto…</p>}</div>
+        <div className="grid min-h-60 place-items-center overflow-hidden rounded-xl bg-black">{url ? eVideo(f) ? <video src={url} controls playsInline autoPlay className="max-h-[65dvh] w-full" /> : <img src={url} alt={`Foto ${indice + 1}`} className="max-h-[65dvh] w-auto" /> : <p className="text-mut">{eVideo(f) ? 'Apro il video…' : 'Apro la foto…'}</p>}</div>
         <div className="flex items-center justify-between gap-2">
           <Bottone aria-label="Foto precedente" disabled={indice === 0} onClick={() => onIndice(indice - 1)}>
             <ChevronLeft className="size-5" aria-hidden="true" />
           </Bottone>
-          <Bottone variante="trasparente" onClick={() => confirm('Eliminare questa foto dall’album?') && void onTogli(f.id)}>
+          <Bottone variante="trasparente" onClick={() => confirm(eVideo(f) ? 'Eliminare questo video dall’album?' : 'Eliminare questa foto dall’album?') && void onTogli(f.id)}>
             <Trash2 className="size-5" aria-hidden="true" /> Elimina
           </Bottone>
           <Bottone aria-label="Foto successiva" disabled={indice === foto.length - 1} onClick={() => onIndice(indice + 1)}>
@@ -307,10 +323,10 @@ function FinestraCopia({ chiave, onChiudi, onCaricate }: { chiave: CryptoKey; on
 
   const rimetti = async () => {
     if (!file) return
-    setMsg('Rimetto le foto…')
+    setMsg('Rimetto foto e video…')
     try {
-      const n = await caricaCopia(await file.text(), codice, chiave)
-      setMsg(n ? `Rimesse ${n} foto.` : 'Nessuna foto nuova: erano già tutte qui.')
+      const n = await caricaCopia(file, codice, chiave)
+      setMsg(n ? `Rimessi ${n} tra foto e video.` : 'Niente di nuovo: era già tutto qui.')
       onCaricate()
     } catch (e) {
       setMsg(e instanceof Error ? e.message : 'Non sono riuscito a leggere la copia.')
@@ -321,7 +337,7 @@ function FinestraCopia({ chiave, onChiudi, onCaricate }: { chiave: CryptoKey; on
     <Finestra titolo="Copia di sicurezza" onChiudi={onChiudi}>
       <div className="grid gap-4">
         <div className="grid gap-2">
-          <p className="text-sm text-mut">Salva un file con tutte le foto, ancora cifrate. Su iPhone scegli «Salva su File» e mettilo su iCloud Drive.</p>
+          <p className="text-sm text-mut">Salva un file con tutte le foto e i video, ancora cifrati. Con tanti video il file può essere grande. Su iPhone scegli «Salva su File» e mettilo su iCloud Drive.</p>
           <Bottone variante="primario" onClick={() => void salva()}>
             <Download className="size-5" aria-hidden="true" /> Salva la copia
           </Bottone>
@@ -358,7 +374,7 @@ function FinestraCodice({ chiave, onChiudi, onNuova }: { chiave: CryptoKey; onCh
   const invia = async () => {
     if (!codiceValido(nuovo)) return setMsg(`Almeno ${CODICE_MINIMO} cifre.`)
     if (nuovo !== conferma) return setMsg('I due codici non sono uguali.')
-    setMsg('Cifro di nuovo le foto…')
+    setMsg('Cambio il codice…')
     onNuova(await cambiaCodice(chiave, nuovo))
   }
   return (

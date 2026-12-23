@@ -3,7 +3,8 @@ import Dexie, { type EntityTable } from 'dexie'
 /**
  * Album: foto cifrate con un codice scelto da te.
  * Stanno in un database separato, solo su questo telefono: non vanno nel cloud e non si sincronizzano.
- * La chiave si ricava dal codice (PBKDF2) e cifra ogni foto con AES-GCM: senza codice restano illeggibili.
+ * Le foto e i video sono cifrati (AES-GCM) con una chiave casuale, a sua volta cifrata con la chiave ricavata dal codice (PBKDF2):
+ * cambiare codice vuol dire solo cifrare di nuovo quella chiave, senza toccare foto e video.
  */
 
 export interface Config {
@@ -11,6 +12,8 @@ export interface Config {
   sale: Uint8Array
   /** Una frase cifrata con la chiave: se si decifra, il codice è giusto. */
   verifica: Cifrato
+  /** La chiave delle foto, cifrata col codice. Manca negli album dei primi giorni: lì la chiave del codice cifra direttamente le foto. */
+  avvolta?: Cifrato
   creata: number
 }
 export interface Cifrato {
@@ -20,10 +23,17 @@ export interface Cifrato {
 export interface FotoAlbum {
   id: string
   aggiunta: number
+  /** image/jpeg oppure il tipo del video (video/mp4, video/quicktime…) */
   tipo: string
+  /** Durata in secondi, solo per i video. */
+  durata?: number
   foto: Cifrato
   mini: Cifrato
 }
+
+export const eVideo = (f: Pick<FotoAlbum, 'tipo'>) => f.tipo.startsWith('video/')
+/** Oltre questa misura il telefono rischia di non farcela a cifrare il video in un colpo solo. */
+export const VIDEO_MASSIMO_MB = 500
 
 class DatabaseAlbum extends Dexie {
   config!: EntityTable<Config, 'id'>
@@ -44,8 +54,10 @@ export const codiceValido = (c: string) => /^\d+$/.test(c) && c.length >= CODICE
 
 export async function chiaveDa(codice: string, sale: Uint8Array): Promise<CryptoKey> {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(codice), 'PBKDF2', false, ['deriveKey'])
-  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: sale as BufferSource, iterations: GIRI, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: sale as BufferSource, iterations: GIRI, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt'])
 }
+const importa = (raw: ArrayBuffer) => crypto.subtle.importKey('raw', raw, 'AES-GCM', true, ['encrypt', 'decrypt'])
+const grezza = (k: CryptoKey) => crypto.subtle.exportKey('raw', k)
 
 export async function cifra(chiave: CryptoKey, dati: ArrayBuffer | Uint8Array): Promise<Cifrato> {
   const iv = crypto.getRandomValues(new Uint8Array(12))
@@ -54,15 +66,23 @@ export async function cifra(chiave: CryptoKey, dati: ArrayBuffer | Uint8Array): 
 
 export const decifra = (chiave: CryptoKey, c: Cifrato) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: c.iv as BufferSource }, chiave, c.dati)
 
-/** Controlla il codice con la frase di verifica: la chiave se è giusto, null se è sbagliato. */
-export async function provaCodice(codice: string, cfg: Pick<Config, 'sale' | 'verifica'>): Promise<CryptoKey | null> {
+/** Controlla il codice con la frase di verifica: la chiave delle foto se è giusto, null se è sbagliato. */
+export async function provaCodice(codice: string, cfg: Pick<Config, 'sale' | 'verifica' | 'avvolta'>): Promise<CryptoKey | null> {
   try {
     const k = await chiaveDa(codice, cfg.sale)
     const t = new TextDecoder().decode(await decifra(k, cfg.verifica))
-    return t === FRASE || t === `${NOME_PRIMA}-ok` ? k : null
+    if (t !== FRASE && t !== `${NOME_PRIMA}-ok`) return null
+    return cfg.avvolta ? importa(await decifra(k, cfg.avvolta)) : k
   } catch {
     return null
   }
+}
+
+/** Config nuova per un codice: protegge la chiave delle foto. */
+async function configPer(codice: string, chiaveFoto: CryptoKey): Promise<Config> {
+  const sale = crypto.getRandomValues(new Uint8Array(16))
+  const k = await chiaveDa(codice, sale)
+  return { id: 'album', sale, verifica: await cifra(k, new TextEncoder().encode(FRASE)), avvolta: await cifra(k, await grezza(chiaveFoto)), creata: Date.now() }
 }
 
 // le prime foto potevano stare nel database col nome di prima: si spostano qui una volta sola
@@ -90,34 +110,88 @@ export const leggiConfig = async () => {
   return dbAlbum.config.get('album')
 }
 
-/** Crea l’album con il codice scelto e restituisce la chiave. */
+/** Crea l’album con il codice scelto e restituisce la chiave delle foto. */
 export async function creaAlbum(codice: string): Promise<CryptoKey> {
-  const sale = crypto.getRandomValues(new Uint8Array(16))
-  const k = await chiaveDa(codice, sale)
-  await dbAlbum.config.put({ id: 'album', sale, verifica: await cifra(k, new TextEncoder().encode(FRASE)), creata: Date.now() })
+  const chiave = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt'])
+  await dbAlbum.config.put(await configPer(codice, chiave))
   // chiede al browser di non cancellare questi dati per far spazio
   void navigator.storage?.persist?.().catch(() => false)
-  return k
+  return chiave
+}
+
+/** Cambia il codice: le foto restano come sono, cambia solo la protezione della loro chiave. */
+export async function cambiaCodice(chiave: CryptoKey, nuovoCodice: string): Promise<CryptoKey> {
+  await dbAlbum.config.put(await configPer(nuovoCodice, chiave))
+  return chiave
+}
+
+const daCanvas = (c: HTMLCanvasElement, qualita: number) => new Promise<Blob>((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('Immagine non leggibile'))), 'image/jpeg', qualita))
+
+function suCanvas(sorgente: CanvasImageSource, w: number, h: number, lato: number) {
+  const s = Math.min(1, lato / Math.max(w, h))
+  const c = document.createElement('canvas')
+  c.width = Math.max(1, Math.round(w * s))
+  c.height = Math.max(1, Math.round(h * s))
+  c.getContext('2d')!.drawImage(sorgente, 0, 0, c.width, c.height)
+  return c
 }
 
 /** Ridimensiona un'immagine (lato lungo massimo) e la restituisce in JPEG. */
 async function ridimensiona(file: Blob, lato: number, qualita: number): Promise<Blob> {
   const img = await createImageBitmap(file)
-  const s = Math.min(1, lato / Math.max(img.width, img.height))
-  const c = document.createElement('canvas')
-  c.width = Math.round(img.width * s)
-  c.height = Math.round(img.height * s)
-  c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height)
+  const c = suCanvas(img, img.width, img.height, lato)
   img.close()
-  return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('Immagine non leggibile'))), 'image/jpeg', qualita))
+  return daCanvas(c, qualita)
 }
 
-/** Aggiunge una foto: la tiene in buona qualità (lato lungo 2560) più una miniatura, tutte e due cifrate. */
+/** Miniatura e durata di un video: un fotogramma poco dopo l'inizio. Se il telefono non lo dà, una miniatura scura. */
+async function anteprimaVideo(file: Blob): Promise<{ mini: Blob; durata?: number }> {
+  const url = URL.createObjectURL(file)
+  const v = document.createElement('video')
+  v.muted = true
+  v.playsInline = true
+  v.preload = 'auto'
+  v.src = url
+  const aspetta = (ev: string) => new Promise<void>((ok, no) => {
+    const t = setTimeout(() => no(new Error('tempo scaduto')), 8000)
+    v.addEventListener(ev, () => (clearTimeout(t), ok()), { once: true })
+    v.addEventListener('error', () => (clearTimeout(t), no(new Error('video non leggibile'))), { once: true })
+  })
+  try {
+    await aspetta('loadeddata')
+    const durata = Number.isFinite(v.duration) ? v.duration : undefined
+    v.currentTime = Math.min(0.5, (durata ?? 1) / 2)
+    await aspetta('seeked')
+    return { mini: await daCanvas(suCanvas(v, v.videoWidth, v.videoHeight, 360), 0.75), durata }
+  } catch {
+    const c = document.createElement('canvas')
+    c.width = c.height = 360
+    const g = c.getContext('2d')!
+    g.fillStyle = '#1b1e24'
+    g.fillRect(0, 0, 360, 360)
+    return { mini: await daCanvas(c, 0.75), durata: Number.isFinite(v.duration) ? v.duration : undefined }
+  } finally {
+    v.removeAttribute('src')
+    v.load()
+    URL.revokeObjectURL(url)
+  }
+}
+
+const nuovoIdFoto = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+
+/** Aggiunge una foto (buona qualità, lato lungo 2560) o un video (così com'è), con la miniatura: tutto cifrato. */
 export async function aggiungiFoto(chiave: CryptoKey, file: File): Promise<void> {
+  if (file.type.startsWith('video/') || /\.(mov|mp4|m4v|webm)$/i.test(file.name)) {
+    if (file.size > VIDEO_MASSIMO_MB * 1024 * 1024) throw new Error(`Il video è troppo grande (più di ${VIDEO_MASSIMO_MB} MB).`)
+    const { mini, durata } = await anteprimaVideo(file)
+    const foto = await cifra(chiave, await file.arrayBuffer())
+    await dbAlbum.foto.put({ id: nuovoIdFoto(), aggiunta: Date.now(), tipo: file.type || 'video/mp4', durata, foto, mini: await cifra(chiave, await mini.arrayBuffer()) })
+    return
+  }
   const grande = await ridimensiona(file, 2560, 0.9)
   const mini = await ridimensiona(file, 360, 0.75)
   await dbAlbum.foto.put({
-    id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+    id: nuovoIdFoto(),
     aggiunta: Date.now(),
     tipo: 'image/jpeg',
     foto: await cifra(chiave, await grande.arrayBuffer()),
@@ -132,7 +206,9 @@ export async function urlFoto(chiave: CryptoKey, c: Cifrato, tipo = 'image/jpeg'
   return URL.createObjectURL(new Blob([await decifra(chiave, c)], { type: tipo }))
 }
 
-// ---- Copia di sicurezza: un file con le foto ancora cifrate (senza codice non si apre) ----
+// ---- Copia di sicurezza: un file con foto e video ancora cifrati (senza codice non si apre) ----
+// Formato: «ALBUM2» + 4 byte con la lunghezza dell'indice + indice JSON + i dati cifrati uno dopo l'altro.
+// Così anche i video grandi non passano per stringhe enormi.
 
 const b64 = (b: ArrayBuffer | Uint8Array) => {
   const u = b instanceof Uint8Array ? b : new Uint8Array(b)
@@ -144,59 +220,94 @@ const da64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
 const c64 = (c: Cifrato) => ({ iv: b64(c.iv), dati: b64(c.dati) })
 const da64c = (c: { iv: string; dati: string }): Cifrato => ({ iv: da64(c.iv), dati: da64(c.dati).buffer as ArrayBuffer })
 
-interface FileCopia {
-  formato: 'album-1'
+const MAGICO = 'ALBUM2'
+interface Pezzo {
+  iv: string
+  da: number
+  lung: number
+}
+interface Indice {
   sale: string
   verifica: { iv: string; dati: string }
-  foto: { id: string; aggiunta: number; tipo: string; foto: { iv: string; dati: string }; mini: { iv: string; dati: string } }[]
+  avvolta?: { iv: string; dati: string }
+  foto: { id: string; aggiunta: number; tipo: string; durata?: number; foto: Pezzo; mini: Pezzo }[]
 }
 
 export async function creaCopia(): Promise<Blob> {
   const cfg = await leggiConfig()
   if (!cfg) throw new Error('Album vuoto')
   const foto = await dbAlbum.foto.toArray()
-  const f: FileCopia = { formato: 'album-1', sale: b64(cfg.sale), verifica: c64(cfg.verifica), foto: foto.map((x) => ({ id: x.id, aggiunta: x.aggiunta, tipo: x.tipo, foto: c64(x.foto), mini: c64(x.mini) })) }
-  return new Blob([JSON.stringify(f)], { type: 'application/octet-stream' })
+  const dati: ArrayBuffer[] = []
+  let pos = 0
+  const pezzo = (c: Cifrato): Pezzo => {
+    dati.push(c.dati)
+    const p = { iv: b64(c.iv), da: pos, lung: c.dati.byteLength }
+    pos += c.dati.byteLength
+    return p
+  }
+  const indice: Indice = {
+    sale: b64(cfg.sale),
+    verifica: c64(cfg.verifica),
+    avvolta: cfg.avvolta && c64(cfg.avvolta),
+    foto: foto.map((x) => ({ id: x.id, aggiunta: x.aggiunta, tipo: x.tipo, durata: x.durata, foto: pezzo(x.foto), mini: pezzo(x.mini) })),
+  }
+  const testa = new TextEncoder().encode(JSON.stringify(indice))
+  const lung = new Uint8Array(4)
+  new DataView(lung.buffer).setUint32(0, testa.length)
+  return new Blob([MAGICO, lung, testa, ...dati], { type: 'application/octet-stream' })
 }
 
+/** Copie del primo giorno: tutto in un JSON. */
+interface CopiaVecchia {
+  formato: 'album-1'
+  sale: string
+  verifica: { iv: string; dati: string }
+  foto: { id: string; aggiunta: number; tipo: string; foto: { iv: string; dati: string }; mini: { iv: string; dati: string } }[]
+}
+
+const nonValida = () => new Error('Questo file non è una copia dell’album.')
+
 /**
- * Rimette le foto da una copia di sicurezza. Serve il codice con cui è stata fatta la copia:
- * le foto vengono decifrate con quello e cifrate di nuovo con la chiave di adesso. Restituisce quante ne ha aggiunte.
+ * Rimette foto e video da una copia di sicurezza. Serve il codice con cui è stata fatta la copia.
+ * Se la chiave delle foto è la stessa di adesso si copiano così come sono, se no si cifrano di nuovo. Restituisce quante ne ha aggiunte.
  */
-export async function caricaCopia(testo: string, codiceCopia: string, chiave: CryptoKey): Promise<number> {
-  let f: FileCopia
-  try {
-    f = JSON.parse(testo) as FileCopia
-  } catch {
-    throw new Error('Questo file non è una copia dell’album.')
+export async function caricaCopia(file: Blob, codiceCopia: string, chiave: CryptoKey): Promise<number> {
+  const inizio = new TextDecoder().decode(await file.slice(0, MAGICO.length).arrayBuffer())
+  let cfg: Pick<Config, 'sale' | 'verifica' | 'avvolta'>
+  let voci: { id: string; aggiunta: number; tipo: string; durata?: number; foto: () => Promise<Cifrato>; mini: () => Promise<Cifrato> }[]
+  if (inizio === MAGICO) {
+    const lung = new DataView(await file.slice(MAGICO.length, MAGICO.length + 4).arrayBuffer()).getUint32(0)
+    const base = MAGICO.length + 4 + lung
+    let ind: Indice
+    try {
+      ind = JSON.parse(new TextDecoder().decode(await file.slice(MAGICO.length + 4, base).arrayBuffer())) as Indice
+    } catch {
+      throw nonValida()
+    }
+    cfg = { sale: da64(ind.sale), verifica: da64c(ind.verifica), avvolta: ind.avvolta && da64c(ind.avvolta) }
+    const leggi = (p: Pezzo) => async (): Promise<Cifrato> => ({ iv: da64(p.iv), dati: await file.slice(base + p.da, base + p.da + p.lung).arrayBuffer() })
+    voci = ind.foto.map((x) => ({ id: x.id, aggiunta: x.aggiunta, tipo: x.tipo, durata: x.durata, foto: leggi(x.foto), mini: leggi(x.mini) }))
+  } else {
+    let f: CopiaVecchia
+    try {
+      f = JSON.parse(await file.text()) as CopiaVecchia
+    } catch {
+      throw nonValida()
+    }
+    if (f.formato !== 'album-1') throw nonValida()
+    cfg = { sale: da64(f.sale), verifica: da64c(f.verifica) }
+    voci = f.foto.map((x) => ({ id: x.id, aggiunta: x.aggiunta, tipo: x.tipo, foto: async () => da64c(x.foto), mini: async () => da64c(x.mini) }))
   }
-  if (f.formato !== 'album-1') throw new Error('Questo file non è una copia dell’album.')
-  const vecchia = await provaCodice(codiceCopia, { sale: da64(f.sale), verifica: da64c(f.verifica) })
+  const vecchia = await provaCodice(codiceCopia, cfg)
   if (!vecchia) throw new Error('Il codice della copia è sbagliato.')
+  const stessa = b64(await grezza(vecchia)) === b64(await grezza(chiave))
+  const ricifra = async (c: Cifrato) => (stessa ? c : cifra(chiave, await decifra(vecchia, c)))
   const gia = new Set(await dbAlbum.foto.toCollection().primaryKeys())
   let n = 0
-  for (const x of f.foto) {
+  for (const x of voci) {
     if (gia.has(x.id)) continue
-    const foto = await cifra(chiave, await decifra(vecchia, da64c(x.foto)))
-    const mini = await cifra(chiave, await decifra(vecchia, da64c(x.mini)))
-    await dbAlbum.foto.put({ id: x.id, aggiunta: x.aggiunta, tipo: x.tipo, foto, mini })
+    await dbAlbum.foto.put({ id: x.id, aggiunta: x.aggiunta, tipo: x.tipo, durata: x.durata, foto: await ricifra(await x.foto()), mini: await ricifra(await x.mini()) })
     n++
   }
   return n
-}
-
-/** Cambia il codice: ricifra tutte le foto con la chiave nuova. */
-export async function cambiaCodice(vecchia: CryptoKey, nuovoCodice: string): Promise<CryptoKey> {
-  const foto = await dbAlbum.foto.toArray()
-  const sale = crypto.getRandomValues(new Uint8Array(16))
-  const k = await chiaveDa(nuovoCodice, sale)
-  const nuove: FotoAlbum[] = []
-  for (const x of foto) nuove.push({ ...x, foto: await cifra(k, await decifra(vecchia, x.foto)), mini: await cifra(k, await decifra(vecchia, x.mini)) })
-  // la cifratura va fatta prima: dentro la transazione si possono solo scrivere i dati
-  const verifica = await cifra(k, new TextEncoder().encode(FRASE))
-  await dbAlbum.transaction('rw', dbAlbum.config, dbAlbum.foto, async () => {
-    await dbAlbum.config.put({ id: 'album', sale, verifica, creata: Date.now() })
-    await dbAlbum.foto.bulkPut(nuove)
-  })
-  return k
 }
