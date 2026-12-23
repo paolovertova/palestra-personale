@@ -4,6 +4,7 @@ import { NavLink } from 'react-router'
 import { Logo } from '../../components/ui/Logo'
 import { VOCI_NAV } from '../navigazione'
 import { PulsanteAggiorna } from './PulsanteAggiorna'
+import { usaPressioneLunga } from './pressioneLunga'
 
 const classiVoce = ({ isActive }: { isActive: boolean }) =>
   clsx(
@@ -13,9 +14,10 @@ const classiVoce = ({ isActive }: { isActive: boolean }) =>
 
 /** Barra laterale: solo icone su iPad in orizzontale , con i nomi sui computer. */
 export function Sidebar() {
+  const premi = usaPressioneLunga()
   return (
     <aside className="sticky top-0 hidden h-dvh flex-col gap-1 border-r border-line bg-s1 px-2.5 pt-[calc(env(safe-area-inset-top)+22px)] pb-5.5 lg:flex xl:px-3.5">
-      <div className="flex items-center justify-center gap-2.5 pt-1 pb-5 font-titolo text-[17px] leading-tight font-bold xl:justify-start xl:px-2.5">
+      <div {...premi} className="flex items-center justify-center gap-2.5 pt-1 pb-5 font-titolo text-[17px] leading-tight font-bold xl:justify-start xl:px-2.5">
         <Logo />
         <span className="sr-only xl:not-sr-only">Palestra Personale</span>
       </div>
