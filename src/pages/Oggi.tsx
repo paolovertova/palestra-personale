@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowLeftRight, CalendarDays, ChevronRight, Flame, Footprints, Moon, PersonStanding, Pill, TriangleAlert, Plus, Undo2, Utensils, X } from 'lucide-react'
+import { ArrowLeftRight, Bike, CalendarDays, ChevronRight, Flame, Footprints, Moon, PersonStanding, Pill, TriangleAlert, Plus, Undo2, Utensils, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { FotoOFigura } from '../components/figure/Figura'
@@ -44,6 +44,7 @@ import { formatoRitmo, NOMI_CORSA, ritmo } from '../lib/corsa/corsa'
 import { FATICA_DI, kmDiOggi, leggiKmScelti, MINIMO, PASSO, salvaKmScelti, sensazioneDi } from '../lib/corsa/adattiva'
 import { cercaEsercizi, trovaEsercizio } from '../lib/esercizi/catalogo'
 import { dopoStessoGruppo } from '../lib/allenamento/aggiunte'
+import { leggiCyclette, minutiCyclette, segnaCyclette } from '../lib/allenamento/cyclette'
 import { durataRoutine, routinePronte, trovaMovimento } from '../lib/mobilita/movimenti'
 import { tutteLeRoutine } from '../lib/mobilita/routine'
 import { useImpostazioni } from '../store/impostazioni'
@@ -546,6 +547,7 @@ function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
           )
         })}
       </ul>
+      <Cyclette data={data} />
       <Link to={`/mobilita/${stretching.id}`} className="flex items-center gap-3 rounded-2xl border border-line bg-s1 p-4 shadow-card">
         <PersonStanding className="size-6 shrink-0 text-acct" aria-hidden="true" />
         <span className="min-w-0 flex-1">
@@ -555,6 +557,35 @@ function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
         {info.mob.includes(stretching.id) ? <span className="text-sm font-semibold text-acct">Fatto ✓</span> : <ChevronRight className="size-5 text-mut" aria-hidden="true" />}
       </Link>
     </div>
+  )
+}
+
+/** Cyclette tranquilla dopo i pesi, per il fiato: senza correre, così i polpacci riposano. */
+function Cyclette({ data }: { data: string }) {
+  const fatte = useLiveQuery(leggiCyclette, [])
+  if (!fatte) return null
+  const fatto = fatte[data]
+  const minuti = fatto ?? minutiCyclette(fatte, data)
+  return (
+    <Card className="flex items-center gap-3 py-4">
+      <Bike className="size-6 shrink-0 text-corsa" aria-hidden="true" />
+      <span className="min-w-0 flex-1">
+        <span className="block text-[13px] text-mut">Dopo i pesi · per il fiato</span>
+        <span className="block font-semibold">Cyclette {minuti} min</span>
+        <span className="block text-[13px] text-mut">Tranquilla: devi riuscire a parlare. Ogni volta 1 minuto in più, fino a 20.</span>
+      </span>
+      <button
+        type="button"
+        aria-pressed={!!fatto}
+        onClick={(e) => {
+          if (!fatto) scoppio('🚴', e.currentTarget)
+          void segnaCyclette(data, fatto ? 0 : minuti)
+        }}
+        className={classiBottone(fatto ? 'primario' : 'normale', true)}
+      >
+        {fatto ? 'Fatta ✓' : 'Fatta'}
+      </button>
+    </Card>
   )
 }
 
