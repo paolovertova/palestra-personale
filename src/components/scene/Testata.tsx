@@ -7,10 +7,8 @@ export function Testata({ scena, titolo, sottotitolo, azioni, momento, mese, chi
   const fondo = FONDO[scena]
   return (
     <header className="relative -mx-[clamp(16px,3vw,40px)] -mt-5 mb-5 overflow-hidden rounded-b-[28px] text-white lg:mx-0 lg:mt-0 lg:rounded-[28px]" style={{ background: fondo }}>
-      <div className="relative aspect-[390/205] sm:absolute sm:inset-y-0 sm:right-0 sm:aspect-[390/230] sm:h-full overflow-hidden">
+      <div className="relative aspect-[390/205] sm:absolute sm:inset-y-0 sm:right-0 sm:aspect-[390/230] sm:h-full overflow-hidden [mask-image:linear-gradient(0deg,transparent_1px,#000_44px)] sm:[mask-image:linear-gradient(90deg,transparent_1px,#000_34%)]">
         <Disegno scena={scena} momento={momento} mese={mese} className="parallasse block size-full" />
-        <div className="absolute inset-y-0 -left-0.5 hidden w-1/3 sm:block" style={{ background: `linear-gradient(90deg, ${fondo}, transparent)` }} />
-        <div className="absolute inset-x-0 -bottom-px h-10 sm:hidden" style={{ background: `linear-gradient(0deg, ${fondo}, transparent)` }} />
       </div>
       <div className="testata-testo relative flex flex-col justify-end gap-3 px-[clamp(16px,3vw,40px)] pt-1.5 pb-5 sm:min-h-[280px] sm:max-w-[60%] sm:p-8">
         <div>

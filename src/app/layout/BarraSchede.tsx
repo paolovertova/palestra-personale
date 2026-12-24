@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import { NavLink } from 'react-router'
-import { VOCI_NAV } from '../navigazione'
+import { VOCI_TELEFONO } from '../navigazione'
 
 /** Barra delle schede in basso su telefono e iPad verticale. */
 export function BarraSchede() {
@@ -9,7 +9,7 @@ export function BarraSchede() {
       aria-label="Sezioni"
       className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-7 border-t border-line bg-s1/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
     >
-      {VOCI_NAV.map(({ percorso, nome, icona: Icona }) => (
+      {VOCI_TELEFONO.map(({ percorso, nome, icona: Icona }) => (
         <NavLink
           key={percorso}
           to={percorso}

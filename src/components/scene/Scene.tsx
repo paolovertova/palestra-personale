@@ -479,11 +479,11 @@ export type Momento = keyof typeof CIELI
 export const momentoDi = (ora: number): Momento => (ora >= 6 && ora < 9 ? 'alba' : ora >= 9 && ora < 16 ? 'giorno' : ora >= 16 && ora < 19 ? 'tramonto' : 'notte')
 
 /** Il cielo di Oggi: cambia con l'ora, e d'inverno nevica. */
-function Cielo({ u, id, momento, mese }: Pezzi & { momento: Momento; mese: number }) {
+function Cielo({ u, id, momento, mese, giorno }: Pezzi & { momento: Momento; mese: number; giorno?: number }) {
   const c = CIELI[momento]
   const [ax, ay, ac] = c.astro
   const neve = [11, 0, 1].includes(mese)
-  const g = new Date().getDate()
+  const g = giorno ?? new Date().getDate()
   const festa = mese === 11 && g >= 8 && g <= 30 ? 'natale' : (mese === 11 && g === 31) || (mese === 0 && g === 1) ? 'capodanno' : mese === 0 && g <= 6 ? 'natale' : null
   return (
     <>
@@ -608,7 +608,7 @@ function Stagione({ u, id, mese }: Pezzi & { mese: number }) {
   )
 }
 
-export function Disegno({ scena, momento = 'giorno', mese = 0, className }: { scena: Scena; momento?: Momento; mese?: number; className?: string }) {
+export function Disegno({ scena, momento = 'giorno', mese = 0, giorno, className }: { scena: Scena; momento?: Momento; mese?: number; giorno?: number; className?: string }) {
   const id = useId().replace(/:/g, '')
   const ref = useRef<SVGSVGElement>(null)
   const visibile = usaVisibile(ref)
@@ -622,7 +622,7 @@ export function Disegno({ scena, momento = 'giorno', mese = 0, className }: { sc
     progressi: () => <Progressi {...p} />,
     palestra: () => <Palestra {...p} />,
     riposo: () => <Riposo {...p} />,
-    cielo: () => <Cielo {...p} momento={momento} mese={mese} />,
+    cielo: () => <Cielo {...p} momento={momento} mese={mese} giorno={giorno} />,
     stagione: () => <Stagione {...p} mese={mese} />,
   }
   return (

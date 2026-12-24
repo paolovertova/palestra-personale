@@ -53,7 +53,7 @@ export default function Album() {
   }, [naviga])
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <IntestazionePagina titolo="Album" sottotitolo="Foto e video cifrati col tuo codice. Restano solo su questo telefono." />
       {chiave ? <Galleria chiave={chiave} onChiave={setChiave} onChiudi={() => naviga('/', { replace: true })} /> : <Sblocca onApri={setChiave} />}
     </div>
@@ -85,8 +85,8 @@ function Sblocca({ onApri }: { onApri: (k: CryptoKey) => void }) {
   }
 
   return (
-    <Card className="mx-auto grid w-full max-w-sm gap-3">
-      <form onSubmit={(e) => void invia(e)} className="grid gap-3">
+    <Card className="mx-auto grid w-full max-w-sm grid-cols-[minmax(0,1fr)] gap-3">
+      <form onSubmit={(e) => void invia(e)} className="grid grid-cols-[minmax(0,1fr)] gap-3">
         <p className="flex items-center gap-2 font-semibold">
           <Lock className="size-5 text-acct" aria-hidden="true" />
           {nuova ? 'Scegli il codice' : 'Inserisci il codice'}
@@ -105,7 +105,7 @@ function Sblocca({ onApri }: { onApri: (k: CryptoKey) => void }) {
 
 function CampoCodice({ etichetta, valore, onCambia, autoFocus }: { etichetta: string; valore: string; onCambia: (v: string) => void; autoFocus?: boolean }) {
   return (
-    <label className="grid gap-1 text-sm text-mut">
+    <label className="grid grid-cols-[minmax(0,1fr)] gap-1 text-sm text-mut">
       {etichetta}
       <input
         type="password"

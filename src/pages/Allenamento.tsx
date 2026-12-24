@@ -3,7 +3,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Camera, Check, ChevronLeft, ChevronRight, Minus, Plus, Timer, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { Figura, LegendaMuscoli, MappaMuscoli } from '../components/figure/Figura'
+import { LegendaMuscoli, MappaMuscoli } from '../components/figure/Figura'
+import { InMovimento } from '../components/figure/InMovimento'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
 import { scoppio } from '../components/ui/Festa'
@@ -13,7 +14,6 @@ import { avvisoDolore } from '../lib/allenamento/oggi'
 import { leggiAlleggerito, leggiScarichiSaltati, senzaScarico } from '../lib/allenamento/scarico'
 import { dataBreve, giorno, giornoDelPiano, leggiPiano, numero } from '../lib/allenamento/piano'
 import { trovaEsercizio } from '../lib/esercizi/catalogo'
-import { duePosizioni } from '../lib/esercizi/disegni'
 import { comprimiFoto } from '../lib/strumenti/foto'
 import { useImpostazioni } from '../store/impostazioni'
 import { useTimer } from '../store/timer'
@@ -189,14 +189,7 @@ export default function Allenamento() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="grid content-start gap-4">
           <Card className="p-3">
-            <div className={clsx('grid gap-2', duePosizioni(e.id, e.modello) ? 'grid-cols-2' : 'grid-cols-1')}>
-              {(duePosizioni(e.id, e.modello) ? (['A', 'B'] as const) : (['B'] as const)).map((p) => (
-                <figure key={p} className="overflow-hidden rounded-xl bg-fig-sfondo">
-                  <Figura id={e.id} modello={e.modello} posizione={p} muscoli={e} etichetta={`${e.nome}: ${p === 'A' ? 'partenza' : 'arrivo'}`} className="aspect-[200/170]" />
-                  {duePosizioni(e.id, e.modello) && <figcaption className="py-1 text-center text-[13px] text-mut">{p === 'A' ? '1. Partenza' : '2. Arrivo'}</figcaption>}
-                </figure>
-              ))}
-            </div>
+            <InMovimento e={e} />
             {info.foto && <img src={info.foto.immagine} alt={`La tua foto di ${e.nome}`} className="mt-2 max-h-72 w-full rounded-xl object-cover" />}
             <div className="mt-3 grid grid-cols-[110px_minmax(0,1fr)] items-center gap-3">
               <MappaMuscoli muscoli={e} />

@@ -8,7 +8,6 @@ import { Festa } from '../../components/ui/Festa'
 import { SchermataAccesso } from '../../components/cloud/SchermataAccesso'
 import { usePersonali } from '../../hooks/usePersonali'
 import { useCloud } from '../../store/cloud'
-import { useImpostazioni } from '../../store/impostazioni'
 import { BarraSchede } from './BarraSchede'
 import { BarraSuperiore } from './BarraSuperiore'
 import { Sidebar } from './Sidebar'
@@ -19,7 +18,6 @@ let ripristino = false
 
 /** Struttura dell'app: sidebar su schermi larghi, barra superiore e schede in basso su quelli stretti. */
 export function Struttura() {
-  const tema = useImpostazioni((s) => s.tema)
   const { pathname } = useLocation()
   const { configurato, pronto, utente } = useCloud()
 
@@ -27,18 +25,6 @@ export function Struttura() {
   useEffect(() => {
     useCloud.getState().avvia() // accesso e sincronizzazione con il cloud, se configurato
   }, [])
-
-  useEffect(() => {
-    const media = window.matchMedia('(prefers-color-scheme: light)')
-    const applica = () => {
-      const chiaro = tema === 'chiaro' || (tema === 'sistema' && media.matches)
-      document.documentElement.dataset.theme = chiaro ? 'light' : 'dark'
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', chiaro ? '#f1f3fb' : '#0a0d1a')
-    }
-    applica()
-    media.addEventListener('change', applica)
-    return () => media.removeEventListener('change', applica)
-  }, [tema])
 
   // Cambiando pagina: se ci eri già stato torni dov'eri (es. da un esercizio di nuovo a Oggi), se no in cima
   useEffect(() => {

@@ -12,7 +12,8 @@ import { Obiettivi } from '../components/oggi/Obiettivi'
 import { leggiAppuntamenti, prossimi } from '../lib/diario/calendario'
 import { festaDi } from '../lib/diario/feste'
 import { fraseDelGiorno } from '../lib/diario/frasi'
-import { RigaAppuntamento } from './Calendario'
+import { RigaAppuntamento } from '../components/calendario/RigaAppuntamento'
+import { MieiProgressi } from '../components/grafici/Andamento'
 import { ListaIntegratori } from '../components/oggi/ListaIntegratori'
 import { ListaPasti } from '../components/cibo/ListaPasti'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
@@ -97,8 +98,9 @@ export default function Oggi() {
         )}
       </Testata>
 
-      <div className="grid gap-4">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         {dati && <Invito d={dati.d} />}
+        {dati && <MieiProgressi d={dati.d} />}
         {impegni && impegni.length > 0 && (
           <Card>
             <div className="mb-3 flex items-center justify-between gap-2">
@@ -118,9 +120,14 @@ export default function Oggi() {
         )}
         {caricato && <CheckIn key={caricato.b ? 'salvato' : 'nuovo'} data={oggi} attuale={caricato.b} />}
         <Card>
-          <h2 className="mb-3 flex items-center gap-2 text-lg font-bold">
-            <Pill className="size-5 text-acct" aria-hidden="true" /> Integratori di oggi
-          </h2>
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-lg font-bold">
+              <Pill className="size-5 text-acct" aria-hidden="true" /> Integratori di oggi
+            </h2>
+            <Link to="/integratori" className="inline-flex min-h-11 items-center text-sm font-semibold text-acct">
+              Tutti
+            </Link>
+          </div>
           <ListaIntegratori data={oggi} compatta />
         </Card>
         <Card>
@@ -547,7 +554,7 @@ function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
                 to={`/allenamento/${data}/${i}`}
                 className={clsx('grid grid-cols-[96px_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border bg-s1 p-3 shadow-card', v.superserie ? 'border-acc/60' : 'border-line')}
               >
-                <span className="aspect-square overflow-hidden rounded-xl bg-fig-sfondo">
+                <span className="aspect-square overflow-hidden rounded-xl">
                   <FotoOFigura id={e.id} foto={foto?.immagine} modello={e.modello} muscoli={e} etichetta={e.nome} />
                 </span>
                 <span className="min-w-0">

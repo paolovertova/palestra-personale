@@ -4,6 +4,7 @@ import { Check, ChevronLeft, Pause, Play, SkipBack, SkipForward } from 'lucide-r
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { Figura } from '../components/figure/Figura'
+import { Disegno } from '../components/scene/Scene'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
 import { festeggia } from '../components/ui/Festa'
@@ -18,7 +19,7 @@ import NonTrovata from './NonTrovata'
 
 interface Passo {
   m: Movimento
-  lato?: 'destra' | 'sinistra'
+  lato?: 'destro' | 'sinistro'
   secondi?: number
   ripetizioni?: number
 }
@@ -39,7 +40,7 @@ export default function RoutineGuidata() {
     const m = trovaMovimento(mid)
     if (!m || !routine) return []
     const d = dose(m, routine.livello)
-    return m.perLato ? [{ m, lato: 'destra' as const, ...d }, { m, lato: 'sinistra' as const, ...d }] : [{ m, ...d }]
+    return m.perLato ? [{ m, lato: 'destro' as const, ...d }, { m, lato: 'sinistro' as const, ...d }] : [{ m, ...d }]
   })
   const passo = indice >= 0 ? passi[indice] : undefined
 
@@ -101,12 +102,13 @@ export default function RoutineGuidata() {
 
   if (finita)
     return (
-      <Card className="grid justify-items-center gap-3 py-12 text-center">
-        <span className="grid size-16 place-items-center rounded-full bg-acc text-acc-ink">
+      <Card className="grid justify-items-center gap-3 overflow-hidden p-0! pb-10! text-center">
+        <Disegno scena="mobilita" className="block aspect-[390/200] w-full" />
+        <span className="spunta relative -mt-11 grid size-16 place-items-center rounded-full bg-acc text-acc-ink ring-6 ring-s1">
           <Check className="size-9" aria-hidden="true" />
         </span>
         <h1 className="text-3xl font-extrabold">Fatto!</h1>
-        <p className="max-w-md text-mut">
+        <p className="max-w-md px-5 text-mut">
           {routine.nome}: {routine.movimenti.length} movimenti completati. È segnata nei tuoi progressi.
         </p>
         <Link to="/" className={classiBottone('primario')}>
@@ -156,7 +158,7 @@ export default function RoutineGuidata() {
         ))}
       </div>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Card className="overflow-hidden p-0">
+        <Card className="overflow-hidden p-0!">
           <Figura modello={passo.m.modello} posizione={posa} muscoli={{ principali: passo.m.principali, secondari: [] }} etichetta={passo.m.nome} className="aspect-[200/170]" />
         </Card>
         <div className="grid content-start gap-3">
@@ -167,7 +169,11 @@ export default function RoutineGuidata() {
             <h1 className="text-[clamp(26px,4vw,36px)] leading-[1.1] font-extrabold">{passo.m.nome}</h1>
             {passo.lato && <p className="mt-1 text-lg font-semibold text-acct">Lato {passo.lato}</p>}
           </div>
-          <div className="rounded-2xl bg-s2 p-4 text-center" role="timer" aria-live="off">
+          <div className="relative mx-auto grid size-48 place-content-center text-center" role="timer" aria-live="off">
+            <svg viewBox="0 0 120 120" className="absolute inset-0 -rotate-90" aria-hidden="true">
+              <circle cx="60" cy="60" r="53" fill="none" stroke="var(--s3)" strokeWidth="8" />
+              <circle cx="60" cy="60" r="53" fill="none" stroke="#6ee7b7" strokeWidth="8" strokeLinecap="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={passo.secondi ? 1 - resto / passo.secondi : 0} style={{ transition: 'stroke-dashoffset 1s linear' }} />
+            </svg>
             {passo.secondi ? (
               <>
                 <p className="font-titolo text-6xl font-extrabold tabular-nums">{resto}</p>
@@ -206,7 +212,7 @@ export default function RoutineGuidata() {
           {prossimo && (
             <p className="text-sm text-mut">
               Poi: {prossimo.m.nome}
-              {prossimo.lato ? ` (${prossimo.lato})` : ''}
+              {prossimo.lato ? ` (lato ${prossimo.lato})` : ''}
             </p>
           )}
         </div>

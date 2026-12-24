@@ -16,16 +16,17 @@ function curva(p: [number, number][]): string {
 const breve = (x: number) => new Date(x).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })
 
 /**
- * L'andamento di una cosa sola, con il traguardo tratteggiato (o la fascia giusta):
+ * L'andamento di una cosa sola e la strada che manca fino al traguardo:
  * in alto è sempre «meglio» (con «alContrario» i valori piccoli stanno in alto, come il ritmo di corsa).
  */
-export function GraficoArea({ punti, colore, formatta, descrizione, traguardo, fascia, alContrario = false, altezza = 190 }: {
+export function GraficoArea({ punti, colore, formatta, descrizione, meta, fascia, alContrario = false, altezza = 210 }: {
   punti: Punto[]
   colore: string
   formatta: (v: number) => string
   descrizione: string
-  traguardo?: { valore: number; nome: string }
-  fascia?: { da: number; a: number; nome: string }
+  /** Dove vuoi arrivare e quando: la strada che manca è tratteggiata, con la bandiera in fondo. */
+  meta: { x: number; y: number; nome: string }
+  fascia?: { da: number; a: number }
   alContrario?: boolean
   altezza?: number
 }) {
@@ -40,12 +41,17 @@ export function GraficoArea({ punti, colore, formatta, descrizione, traguardo, f
     return () => o.disconnect()
   }, [])
   const H = altezza
-  const pad = { s: 4, d: 14, a: 22, b: 24 }
-  const valori = [...punti.map((p) => p.y), ...(traguardo ? [traguardo.valore] : []), ...(fascia ? [fascia.da, fascia.a] : [])]
+  const pad = { s: 4, d: 22, a: 40, b: 24 }
+  const valori = [...punti.map((p) => p.y), meta.y, ...(fascia ? [fascia.da, fascia.a] : [])]
   const [min, max] = [Math.min(...valori), Math.max(...valori)]
   const aria = (max - min || Math.abs(max) || 1) * 0.12
-  const [x0, x1] = [punti[0].x, punti[punti.length - 1].x]
-  const px = (x: number) => (x1 === x0 ? pad.s + 10 : pad.s + 6 + ((x - x0) / (x1 - x0)) * (largo - pad.s - pad.d - 6))
+  const ultimo = punti[punti.length - 1]
+  const x0 = punti[0].x
+  // se la data è già passata la bandiera resta un po' più avanti di dove sei
+  const x1 = Math.max(meta.x, ultimo.x + (ultimo.x - x0) * 0.25 + 7 * 864e5)
+  // la parte già fatta occupa almeno un terzo del grafico, anche quando il traguardo è lontano
+  const parte = punti.length < 2 ? 0 : Math.max(0.34, (ultimo.x - x0) / (x1 - x0))
+  const px = (x: number) => pad.s + 8 + (x <= ultimo.x ? (punti.length < 2 ? 0 : ((x - x0) / (ultimo.x - x0 || 1)) * parte) : parte + ((x - ultimo.x) / (x1 - ultimo.x)) * (1 - parte)) * (largo - pad.s - pad.d - 8)
   const py = (y: number) => {
     const t = (y - min + aria) / (max - min + 2 * aria)
     return pad.a + (alContrario ? t : 1 - t) * (H - pad.a - pad.b)
@@ -55,7 +61,9 @@ export function GraficoArea({ punti, colore, formatta, descrizione, traguardo, f
   const base = H - pad.b
   const k = attivo ?? punti.length - 1
   const [ux, uy] = pti[k]
-  const rifY = traguardo ? py(traguardo.valore) : fascia ? Math.min(py(fascia.da), py(fascia.a)) : 0
+  const [mx, my] = [px(x1), py(meta.y)]
+  const [fx, fy] = pti[pti.length - 1]
+  const strada = `M${fx},${fy} C${fx + (mx - fx) * 0.45},${fy} ${fx + (mx - fx) * 0.55},${my} ${mx},${my}`
   const muovi = (clientX: number) => {
     const x = clientX - rif.current!.getBoundingClientRect().left
     setAttivo(pti.reduce((m, p, i) => (Math.abs(p[0] - x) < Math.abs(pti[m][0] - x) ? i : m), 0))
@@ -65,7 +73,7 @@ export function GraficoArea({ punti, colore, formatta, descrizione, traguardo, f
       <div
         ref={rif}
         role="img"
-        aria-label={`${descrizione}. Ultimo valore: ${punti[punti.length - 1].etichetta}`}
+        aria-label={`${descrizione}. Ultimo valore: ${ultimo.etichetta}. Traguardo: ${meta.nome}`}
         tabIndex={0}
         className="relative touch-pan-y rounded-xl"
         style={{ height: H }}
@@ -87,13 +95,17 @@ export function GraficoArea({ punti, colore, formatta, descrizione, traguardo, f
               </linearGradient>
             </defs>
             <path d={`M0,${base} H${largo}`} stroke="var(--line)" />
-            {fascia && <rect x="0" y={rifY} width={largo} height={Math.abs(py(fascia.da) - py(fascia.a))} rx="6" fill={colore} opacity=".16" />}
-            {traguardo && <path d={`M0,${rifY} H${largo}`} stroke="var(--mut)" strokeWidth="1.5" strokeDasharray="6 4" />}
-            {(traguardo || fascia) && (
-              <text x="2" y={rifY - 7} fontSize="12" fontWeight="600" fill="var(--mut)">
-                {traguardo?.nome ?? fascia?.nome}
+            {fascia && <rect x="0" y={Math.min(py(fascia.da), py(fascia.a))} width={largo} height={Math.abs(py(fascia.da) - py(fascia.a))} rx="6" fill={colore} opacity=".16" />}
+            <path d={`${strada}V${base}H${fx}Z`} fill={colore} opacity=".07" className="sfuma" />
+            <path d={strada} fill="none" stroke="var(--mut)" strokeWidth="2.5" strokeDasharray="1 7" strokeLinecap="round" className="sfuma" />
+            <g transform={`translate(${mx},${my})`}>
+              <circle r="4" fill="var(--ink)" />
+              <path d="M0,0 V-24" stroke="var(--ink)" strokeWidth="2" strokeLinecap="round" />
+              <path d="M0,-25 h15 l-4,5.5 4,5.5 h-15Z" fill="#ffcf5a" className="bandiera" />
+              <text x="-8" y="-13" textAnchor="end" fontSize="14" fontWeight="700" fill="var(--ink)">
+                {meta.nome}
               </text>
-            )}
+            </g>
             {d && (
               <>
                 <path d={`${d}L${pti[pti.length - 1][0]},${base}L${pti[0][0]},${base}Z`} fill={`url(#${id}f)`} className="sfuma" />
@@ -107,11 +119,14 @@ export function GraficoArea({ punti, colore, formatta, descrizione, traguardo, f
             <text x="2" y={H - 6} fontSize="12" fill="var(--mut)">
               {breve(x0)}
             </text>
-            {x1 !== x0 && (
-              <text x={largo - 2} y={H - 6} textAnchor="end" fontSize="12" fill="var(--mut)">
-                {breve(x1)}
+            {parte > 0 && fx > 90 && fx < largo - 110 && (
+              <text x={fx} y={H - 6} textAnchor="middle" fontSize="12" fill="var(--mut)">
+                {breve(ultimo.x)}
               </text>
             )}
+            <text x={largo - 2} y={H - 6} textAnchor="end" fontSize="12" fill="var(--mut)">
+              {new Date(x1).toLocaleDateString('it-IT', { month: 'short', year: 'numeric' })}
+            </text>
           </svg>
         )}
         {attivo !== null && (

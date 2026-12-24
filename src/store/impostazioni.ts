@@ -1,10 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
-export type Tema = 'scuro' | 'chiaro' | 'sistema'
-
 export interface Impostazioni {
-  tema: Tema
   /** Il nome con cui l'app ti saluta. */
   nome: string
   /** Altezza in cm (0 = non detta). */
@@ -31,7 +28,6 @@ export interface Impostazioni {
 }
 
 export const PREDEFINITE: Impostazioni = {
-  tema: 'scuro',
   nome: 'Paolo',
   altezza: 0,
   eta: 40,

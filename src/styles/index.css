@@ -1,8 +1,7 @@
 @import 'tailwindcss';
 
-/* Il tema si attiva con [data-theme] su <html> (niente light-dark(): non funziona sui Safari meno recenti). */
-:root,
-[data-theme='dark'] {
+/* L'app è sempre su sfondo scuro. */
+:root {
   --bg: #0a0d1a;
   --s1: #131829;
   --s2: #1c2238;
@@ -16,24 +15,9 @@
   --ombra: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 10px 30px rgb(0 0 0 / 0.35);
   color-scheme: dark;
 }
-[data-theme='light'] {
-  --bg: #f1f3fb;
-  --s1: #ffffff;
-  --s2: #e8ebf6;
-  --s3: #d5dbec;
-  --line: #dde2f0;
-  --ink: #12162b;
-  --mut: #565e7b;
-  --acc: #5cc8ff;
-  --acc-ink: #00243d;
-  --acct: #0a6aa8;
-  --ombra: 0 1px 2px rgb(0 0 0 / 0.05), 0 8px 24px rgb(0 0 0 / 0.06);
-  color-scheme: light;
-}
 
 /* Colori delle figure degli esercizi */
-:root,
-[data-theme='dark'] {
+:root {
   --fig: #eef1f4;
   --fig2: #c3cad3;
   --fig-bordo: #0b0e11;
@@ -46,20 +30,6 @@
   --corsa-ink: #2a1003;
   --corsa-bg: #3d2316;
   --rosso: #ff5d5f;
-}
-[data-theme='light'] {
-  --fig: #ffffff;
-  --fig2: #dfe4ea;
-  --fig-bordo: #1d2630;
-  --fig-mac: #7d8794;
-  --fig-muro: #c9cfd6;
-  --fig-sfondo: #d9eefc;
-  --fig-corpo: #cfd5dc;
-  --fig-musc: #b5bdc7;
-  --corsa: #d9480f;
-  --corsa-ink: #ffffff;
-  --corsa-bg: #ffe6d8;
-  --rosso: #d92d20;
 }
 
 @theme inline {
@@ -241,8 +211,7 @@ h3 {
 }
 
 /* Colori dei grafici, scelti per tema e controllati anche per chi distingue male i colori */
-:root, [data-theme='dark'] { --g-forza: #3a9fe0; --g-corsa: #e8703a; --g-peso: #9a7af0; --g-costanza: #22a97a; }
-[data-theme='light'] { --g-forza: #0a6aa8; --g-corsa: #d9480f; --g-peso: #7c3aed; --g-costanza: #0f8a5f; }
+:root { --g-forza: #3a9fe0; --g-corsa: #e8703a; --g-peso: #9a7af0; --g-costanza: #22a97a; }
 .fiocco { animation: fiocco 9s linear infinite; }
 @keyframes fiocco { to { transform: translate(-26px, 244px); } }
 .dondola { animation: dondola 5s ease-in-out infinite; }
@@ -252,7 +221,18 @@ h3 {
   .fiocco { display: none; }
 }
 
+/* I disegni degli esercizi nascono neri su carta bianca: qui diventano linee chiare sul blu, coi muscoli sempre rossi */
+.figura-sfondo { background: radial-gradient(120% 90% at 50% 20%, #27336b, #141a36); }
+.disegno-scuro { filter: invert(1) hue-rotate(180deg) saturate(1.5) contrast(1.05); mix-blend-mode: screen; }
+
 /* ---- Movimento ---- */
+.posa-a { animation: posa 2.8s ease-in-out infinite; }
+.posa-b { animation: posa 2.8s ease-in-out -1.4s infinite; }
+@keyframes posa { 0%, 42% { opacity: 1; } 50%, 92% { opacity: 0; } 100% { opacity: 1; } }
+.mese-avanti { animation: mese-avanti 0.4s cubic-bezier(0.2, 0.9, 0.25, 1) backwards; }
+.mese-indietro { animation: mese-indietro 0.4s cubic-bezier(0.2, 0.9, 0.25, 1) backwards; }
+@keyframes mese-avanti { from { opacity: 0; transform: translateX(60px); } }
+@keyframes mese-indietro { from { opacity: 0; transform: translateX(-60px); } }
 /* I disegni fuori dallo schermo si fermano, per la batteria */
 .scena.ferma * { animation-play-state: paused !important; }
 

@@ -9,9 +9,9 @@ import { ritmo } from '../corsa/corsa'
 export const PARTENZA_CORSA = '2026-12-23'
 export const PRIMO_LUNEDI = '2027-01-04'
 export const TAPPE = [
-  { km: 5, nome: '5 km', entro: 'fine febbraio' },
-  { km: 10, nome: '10 km', entro: 'maggio' },
-  { km: 21.1, nome: '21 km', entro: 'autunno' },
+  { km: 5, nome: '5 km', entro: 'fine febbraio', quando: '2027-02-28' },
+  { km: 10, nome: '10 km', entro: 'maggio', quando: '2027-05-31' },
+  { km: 21.1, nome: '21 km', entro: 'autunno', quando: '2027-10-31' },
 ]
 export const RITMO_ORA = 6
 export const PESO = { da: 78, a: 80 }

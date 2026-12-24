@@ -58,6 +58,9 @@ const GIORNO_RIPOSO: GiornoPiano = {
 /** Quale giorno del piano si fa in una data (7 = riposo), tenendo conto dei cambi. */
 export const fonteDelGiorno = (piano: Piano, data: string): number => piano.cambi?.[data] ?? giornoSettimana(daGiorno(data))
 
+/** Il piano che varrà in una data: dopo il cambio di fase è già quello nuovo (serve a guardare avanti). */
+export const pianoDel = (p: Piano, data: string): Piano => (p.prossimo && data >= p.prossimo.dal ? { ...p, giorni: p.prossimo.giorni } : p)
+
 /** La settimana tipo che vale in una data (prima dell'ultimo cambio di fase c'era quella vecchia). */
 export const giorniDi = (piano: Piano, data: string): GiornoPiano[] => (piano.prima && data < piano.prima.al ? piano.prima.giorni : piano.giorni)
 

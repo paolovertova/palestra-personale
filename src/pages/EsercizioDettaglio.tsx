@@ -3,15 +3,16 @@ import { Camera, ChevronLeft, Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { NuovoEsercizio } from '../components/esercizi/NuovoEsercizio'
-import { Figura, LegendaMuscoli, MappaMuscoli } from '../components/figure/Figura'
+import { LegendaMuscoli, MappaMuscoli } from '../components/figure/Figura'
 import { GraficoLinea } from '../components/grafici/Linea'
+import { InMovimento } from '../components/figure/InMovimento'
 import { Bottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
 import { db } from '../db/db'
 import { kgMassimo, massimaleSeduta, record, serieLavoro } from '../lib/allenamento/calcoli'
 import { dataBreve, daGiorno, giorno, numero } from '../lib/allenamento/piano'
 import { trovaEsercizio } from '../lib/esercizi/catalogo'
-import { CREDITI_DISEGNI, LICENZA_DISEGNI, duePosizioni, haDisegno } from '../lib/esercizi/disegni'
+import { CREDITI_DISEGNI, LICENZA_DISEGNI, haDisegno } from '../lib/esercizi/disegni'
 import { comprimiFoto } from '../lib/strumenti/foto'
 import NonTrovata from './NonTrovata'
 
@@ -58,14 +59,7 @@ export default function EsercizioDettaglio() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="grid content-start gap-4">
           <Card className="p-3">
-            <div className={duePosizioni(e.id, e.modello) ? 'grid grid-cols-2 gap-2' : ''}>
-              {(duePosizioni(e.id, e.modello) ? (['A', 'B'] as const) : (['B'] as const)).map((p) => (
-                <figure key={p} className="overflow-hidden rounded-xl bg-fig-sfondo">
-                  <Figura id={e.id} modello={e.modello} posizione={p} muscoli={e} etichetta={`${e.nome}: ${p === 'A' ? 'partenza' : 'arrivo'}`} />
-                  {duePosizioni(e.id, e.modello) && <figcaption className="py-1 text-center text-[13px] text-mut">{p === 'A' ? '1. Partenza' : '2. Arrivo'}</figcaption>}
-                </figure>
-              ))}
-            </div>
+            <InMovimento e={e} />
             {haDisegno(e.id) && (
               <a href={LICENZA_DISEGNI} target="_blank" rel="noreferrer" className="mt-1 block text-right text-[11px] text-mut">
                 {CREDITI_DISEGNI}

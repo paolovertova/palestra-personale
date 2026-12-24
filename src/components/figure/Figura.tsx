@@ -24,8 +24,8 @@ export function Figura({
   if (haDisegno(id)) {
     return (
       // riquadro sempre della stessa forma, così partenza e arrivo sono alti uguali
-      <span className={clsx('figura block overflow-hidden bg-white p-1.5', !className?.includes('aspect-') && 'aspect-[4/5]', className)}>
-        <img src={urlDisegno(id!, posizione)} alt={etichetta} loading="lazy" className="block size-full object-contain" />
+      <span className={clsx('figura figura-sfondo block overflow-hidden p-1.5', !className?.includes('aspect-') && 'aspect-[4/5]', className)}>
+        <img src={urlDisegno(id!, posizione)} alt={etichetta} loading="lazy" className="disegno-scuro block size-full object-contain" />
       </span>
     )
   }

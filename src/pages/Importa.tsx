@@ -5,7 +5,7 @@ import { Link } from 'react-router'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
 import { Interruttore } from '../components/ui/Interruttore'
-import { IntestazionePagina } from '../components/ui/IntestazionePagina'
+import { Testata } from '../components/scene/Testata'
 import { dataBreve, daGiorno, giorno, NOMI_GIORNI, NOMI_TIPO_GIORNO, numero, piuGiorni } from '../lib/allenamento/piano'
 import { settimanaProgramma } from '../lib/corsa/corsa'
 import { GRUPPI, trovaEsercizio, tuttiGliEsercizi } from '../lib/esercizi/catalogo'
@@ -71,7 +71,7 @@ export default function Importa() {
   if (stato === 'fatto' && risultato)
     return (
       <>
-        <IntestazionePagina titolo="Fatto!" sottotitolo="Il tuo piano è nell'app." />
+        <Testata scena="palestra" titolo="Fatto!" sottotitolo="Il tuo piano è nell'app." />
         <Card className="grid gap-3">
           <ul className="grid gap-1 text-[17px]">
             {risultato.giorni > 0 && <li>✅ {risultato.giorni === 1 ? '1 giorno' : `${risultato.giorni} giorni`} nel piano della settimana</li>}
@@ -115,7 +115,7 @@ export default function Importa() {
   const occupato = stato === 'leggo'
   return (
     <>
-      <IntestazionePagina titolo="Importa il tuo piano" sottotitolo="Porta qui il piano e quello che hai segnato finora: compilo tutto io e ripartiamo da lì." />
+      <Testata scena="palestra" titolo="Importa il tuo piano" sottotitolo="Porta qui il piano e quello che hai segnato finora: compilo tutto io e ripartiamo da lì." />
 
       {errore && (
         <p role="alert" className="mb-4 flex gap-2 rounded-xl border border-rosso/40 bg-rosso/10 p-3 text-[15px]">
@@ -226,7 +226,7 @@ function Anteprima({ lettura, salvando, errore, onIndietro, onImporta }: { lettu
 
   return (
     <>
-      <IntestazionePagina titolo="Controlla e importa" sottotitolo="Ecco cosa ho capito. Correggi quello che non va, poi tocca «Importa»." />
+      <Testata scena="palestra" titolo="Controlla e importa" sottotitolo="Ecco cosa ho capito. Correggi quello che non va, poi tocca «Importa»." />
       <p className="mb-4 text-sm text-mut">
         {lettura.come === 'json' ? 'Letto dal formato della chat.' : lettura.come === 'gemini' ? 'Letto con l’aiuto di Gemini.' : 'Letto con le regole dell’app.'}
         {lettura.avviso ? ` ${lettura.avviso}` : ''}

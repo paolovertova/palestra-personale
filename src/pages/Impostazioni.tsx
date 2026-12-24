@@ -1,11 +1,11 @@
-import { ClipboardPaste, RotateCcw, Scale } from 'lucide-react'
+import { ClipboardList, ClipboardPaste, Cloud, Dumbbell, HardDrive, type LucideIcon, MessageCircle, RotateCcw, Scale, User } from 'lucide-react'
 import { Link } from 'react-router'
 import { useState, type ReactNode } from 'react'
 import { PannelloBackup } from '../components/cloud/PannelloBackup'
 import { PannelloCloud } from '../components/cloud/PannelloCloud'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
-import { IntestazionePagina } from '../components/ui/IntestazionePagina'
+import { Testata } from '../components/scene/Testata'
 import { Interruttore } from '../components/ui/Interruttore'
 import { Segmentato } from '../components/ui/Segmentato'
 import { modelloValido, provaChiave } from '../lib/assistente/gemini'
@@ -30,16 +30,16 @@ export default function Impostazioni() {
 
   return (
     <>
-      <IntestazionePagina titolo="Impostazioni" sottotitolo="Senza cloud tutto resta su questo dispositivo." />
+      <Testata scena="palestra" titolo="Impostazioni" sottotitolo="Senza cloud tutto resta su questo dispositivo." />
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[repeat(2,minmax(0,1fr))]">
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
-          <Sezione titolo="Profilo">
+          <Sezione icona={User} colore="#1f78c4" titolo="Profilo">
             <Testo id="nome" etichetta="Il tuo nome" valore={s.nome} onCambia={(v) => s.imposta('nome', v)} />
             <CampoNumero id="altezza" etichetta="Altezza" unita="cm" valore={s.altezza} onCambia={(v) => s.imposta('altezza', v ? limita(Math.round(v), 120, 230) : 0)} />
             <CampoNumero id="peso" etichetta="Peso" unita="kg" valore={peso} aiuto="Lo segno anche in Peso e misure, con la data di oggi." onCambia={(v) => void salvaPeso(v)} />
           </Sezione>
 
-          <Sezione titolo="Il mio piano">
+          <Sezione icona={ClipboardList} colore="#d9622a" titolo="Il mio piano">
             <div className="py-2.5">
               <p className="mb-3 text-[15px] text-mut">Per cambiare il piano incolla quello nuovo (anche quello preparato in chat): lo leggo e lo metto io nei giorni giusti.</p>
               <Link to="/piano/importa" className={classiBottone('primario')}>
@@ -49,7 +49,7 @@ export default function Impostazioni() {
             <div className="flex flex-wrap items-center justify-between gap-3 py-2.5">
               <span>
                 <span className="block font-medium">Peso e misure</span>
-                <span className="block text-[13px] text-mut">I grafici li chiedi al Coach</span>
+                <span className="block text-[13px] text-mut">I grafici sono in Progressi</span>
               </span>
               <Link to="/corpo" className={classiBottone('normale', true)}>
                 <Scale aria-hidden="true" /> Apri
@@ -57,7 +57,7 @@ export default function Impostazioni() {
             </div>
           </Sezione>
 
-          <Sezione titolo="Allenamento">
+          <Sezione icona={Dumbbell} colore="#7a5ae0" titolo="Allenamento">
             <Interruttore etichetta="Serie di riscaldamento" descrizione="Propone 2 serie leggere prima dei pesi sopra i 20 kg" attivo={s.riscaldamento} onCambia={(v) => s.imposta('riscaldamento', v)} />
             <Interruttore etichetta="Timer di recupero automatico" descrizione="Parte da solo quando spunti una serie" attivo={s.timerAutomatico} onCambia={(v) => s.imposta('timerAutomatico', v)} />
             <Interruttore
@@ -89,26 +89,10 @@ export default function Impostazioni() {
               />
             </div>
           </Sezione>
-
-          <Sezione titolo="Aspetto">
-            <div className="flex flex-wrap items-center justify-between gap-3 py-2.5">
-              <span className="font-medium">Tema</span>
-              <Segmentato
-                etichetta="Tema"
-                valore={s.tema}
-                onCambia={(v) => s.imposta('tema', v)}
-                opzioni={[
-                  { valore: 'scuro', etichetta: 'Scuro' },
-                  { valore: 'chiaro', etichetta: 'Chiaro' },
-                  { valore: 'sistema', etichetta: 'Automatico' },
-                ]}
-              />
-            </div>
-          </Sezione>
         </div>
 
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
-          <Sezione titolo="Coach" id="coach">
+          <Sezione icona={MessageCircle} colore="#178a62" titolo="Coach" id="coach">
             {voceDisponibile() && (
               <Interruttore
                 etichetta="Coach a voce"
@@ -123,11 +107,11 @@ export default function Impostazioni() {
             <ChiaveGemini />
           </Sezione>
 
-          <Sezione titolo="Cloud e sincronizzazione">
+          <Sezione icona={Cloud} colore="#2f6fd0" titolo="Cloud e sincronizzazione">
             <PannelloCloud />
           </Sezione>
 
-          <Sezione titolo="Dati">
+          <Sezione icona={HardDrive} colore="#a8436f" titolo="Dati">
             <PannelloBackup />
             <div className="py-2.5">
               <Bottone piccolo onClick={() => confirm('Rimettere le impostazioni iniziali? I tuoi allenamenti restano.') && s.ripristina()}>
@@ -200,10 +184,15 @@ function ChiaveGemini() {
   )
 }
 
-function Sezione({ titolo, children, id }: { titolo: string; children: ReactNode; id?: string }) {
+function Sezione({ titolo, icona: Icona, colore, children, id }: { titolo: string; icona: LucideIcon; colore: string; children: ReactNode; id?: string }) {
   return (
     <Card id={id} className="scroll-mt-20">
-      <h2 className="mb-2 text-[17px] font-bold">{titolo}</h2>
+      <h2 className="mb-2 flex items-center gap-3 text-lg font-bold">
+        <span className="grid size-10 place-items-center rounded-2xl text-white" style={{ background: colore }} aria-hidden="true">
+          <Icona className="size-5" />
+        </span>
+        {titolo}
+      </h2>
       <div className="divide-y divide-line">{children}</div>
     </Card>
   )
