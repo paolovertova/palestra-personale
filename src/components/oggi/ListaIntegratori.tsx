@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Check } from 'lucide-react'
 import { useState } from 'react'
 import { leggiIntegratori, leggiPresi, segnaPreso } from '../../lib/diario/diario'
+import { Capsula } from '../scene/Icone'
 import { festeggia, scoppio } from '../ui/Festa'
 
 /** Gli integratori di un giorno: tocchi e lo segni come preso (ritocchi e lo togli). */
@@ -30,16 +31,16 @@ export function ListaIntegratori({ data, compatta = false }: { data: string; com
                 const mancano = info.lista.filter((y) => y.id !== x.id && !info.presi.includes(y.id)).length
                 if (!mancano) festeggia('Tutti gli integratori presi! 💊✨')
               }}
-              className={clsx('flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-colors', preso ? clsx('border-acc bg-acc/10', appena === x.id && 'riga-presa') : 'border-line bg-s1 hover:bg-s2', compatta && 'py-2.5')}
+              className={clsx('flex w-full items-center gap-3 rounded-2xl border p-2.5 pr-3.5 text-left transition-colors', preso ? clsx('border-acc/50 bg-acc/10', appena === x.id && 'riga-presa') : 'border-line bg-s1 hover:bg-s2', compatta && 'py-2')}
             >
-              <span key={String(preso)} className={clsx('grid size-7 shrink-0 place-items-center rounded-full border-2', preso ? clsx('border-acc bg-acc text-acc-ink', appena === x.id && 'spunta') : 'border-line')}>
-                {preso && <Check className="size-4" strokeWidth={3} aria-hidden="true" />}
-              </span>
+              <Capsula nome={x.id} presa={preso} className="size-11 shrink-0" />
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">{x.nome}</span>
                 <span className="block text-[13px] text-mut">{x.quando}</span>
               </span>
-              {preso && <span className="text-sm font-semibold text-acct">Preso</span>}
+              <span key={String(preso)} className={clsx('grid size-8 shrink-0 place-items-center rounded-full border-2', preso ? clsx('border-acc bg-acc text-acc-ink', appena === x.id && 'spunta') : 'border-s3')}>
+                {preso && <Check className="size-4.5" strokeWidth={3} aria-hidden="true" />}
+              </span>
             </button>
           </li>
         )

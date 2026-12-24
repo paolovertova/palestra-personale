@@ -3,13 +3,13 @@
 /* Il tema si attiva con [data-theme] su <html> (niente light-dark(): non funziona sui Safari meno recenti). */
 :root,
 [data-theme='dark'] {
-  --bg: #0e1012;
-  --s1: #16191c;
-  --s2: #1e2226;
-  --s3: #272c31;
-  --line: #2a2f35;
-  --ink: #eef0f2;
-  --mut: #99a0a8;
+  --bg: #0a0d1a;
+  --s1: #131829;
+  --s2: #1c2238;
+  --s3: #2a3250;
+  --line: #262d47;
+  --ink: #f0f2fa;
+  --mut: #9da6c2;
   --acc: #5cc8ff;
   --acc-ink: #00243d;
   --acct: #5cc8ff;
@@ -17,13 +17,13 @@
   color-scheme: dark;
 }
 [data-theme='light'] {
-  --bg: #f2f3f5;
+  --bg: #f1f3fb;
   --s1: #ffffff;
-  --s2: #e8eaee;
-  --s3: #dadee4;
-  --line: #dde0e5;
-  --ink: #15171a;
-  --mut: #5b6068;
+  --s2: #e8ebf6;
+  --s3: #d5dbec;
+  --line: #dde2f0;
+  --ink: #12162b;
+  --mut: #565e7b;
   --acc: #5cc8ff;
   --acc-ink: #00243d;
   --acct: #0a6aa8;
@@ -243,3 +243,11 @@ h3 {
 /* Colori dei grafici, scelti per tema e controllati anche per chi distingue male i colori */
 :root, [data-theme='dark'] { --g-forza: #3a9fe0; --g-corsa: #e8703a; --g-peso: #9a7af0; --g-costanza: #22a97a; }
 [data-theme='light'] { --g-forza: #0a6aa8; --g-corsa: #d9480f; --g-peso: #7c3aed; --g-costanza: #0f8a5f; }
+.fiocco { animation: fiocco 9s linear infinite; }
+@keyframes fiocco { to { transform: translate(-26px, 244px); } }
+.dondola { animation: dondola 5s ease-in-out infinite; }
+@keyframes dondola { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .fiocco, .dondola { animation: none; }
+  .fiocco { display: none; }
+}

@@ -6,7 +6,7 @@ import { Bottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
 import { scoppio } from '../components/ui/Festa'
 import { Finestra } from '../components/ui/Finestra'
-import { IntestazionePagina } from '../components/ui/IntestazionePagina'
+import { Testata } from '../components/scene/Testata'
 import { daGiorno, dataLunga, giorno, giornoSettimana, NOMI_GIORNI } from '../lib/allenamento/piano'
 import {
   cadeIl,
@@ -48,7 +48,9 @@ export default function Calendario() {
 
   return (
     <>
-      <IntestazionePagina
+      <Testata
+        scena="stagione"
+        mese={mese.getMonth()}
         titolo="Calendario"
         sottotitolo="Appuntamenti e promemoria."
         azioni={

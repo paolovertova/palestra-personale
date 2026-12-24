@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
-import { IntestazionePagina } from '../components/ui/IntestazionePagina'
+import { Testata } from '../components/scene/Testata'
 import { GraficoChat } from '../components/grafici/GraficoChat'
 import { chiediGemini, ErroreGemini, ISTRUZIONI, type Messaggio } from '../lib/assistente/gemini'
 import { parla, stopVoce, voceDisponibile } from '../lib/assistente/voce'
@@ -89,7 +89,8 @@ export default function Coach() {
 
   return (
     <>
-      <IntestazionePagina
+      <Testata
+        scena="coach"
         titolo="Coach"
         sottotitolo="Chiedimi dati, riepiloghi e grafici: allenamenti, corse, peso, sonno, cibo e integratori."
         azioni={
@@ -123,7 +124,7 @@ export default function Coach() {
           )}
         </div>
 
-        <Card className="flex min-h-[60dvh] flex-col p-0">
+        <Card className="flex min-h-[50dvh] flex-col p-0!">
           <div className="flex-1 overflow-y-auto p-4" aria-live="polite">
             {chat.length === 0 && <p className="py-6 text-center text-mut">Fai una domanda o tocca una di quelle pronte.</p>}
             <ul className="grid gap-3">

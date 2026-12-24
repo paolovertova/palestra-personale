@@ -8,7 +8,7 @@ import { usaPressioneLunga } from './pressioneLunga'
 export function BarraSuperiore() {
   const premi = usaPressioneLunga()
   return (
-    <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-bg px-4 pt-[max(10px,env(safe-area-inset-top))] pb-2.5 lg:hidden">
+    <header className="sticky top-0 z-20 flex items-center justify-between bg-bg px-4 pt-[max(10px,env(safe-area-inset-top))] pb-2.5 lg:hidden">
       <Link to="/" {...premi} className="flex items-center gap-2.5 font-titolo text-[17px] font-bold">
         <Logo dimensione={28} />
         Palestra

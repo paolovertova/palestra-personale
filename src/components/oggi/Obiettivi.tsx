@@ -5,6 +5,7 @@ import { giorno } from '../../lib/allenamento/piano'
 import type { Dati } from '../../lib/coach/analisi'
 import { obiettiviDelGiorno, obiettiviDellaSettimana } from '../../lib/diario/obiettivi'
 import { FinestraPassi } from './Passi'
+import { Anello } from '../scene/Icone'
 import { Card } from '../ui/Card'
 import { festeggia } from '../ui/Festa'
 
@@ -27,19 +28,17 @@ export function Obiettivi({ d }: { d: Dati }) {
   }, [tutti, oggi])
 
   return (
-    <Card className={clsx('grid gap-3', tutti && 'border-acc')}>
+    <Card className={clsx('grid gap-3 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-x-8 sm:[&>:not(svg,ul)]:col-span-2', tutti && 'border-acc')}>
       <div className="flex items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-lg font-bold">
           <Trophy className={clsx('size-5', tutti ? 'text-[#facc15]' : 'text-acct')} aria-hidden="true" /> Obiettivi di oggi
         </h2>
-        <span className="font-titolo text-xl font-extrabold tabular-nums">
-          {fatti}/{lista.length}
+        <span className="sr-only">
+          {fatti} su {lista.length}
         </span>
       </div>
-      <div className="h-2.5 rounded-full bg-s2" aria-hidden="true">
-        <div className="h-full rounded-full bg-acc transition-[width] duration-500" style={{ width: `${(fatti / lista.length) * 100}%` }} />
-      </div>
-      <ul className="grid gap-1.5 sm:grid-cols-2">
+      <Anello fatti={lista.map((o) => o.fatto)} className="mx-auto w-40 sm:mx-0" />
+      <ul className="grid gap-2">
         {lista.map((o) => (
           <li key={o.id} className="flex items-center gap-2.5 text-[15px]">
             <span key={String(o.fatto)} className={clsx('grid size-6 shrink-0 place-items-center rounded-full border-2', o.fatto ? 'spunta border-acc bg-acc text-acc-ink' : 'border-line')}>

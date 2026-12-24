@@ -1,8 +1,11 @@
 import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowLeftRight, Bike, CalendarDays, ChevronRight, Flame, Footprints, Moon, PersonStanding, Pill, TriangleAlert, Plus, Undo2, Utensils, X } from 'lucide-react'
+import { ArrowLeftRight, Bike, CalendarDays, Check, ChevronRight, Flame, Moon, PersonStanding, Pill, TriangleAlert, Plus, Undo2, Utensils, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { Bilanciere, IconaGiorno } from '../components/scene/Icone'
+import { Disegno, momentoDi } from '../components/scene/Scene'
+import { Testata } from '../components/scene/Testata'
 import { FotoOFigura } from '../components/figure/Figura'
 import { CheckIn } from '../components/oggi/CheckIn'
 import { Obiettivi } from '../components/oggi/Obiettivi'
@@ -54,6 +57,8 @@ import { durataRoutine, routinePronte, trovaMovimento } from '../lib/mobilita/mo
 import { tutteLeRoutine } from '../lib/mobilita/routine'
 import { useImpostazioni } from '../store/impostazioni'
 
+const maiuscola = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
+
 const COLORE_TIPO = {
   palestra: 'bg-acc',
   corsa: 'bg-corsa',
@@ -82,21 +87,15 @@ export default function Oggi() {
 
   return (
     <>
-      <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-[clamp(28px,4vw,40px)] leading-[1.1] font-extrabold">
-            {saluto}, {nome || 'atleta'}
-          </h1>
-          <p className="mt-1 text-mut first-letter:uppercase">{dataLunga(oggi)}</p>
-          <p className="mt-2 max-w-xl text-[16px] font-medium text-acct italic">«{fraseDelGiorno(oggi)}»</p>
-        </div>
+      <Testata scena="cielo" momento={momentoDi(ora)} mese={new Date().getMonth()} titolo={`${saluto}, ${nome || 'atleta'}`} sottotitolo={maiuscola(dataLunga(oggi))}>
+        <p className="max-w-xl text-[16px] font-medium">«{fraseDelGiorno(oggi)}»</p>
         {!!dati?.serie && (
-          <p className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-s1 px-3.5 font-semibold shadow-card">
-            <Flame className="size-5 text-corsa" aria-hidden="true" />
+          <p className="inline-flex min-h-10 items-center gap-2 self-start rounded-full bg-white/12 px-3.5 font-semibold">
+            <Flame className="size-5 fill-[#ff8a4c] text-[#ffb070]" aria-hidden="true" />
             {dati.serie} {dati.serie === 1 ? 'giorno' : 'giorni'} di fila
           </p>
         )}
-      </header>
+      </Testata>
 
       <div className="grid gap-4">
         {dati && <Invito d={dati.d} />}
@@ -134,7 +133,7 @@ export default function Oggi() {
         {dati && <Obiettivi d={dati.d} />}
 
         {dati && (
-          <div role="group" aria-label="Giorni della settimana" className="grid grid-cols-7 gap-1.5">
+          <div role="group" aria-label="Giorni della settimana" className="grid grid-cols-7 gap-1.5 pt-1 pb-2">
             {settimana.map((data, i) => {
               const g = giornoDelPiano(dati.d.piano, data)
               const f = fattoIl(dati.d, data)
@@ -148,14 +147,18 @@ export default function Oggi() {
                   onClick={() => setScelto(data)}
                   className={clsx(
                     'relative grid min-h-16 justify-items-center gap-0.5 rounded-2xl border px-0.5 py-2 text-[12px]',
-                    scelto === data ? 'border-ink bg-s2' : 'border-line bg-s1',
-                    data === oggi && 'ring-2 ring-acc/50',
+                    scelto === data ? 'border-acc bg-s2' : 'border-line bg-s1',
                   )}
                 >
                   {festa && <span className="absolute -top-2 -right-1 text-base leading-none" aria-hidden="true">{festa.emoji}</span>}
-                  <span className="text-mut">{NOMI_GIORNI[i].slice(0, 3)}</span>
+                  <span className={data === oggi ? 'font-bold text-acct' : 'text-mut'}>{data === oggi ? 'oggi' : NOMI_GIORNI[i].slice(0, 3)}</span>
                   <b className="font-titolo text-lg leading-none">{daGiorno(data).getDate()}</b>
-                  <span className={clsx('mt-0.5 size-2 rounded-full', COLORE_TIPO[g.tipo], f.fatto && 'ring-2 ring-ink ring-offset-1 ring-offset-s1')} aria-hidden="true" />
+                  <IconaGiorno tipo={g.tipo} className="mt-1 h-5" />
+                  {f.fatto && g.tipo !== 'riposo' && (
+                    <span className="absolute -bottom-1.5 grid size-4.5 place-items-center rounded-full bg-[var(--g-costanza)] text-white ring-2 ring-bg" aria-hidden="true">
+                      <Check className="size-3" strokeWidth={4} />
+                    </span>
+                  )}
                 </button>
               )
             })}
@@ -205,7 +208,9 @@ function Giorno({ data, g, piano, settimana }: { data: string; g: GiornoPiano; p
       {g.tipo === 'corsa' && <GiornoCorsa data={data} g={g} />}
       {g.tipo === 'mobilita' && <GiornoMobilita g={g} />}
       {g.tipo === 'riposo' && (
-        <Card className="flex items-start gap-3">
+        <Card className="overflow-hidden p-0!">
+          <Disegno scena="riposo" className="block aspect-[390/190] w-full sm:aspect-[390/120]" />
+          <div className="flex items-start gap-3 p-5">
           {pausa ? <span className="shrink-0 text-4xl leading-none" aria-hidden="true">{festa?.emoji ?? '🎉'}</span> : <Moon className="mt-0.5 size-6 shrink-0 text-acct" aria-hidden="true" />}
           <div>
             <p className="font-semibold">{pausa ? `${pausa}${festa ? ` · ${festa.nome}` : ''}` : 'Giorno di riposo'}</p>
@@ -213,6 +218,7 @@ function Giorno({ data, g, piano, settimana }: { data: string; g: GiornoPiano; p
             <Link to="/mobilita" className={clsx(classiBottone('normale', true), 'mt-3')}>
               <PersonStanding aria-hidden="true" /> Mobilità leggera
             </Link>
+          </div>
           </div>
         </Card>
       )}
@@ -516,14 +522,7 @@ function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
           </p>
           <p className="font-titolo text-2xl font-extrabold tabular-nums">{totali ? Math.round((Math.min(fatte, totali) / totali) * 100) : 0}%</p>
         </div>
-        <div className="mt-2 h-2.5 rounded-full bg-s2">
-          <div
-            className="h-full rounded-full bg-acc transition-[width]"
-            style={{
-              width: `${totali ? Math.min(100, (fatte / totali) * 100) : 0}%`,
-            }}
-          />
-        </div>
+        <Bilanciere quota={totali ? fatte / totali : 0} className="mx-auto mt-3 block w-full max-w-sm" />
       </Card>
       <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {g.esercizi.map((v, i) => {
@@ -646,11 +645,10 @@ function GiornoCorsa({ data, g }: { data: string; g: GiornoPiano }) {
   const dopo = routinePronte().find((r) => r.id === `statico-${livello}`)!
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-      <Card className="border-corsa/50">
+      <Card className="overflow-hidden border-corsa/40 p-0!">
+        <Disegno scena="corsa" className="block aspect-[390/170] w-full" />
+        <div className="p-5">
         <div className="flex items-start gap-3">
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-corsa-bg text-corsa">
-            <Footprints className="size-6" aria-hidden="true" />
-          </span>
           <div className="min-w-0">
             {info.prog ? (
               <>
@@ -674,7 +672,7 @@ function GiornoCorsa({ data, g }: { data: string; g: GiornoPiano }) {
                       −
                     </Bottone>
                   )}
-                  <p className="font-titolo text-xl font-bold tabular-nums">{numero(info.adatta.km)} km</p>
+                  <p className="pr-1 font-titolo text-4xl font-extrabold tracking-tight">{numero(info.adatta.km)} km</p>
                   {!fatta && (
                     <Bottone piccolo aria-label="250 metri in più" onClick={() => void salvaKmScelti({ data, km: Math.min(21, info.adatta.km + PASSO) })}>
                       +
@@ -712,6 +710,7 @@ function GiornoCorsa({ data, g }: { data: string; g: GiornoPiano }) {
             Segna la corsa
           </Link>
         )}
+        </div>
       </Card>
       <div className="grid gap-3">
         {[

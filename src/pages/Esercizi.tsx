@@ -6,7 +6,7 @@ import { Link } from 'react-router'
 import { NuovoEsercizio } from '../components/esercizi/NuovoEsercizio'
 import { FotoOFigura } from '../components/figure/Figura'
 import { Bottone } from '../components/ui/Bottone'
-import { IntestazionePagina } from '../components/ui/IntestazionePagina'
+import { Testata } from '../components/scene/Testata'
 import { db } from '../db/db'
 import { cercaEsercizi, GRUPPI, tuttiGliEsercizi } from '../lib/esercizi/catalogo'
 
@@ -22,7 +22,8 @@ export default function Esercizi() {
 
   return (
     <>
-      <IntestazionePagina
+      <Testata
+        scena="palestra"
         titolo="Esercizi"
         sottotitolo="Cerca per nome o per muscolo, guarda come si fanno."
         azioni={

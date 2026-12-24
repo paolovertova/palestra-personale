@@ -3,10 +3,10 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { FileUp, PersonStanding, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { Barre } from '../components/grafici/Barre'
+import { Colonne } from '../components/grafici/Colonne'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
-import { IntestazionePagina } from '../components/ui/IntestazionePagina'
+import { Testata, Dato } from '../components/scene/Testata'
 import { db, type Corsa as TCorsa, type Sensazione, type TipoCorsa } from '../db/db'
 import { dataBreve, daGiorno, giorno, leggiPiano, lunediDi, numero, piuGiorni, salvaPiano } from '../lib/allenamento/piano'
 import { scambioPerCorsa } from '../lib/allenamento/scambi'
@@ -41,7 +41,7 @@ export default function Corsa() {
     const da = giorno(piuGiorni(lun, -7 * (7 - k)))
     const a = giorno(piuGiorni(lun, -7 * (7 - k) + 6))
     const km = corse.filter((c) => c.data >= da && c.data <= a).reduce((t, c) => t + c.km, 0)
-    return { chiave: da, etichetta: k === 7 ? 'Questa settimana' : `Dal ${dataBreve(da)}`, valore: km, testo: `${numero(Math.round(km * 10) / 10)} km`, colore: 'var(--corsa)' }
+    return { chiave: da, breve: k === 7 ? 'ora' : `${daGiorno(da).getDate()}/${daGiorno(da).getMonth() + 1}`, etichetta: k === 7 ? 'Questa settimana' : `Dal ${dataBreve(da)}`, valore: km, testo: `${numero(Math.round(km * 10) / 10)} km`, colore: 'var(--corsa)' }
   })
   const recenti = corse.filter((c) => c.data >= giorno(piuGiorni(new Date(), -90)))
   const t5 = stima5k(recenti)
@@ -49,7 +49,12 @@ export default function Corsa() {
 
   return (
     <>
-      <IntestazionePagina titolo="Corsa" sottotitolo="Segna le corse, guarda i tuoi ritmi e scaldati come si deve." />
+      <Testata scena="corsa" titolo="Corsa">
+        <div className="flex gap-8">
+          <Dato valore={`${numero(Math.round(settimane[7].valore * 10) / 10)} km`} nome="questa settimana" />
+          <Dato valore={`${numero(Math.round(corse.reduce((t, c) => t + c.km, 0) * 10) / 10)} km`} nome={`in tutto, ${corse.length} ${corse.length === 1 ? 'corsa' : 'corse'}`} />
+        </div>
+      </Testata>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="grid content-start gap-4">
           <NuovaCorsa dataIniziale={parametri.get('data') ?? giorno()} tipoIniziale={(parametri.get('tipo') as TipoCorsa | null) ?? 'facile'} />
@@ -93,7 +98,7 @@ export default function Corsa() {
           <Card>
             <h2 className="text-lg font-bold">Chilometri per settimana</h2>
             <div className="mt-3">
-              <Barre barre={settimane} descrizione="Chilometri corsi nelle ultime 8 settimane" />
+              <Colonne colore="var(--g-corsa)" barre={settimane} descrizione="Chilometri corsi nelle ultime 8 settimane" />
             </div>
             <p className="mt-3 text-[13px] text-mut">Regola d’oro: aumenta i km di non più del 10% a settimana.</p>
           </Card>
@@ -133,7 +138,8 @@ export default function Corsa() {
               <tbody>
                 {zone.zone.map((z) => (
                   <tr key={z.n} className="border-b border-line last:border-0">
-                    <th scope="row" className="py-2 text-left font-semibold">
+                    <th scope="row" className="relative py-2 pl-4 text-left font-semibold">
+                      <span className="absolute inset-y-2.5 left-0 w-1.5 rounded-full" style={{ background: ['#5cc8ff', '#22a97a', '#f5b02e', '#ff8a4c', '#f0564a'][z.n - 1] }} aria-hidden="true" />
                       Z{z.n} {z.nome}
                       <span className="block text-[13px] font-normal text-mut">{z.uso}</span>
                     </th>
@@ -165,13 +171,13 @@ export default function Corsa() {
 function RigaCorsa({ c }: { c: TCorsa }) {
   return (
     <li className="flex items-center gap-3 rounded-2xl border border-line bg-s1 p-3">
-      <span className="grid w-14 shrink-0 justify-items-center rounded-xl bg-corsa-bg py-1.5 text-corsa">
-        <b className="font-titolo text-lg leading-none">{daGiorno(c.data).getDate()}</b>
+      <span className="grid size-14 shrink-0 content-center justify-items-center rounded-2xl bg-corsa-bg text-corsa">
+        <b className="font-titolo text-2xl leading-none">{daGiorno(c.data).getDate()}</b>
         <span className="text-[11px]">{daGiorno(c.data).toLocaleDateString('it-IT', { month: 'short' })}</span>
       </span>
       <span className="min-w-0 flex-1">
         <span className="block font-semibold">
-          {numero(c.km)} km · {formatoDurata(c.minuti)}
+          <span className="font-titolo text-xl font-extrabold">{numero(c.km)} km</span> <span className="text-mut">in {formatoDurata(c.minuti)}</span>
         </span>
         <span className="block text-[13px] text-mut">
           {NOMI_CORSA[c.tipo]} · {formatoRitmo(ritmo(c))} /km{c.fcMedia ? ` · ${c.fcMedia} bpm` : ''}

@@ -5,7 +5,7 @@ import { ListaPasti } from '../components/cibo/ListaPasti'
 import { PianoAlimentare } from '../components/cibo/PianoAlimentare'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
-import { IntestazionePagina } from '../components/ui/IntestazionePagina'
+import { Testata } from '../components/scene/Testata'
 import { daGiorno, dataLunga, giorno, piuGiorni } from '../lib/allenamento/piano'
 
 /** Cibo: spunti i pasti del piano alimentare di oggi e sotto c'è la settimana del piano, da cambiare e scambiare. */
@@ -15,7 +15,7 @@ export default function Cibo() {
   const sposta = (n: number) => setData(giorno(piuGiorni(daGiorno(data), n)))
   return (
     <>
-      <IntestazionePagina titolo="Cibo" sottotitolo="Spunta i pasti quando li mangi come da piano." />
+      <Testata scena="cibo" titolo="Cibo" sottotitolo="Spunta i pasti quando li mangi come da piano." />
       <Card className="mb-4 grid gap-3">
         <div className="flex items-center justify-between gap-2">
           <Bottone aria-label="Giorno prima" onClick={() => sposta(-1)}>

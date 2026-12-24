@@ -28,6 +28,7 @@ import { useImpostazioni } from '../../store/impostazioni'
 import { Bottone } from '../ui/Bottone'
 import { Card } from '../ui/Card'
 import { scoppio } from '../ui/Festa'
+import { IconaPasto } from '../scene/Icone'
 import { Finestra } from '../ui/Finestra'
 
 const nomeData = (d: string) => `${NOMI_GIORNI[giornoSettimana(daGiorno(d))]} ${daGiorno(d).getDate()}`
@@ -120,9 +121,12 @@ function Settimana({ piano, onRifai }: { piano: PianoCibo; onRifai: () => void }
                 <ul className="grid gap-1.5">
                   {PASTI.map((m) => (
                     <li key={m.id}>
-                      <button type="button" onClick={() => setPasto({ data: d, id: m.id })} className="flex w-full min-w-0 items-start gap-2 rounded-xl bg-s2 p-2.5 text-left hover:bg-s3">
-                        <span className="w-[84px] shrink-0 text-sm font-semibold">{m.nome}</span>
-                        <span className={clsx('min-w-0 flex-1 text-[15px]', !p[m.id]?.length && 'text-mut')}>{p[m.id]?.length ? p[m.id]!.join(' · ') : '—'}</span>
+                      <button type="button" onClick={() => setPasto({ data: d, id: m.id })} className="flex w-full min-w-0 items-center gap-3 rounded-2xl bg-s2 p-2 pr-3 text-left hover:bg-s3">
+                        <IconaPasto id={m.id} className={clsx('size-10 shrink-0', !p[m.id]?.length && 'opacity-40')} />
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-semibold">{m.nome}</span>
+                          <span className="block text-[14px] text-mut">{p[m.id]?.length ? p[m.id]!.join(' · ') : '—'}</span>
+                        </span>
                         <Pencil className="mt-0.5 size-4 shrink-0 text-mut" aria-hidden="true" />
                       </button>
                     </li>

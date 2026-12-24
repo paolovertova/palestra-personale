@@ -33,7 +33,7 @@ export function Struttura() {
     const applica = () => {
       const chiaro = tema === 'chiaro' || (tema === 'sistema' && media.matches)
       document.documentElement.dataset.theme = chiaro ? 'light' : 'dark'
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', chiaro ? '#f2f3f5' : '#0e1012')
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', chiaro ? '#f1f3fb' : '#0a0d1a')
     }
     applica()
     media.addEventListener('change', applica)

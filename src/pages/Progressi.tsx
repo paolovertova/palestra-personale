@@ -1,14 +1,15 @@
 import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Award, Flame, Lock, Ruler, Volume2 } from 'lucide-react'
+import { Award, Flame, Ruler, Volume2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Andamento } from '../components/grafici/Andamento'
-import { Barre } from '../components/grafici/Barre'
+import { Colonne } from '../components/grafici/Colonne'
 import { GraficoLinea } from '../components/grafici/Linea'
+import { Medaglione } from '../components/scene/Icone'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
-import { IntestazionePagina } from '../components/ui/IntestazionePagina'
+import { Testata } from '../components/scene/Testata'
 import { Segmentato } from '../components/ui/Segmentato'
 import { kgMassimo, record, serieLavoro } from '../lib/allenamento/calcoli'
 import { dataBreve, daGiorno, giorno, numero, piuGiorni } from '../lib/allenamento/piano'
@@ -18,6 +19,9 @@ import { caricaDati } from '../lib/coach/dati'
 import { leggiCorrezioni } from '../lib/obiettivi/anno'
 import { trovaEsercizio } from '../lib/esercizi/catalogo'
 import { useImpostazioni } from '../store/impostazioni'
+
+/** Cosa c'è scritto su ogni medaglia. */
+const SIGLA: Record<string, string> = { primo: '1°', dieci: '10', cinquanta: '50', record5: '5 PR', record25: '25 PR', corsa1: '1°', '5k': '5K', '10k': '10K', mezza: '21K', '100km': '100', mob10: '10', serie7: '7', serie30: '30' }
 
 type Vista = 'andamento' | 'settimana' | 'palestra' | 'corsa' | 'medaglie'
 
@@ -47,7 +51,8 @@ export default function Progressi() {
 
   return (
     <>
-      <IntestazionePagina
+      <Testata
+        scena="progressi"
         titolo="Progressi"
         sottotitolo="Come stai andando, settimana dopo settimana."
         azioni={
@@ -103,10 +108,10 @@ export default function Progressi() {
           <Card className="lg:col-span-2">
             <h2 className="text-lg font-bold">Piano rispettato, ultime 8 settimane</h2>
             <div className="mt-3">
-              <Barre
+              <Colonne
                 descrizione="Giorni del piano fatti per settimana"
                 massimo={Math.max(1, ...otto.map((s) => s.previsti))}
-                barre={otto.map((s, k) => ({ chiave: s.da, etichetta: k === 7 ? 'Questa' : `Dal ${dataBreve(s.da)}`, valore: s.fatti, testo: `${s.fatti}/${s.previsti}`, dettaglio: `${s.palestra} palestra, ${s.corse} corse, ${s.mobilita} mobilità` }))}
+                barre={otto.map((s, k) => ({ chiave: s.da, breve: k === 7 ? 'ora' : `${daGiorno(s.da).getDate()}/${daGiorno(s.da).getMonth() + 1}`, etichetta: k === 7 ? 'Questa' : `Dal ${dataBreve(s.da)}`, valore: s.fatti, testo: `${s.fatti}/${s.previsti}`, dettaglio: `${s.palestra} palestra, ${s.corse} corse, ${s.mobilita} mobilità` }))}
               />
             </div>
           </Card>
@@ -178,7 +183,7 @@ export default function Progressi() {
             <h2 className="text-lg font-bold">Volume per settimana</h2>
             <p className="text-[13px] text-mut">Chili sollevati in tutto (peso × ripetizioni).</p>
             <div className="mt-3">
-              <Barre descrizione="Volume per settimana" barre={otto.map((s, k) => ({ chiave: s.da, etichetta: k === 7 ? 'Questa' : `Dal ${dataBreve(s.da)}`, valore: s.volume, testo: `${numero(s.volume)} kg` }))} />
+              <Colonne descrizione="Volume per settimana" barre={otto.map((s, k) => ({ chiave: s.da, breve: k === 7 ? 'ora' : `${daGiorno(s.da).getDate()}/${daGiorno(s.da).getMonth() + 1}`, etichetta: k === 7 ? 'Questa' : `Dal ${dataBreve(s.da)}`, valore: s.volume, testo: `${numero(s.volume)} kg` }))} />
             </div>
           </Card>
         </div>
@@ -189,7 +194,7 @@ export default function Progressi() {
           <Card>
             <h2 className="text-lg font-bold">Chilometri per settimana</h2>
             <div className="mt-3">
-              <Barre descrizione="Km per settimana" barre={otto.map((s, k) => ({ chiave: s.da, etichetta: k === 7 ? 'Questa' : `Dal ${dataBreve(s.da)}`, valore: s.km, testo: `${numero(s.km)} km`, colore: 'var(--corsa)' }))} />
+              <Colonne colore="var(--g-corsa)" descrizione="Km per settimana" barre={otto.map((s, k) => ({ chiave: s.da, breve: k === 7 ? 'ora' : `${daGiorno(s.da).getDate()}/${daGiorno(s.da).getMonth() + 1}`, etichetta: k === 7 ? 'Questa' : `Dal ${dataBreve(s.da)}`, valore: s.km, testo: `${numero(s.km)} km`}))} />
             </div>
             <p className="mt-3 text-[15px]">
               In tutto: <b>{numero(Math.round(d.corse.reduce((t, c) => t + c.km, 0) * 10) / 10)} km</b> in {d.corse.length} corse.
@@ -200,11 +205,9 @@ export default function Progressi() {
 
       {vista === 'medaglie' && (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {med.map((m) => (
-            <li key={m.id} className={clsx('grid justify-items-center gap-1.5 rounded-2xl border p-4 text-center', m.presa ? 'border-acc bg-s1' : 'border-line bg-s1 opacity-70')}>
-              <span className={clsx('grid size-14 place-items-center rounded-full', m.presa ? 'bg-acc text-acc-ink' : 'bg-s2 text-mut')}>
-                {m.presa ? <Award className="size-7" aria-hidden="true" /> : <Lock className="size-6" aria-hidden="true" />}
-              </span>
+          {med.map((m, k) => (
+            <li key={m.id} className={clsx('grid content-start justify-items-center gap-1.5 rounded-2xl border p-4 text-center', m.presa ? 'border-[#f5b02e]/35 bg-s1 bg-linear-to-b from-[#f5b02e]/18 to-transparent' : 'border-line bg-s1')}>
+              <Medaglione presa={m.presa} i={k} testo={SIGLA[m.id] ?? '★'} className="mb-1 h-28" />
               <span className="font-semibold">{m.nome}</span>
               <span className="text-[13px] text-mut">{m.descrizione}</span>
               {m.avanzamento && <span className="text-[13px] font-semibold tabular-nums">{m.avanzamento}</span>}

@@ -16,12 +16,14 @@ export function BarraSchede() {
           end={percorso === '/'}
           className={({ isActive }) =>
             clsx(
-              'grid min-h-14 min-w-0 justify-items-center gap-0.5 pt-2 pb-1.5 text-[10px] font-medium tracking-tight sm:text-[11px]',
+              'grid min-h-14 min-w-0 justify-items-center gap-0.5 pt-1.5 pb-1.5 text-[10px] font-medium tracking-tight sm:text-[11px]',
               isActive ? 'text-acct' : 'text-mut',
             )
           }
         >
-          <Icona className="size-[22px]" strokeWidth={1.8} aria-hidden="true" />
+          <span className="grid h-7 w-11 place-items-center rounded-full transition-colors [[aria-current=page]_&]:bg-acc/18">
+            <Icona className="size-[22px]" strokeWidth={1.8} aria-hidden="true" />
+          </span>
           {nome}
         </NavLink>
       ))}

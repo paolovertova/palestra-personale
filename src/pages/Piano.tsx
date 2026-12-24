@@ -3,9 +3,10 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowDown, ArrowUp, CalendarPlus, FileUp, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { IconaGiorno } from '../components/scene/Icone'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
-import { IntestazionePagina } from '../components/ui/IntestazionePagina'
+import { Testata } from '../components/scene/Testata'
 import { Segmentato } from '../components/ui/Segmentato'
 import type { TipoCorsa } from '../db/db'
 import { leggiProgramma, salvaProgramma } from '../lib/allenamento/oggi'
@@ -45,7 +46,7 @@ export default function Piano() {
 
   return (
     <>
-      <IntestazionePagina titolo="Il mio piano" sottotitolo="La tua settimana tipo: tocca un giorno per cambiarlo." />
+      <Testata scena="palestra" titolo="Il mio piano" sottotitolo="La tua settimana tipo: tocca un giorno per cambiarlo." />
 
       <Card className="mb-4 grid grid-cols-1 items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
         <div className="min-w-0">
@@ -60,9 +61,12 @@ export default function Piano() {
       <ol className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {piano.giorni.map((g, i) => (
           <li key={i}>
-            <Card className={clsx('p-0', aperto === i && 'md:col-span-2')}>
+            <Card className={clsx('p-0!', aperto === i && 'md:col-span-2')}>
               <button type="button" aria-expanded={aperto === i} onClick={() => setAperto(aperto === i ? null : i)} className="flex w-full items-center gap-3 p-4 text-left">
-                <span className="w-[86px] shrink-0 font-semibold sm:w-24">{NOMI_GIORNI[i]}</span>
+                <span className="grid w-[72px] shrink-0 justify-items-center gap-1.5 text-[13px] font-semibold text-mut">
+                  <IconaGiorno tipo={g.tipo} className="h-8" />
+                  {NOMI_GIORNI[i]}
+                </span>
                 <span className="min-w-0 flex-1">
                   <span className="line-clamp-2 block font-titolo text-lg leading-snug font-bold">{g.nome}</span>
                   <span className="block truncate text-sm text-mut">{riassunto(g, routine.find((r) => r.id === g.routine)?.nome)}</span>

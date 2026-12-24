@@ -1,8 +1,9 @@
 import clsx from 'clsx'
-import { Moon, Pencil } from 'lucide-react'
+import { Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { db, type Benessere } from '../../db/db'
 import { UMORI } from '../../lib/diario/diario'
+import { Faccia, Luna } from '../scene/Icone'
 import { Bottone } from '../ui/Bottone'
 import { Card } from '../ui/Card'
 import { scoppio } from '../ui/Festa'
@@ -22,10 +23,10 @@ export function CheckIn({ data, attuale }: { data: string; attuale?: Benessere }
   if (!aperto && attuale)
     return (
       <Card className="flex flex-wrap items-center gap-3 py-4">
-        <Moon className="size-5 text-acct" aria-hidden="true" />
-        <p className="min-w-0 flex-1 text-[15px]">
-          {attuale.sonnoOre ? `Dormito ${attuale.sonnoOre.toLocaleString('it-IT')} ore · ` : ''}
-          {UMORI[attuale.umore - 1]}
+        <Faccia umore={attuale.umore} className="size-12 shrink-0" />
+        <p className="min-w-0 flex-1">
+          <span className="block font-titolo text-lg leading-tight font-bold">{UMORI[attuale.umore - 1]}</span>
+          {!!attuale.sonnoOre && <span className="block text-[14px] text-mut">Dormito {attuale.sonnoOre.toLocaleString('it-IT')} ore</span>}
         </p>
         <Bottone piccolo variante="trasparente" onClick={() => setAperto(true)}>
           <Pencil aria-hidden="true" /> Cambia
@@ -37,15 +38,16 @@ export function CheckIn({ data, attuale }: { data: string; attuale?: Benessere }
     <Card>
       <h2 className="text-xl font-bold">Come stai oggi?</h2>
       <div className="mt-4 grid gap-4 md:grid-cols-[auto_minmax(0,1fr)] md:items-end md:gap-6">
-        <div className="grid gap-1.5">
+        <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 rounded-2xl bg-linear-to-br from-[#0c1233] to-[#3a357c] p-4 text-white">
+          <Luna ore={ore} className="row-span-2 size-20" />
           <span className="text-sm font-semibold" id="ore-sonno">
             Quanto hai dormito
           </span>
-          <span className="flex items-center gap-2" role="group" aria-labelledby="ore-sonno">
+          <span className="flex items-center gap-2 [&>button]:border-white/20 [&>button]:bg-white/12 [&>button]:px-4 [&>button]:text-white" role="group" aria-labelledby="ore-sonno">
             <Bottone aria-label="Mezz’ora in meno" onClick={() => imposta({ sonnoOre: Math.max(0, ore - 0.5) })}>
               −
             </Bottone>
-            <span className="min-w-20 text-center font-titolo text-2xl font-bold tabular-nums">{ore.toLocaleString('it-IT')} h</span>
+            <span className="min-w-16 flex-1 text-center font-titolo text-2xl font-bold tabular-nums">{ore.toLocaleString('it-IT')} h</span>
             <Bottone aria-label="Mezz’ora in più" onClick={() => imposta({ sonnoOre: Math.min(14, ore + 0.5) })}>
               +
             </Bottone>
@@ -60,8 +62,9 @@ export function CheckIn({ data, attuale }: { data: string; attuale?: Benessere }
                 type="button"
                 aria-pressed={b.umore === i + 1}
                 onClick={() => imposta({ umore: i + 1 })}
-                className={clsx('min-h-11 rounded-xl px-1 text-[13px] leading-tight font-medium', b.umore === i + 1 ? 'bg-acc text-acc-ink' : 'bg-s2 text-mut hover:text-ink')}
+                className={clsx('grid justify-items-center gap-1 rounded-2xl py-2 text-[12px] leading-tight font-medium transition-[background-color,color]', b.umore === i + 1 ? 'bg-s2 font-semibold text-ink' : 'text-mut hover:text-ink')}
               >
+                <Faccia umore={i + 1} className={clsx('size-11 transition-[scale,opacity,filter] duration-200', b.umore === i + 1 ? 'scale-112' : 'opacity-55 saturate-50')} />
                 {v}
               </button>
             ))}

@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { ListaIntegratori } from '../components/oggi/ListaIntegratori'
 import { Bottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
-import { IntestazionePagina } from '../components/ui/IntestazionePagina'
+import { Testata } from '../components/scene/Testata'
 import { daGiorno, giorno, NOMI_GIORNI, giornoSettimana, piuGiorni } from '../lib/allenamento/piano'
 import { leggiIntegratori, nuovoId, salvaIntegratori, tuttiIPresi } from '../lib/diario/diario'
 
@@ -20,7 +20,7 @@ export default function Integratori() {
 
   return (
     <>
-      <IntestazionePagina titolo="Integratori" sottotitolo="Tocca quando lo prendi." />
+      <Testata scena="integratori" titolo="Integratori" sottotitolo="Tocca quando lo prendi." />
       <div className="grid gap-4">
         <Card>
           <h2 className="mb-3 text-xl font-bold">Oggi</h2>
@@ -39,7 +39,9 @@ export default function Integratori() {
                     </th>
                     {giorni.map((d) => (
                       <th key={d} className="pb-2 text-center font-medium text-mut">
-                        {NOMI_GIORNI[giornoSettimana(daGiorno(d))].slice(0, 3)}
+                        <abbr title={NOMI_GIORNI[giornoSettimana(daGiorno(d))]} className="no-underline">
+                          {NOMI_GIORNI[giornoSettimana(daGiorno(d))].slice(0, 1)}
+                        </abbr>
                       </th>
                     ))}
                   </tr>
@@ -55,7 +57,7 @@ export default function Integratori() {
                         const preso = info.presi[d]?.includes(x.id)
                         return (
                           <td key={d} className="text-center">
-                            <span className={clsx('inline-block size-3.5 rounded-full', preso ? 'bg-acc' : 'bg-s3')} aria-label={preso ? 'preso' : 'non preso'} />
+                            <span className={clsx('inline-block h-6 w-3 rotate-20 rounded-full', preso ? 'bg-linear-to-b from-[#8b6cf5] from-50% to-[#ddd2ff] to-50%' : 'bg-s3')} aria-label={preso ? 'preso' : 'non preso'} />
                           </td>
                         )
                       })}

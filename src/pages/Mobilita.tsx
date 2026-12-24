@@ -8,7 +8,7 @@ import { Figura } from '../components/figure/Figura'
 import { Bottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
 import { Finestra } from '../components/ui/Finestra'
-import { IntestazionePagina } from '../components/ui/IntestazionePagina'
+import { Testata } from '../components/scene/Testata'
 import { Segmentato } from '../components/ui/Segmentato'
 import { db, type EsercizioPersonale } from '../db/db'
 import { giorno, lunediDi } from '../lib/allenamento/piano'
@@ -41,7 +41,7 @@ export default function Mobilita() {
 
   return (
     <>
-      <IntestazionePagina titolo="Mobilità e stretching" sottotitolo={`Questa settimana: ${settimana} ${settimana === 1 ? 'routine fatta' : 'routine fatte'}.`} />
+      <Testata scena="mobilita" titolo="Mobilità e stretching" sottotitolo={`Questa settimana: ${settimana} ${settimana === 1 ? 'routine fatta' : 'routine fatte'}.`} />
 
       <Card className="mb-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
