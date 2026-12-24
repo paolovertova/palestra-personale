@@ -1,7 +1,7 @@
 import { db, leggiMeta, scriviMeta, type Benessere } from '../../db/db'
 import { programmaDi, settimanaProgramma, type ProgrammaAttivo, type SedutaProgramma } from '../corsa/corsa'
 import { trovaEsercizio } from '../esercizi/catalogo'
-import { daGiorno, fonteDelGiorno, RIPOSO, type Piano } from './piano'
+import { daGiorno, fonteDelGiorno, giorniDi, RIPOSO, type Piano } from './piano'
 
 export const leggiProgramma = () => leggiMeta<ProgrammaAttivo | null>('programma-corsa', null)
 export const salvaProgramma = (p: ProgrammaAttivo | null) => scriviMeta('programma-corsa', p)
@@ -16,8 +16,9 @@ export function corsaDelProgramma(piano: Piano, data: string, attivo: ProgrammaA
   if (n === null) return null
   // con un cambio, vale la corsa del giorno da cui arriva (es. la lunga del venerdì fatta giovedì)
   const gi = fonteDelGiorno(piano, data)
-  if (gi === RIPOSO || piano.giorni[gi].tipo !== 'corsa') return null
-  const indice = piano.giorni.slice(0, gi).filter((g) => g.tipo === 'corsa').length
+  const giorni = giorniDi(piano, data)
+  if (gi === RIPOSO || giorni[gi].tipo !== 'corsa') return null
+  const indice = giorni.slice(0, gi).filter((g) => g.tipo === 'corsa').length
   const seduta = p.settimane[n][indice]
   return seduta ? { seduta, settimana: n + 1, totale: p.settimane.length, nome: p.nome } : null
 }

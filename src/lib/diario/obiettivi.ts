@@ -1,4 +1,5 @@
 import { pianoRispettato } from './pianoCibo'
+import { passiTesto } from './passi'
 import { giorno, giornoDelPiano, pausaDi } from '../allenamento/piano'
 import { settimanaDi } from '../allenamento/scambi'
 import { fattoIl, type Dati } from '../coach/analisi'
@@ -32,6 +33,10 @@ export function obiettiviDelGiorno(d: Dati, data = giorno(d.oggi)): Obiettivo[] 
     fatto: g.tipo === 'riposo' || f.fatto,
   })
   r.push({ id: 'umore', testo: 'Segna come stai', fatto: d.benessere.some((b) => b.id === data) })
+  if (d.obiettivoPassi) {
+    const n = d.passi?.[data] ?? 0
+    r.push({ id: 'passi', testo: `Fai ${passiTesto(d.obiettivoPassi)} passi`, fatto: n >= d.obiettivoPassi, dettaglio: passiTesto(n) })
+  }
   // il piano alimentare conta solo dai giorni in cui c'è (parte lunedì 21 dicembre)
   const cibo = pianoRispettato(d.pianoCibo, d.ciboFatti, data)
   if (cibo) r.push({ id: 'cibo', testo: 'Rispetta il piano alimentare', fatto: cibo.fatti >= cibo.totale, dettaglio: `${cibo.fatti} di ${cibo.totale}` })

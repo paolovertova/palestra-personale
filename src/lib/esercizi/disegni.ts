@@ -15,7 +15,7 @@ const CON_DISEGNO = new Set<string>([
 ])
 
 /** Esercizi che usano il disegno di un altro (stesso movimento) */
-const STESSO_DISEGNO: Record<string, string> = { 'trazioni-zavorrate': 'trazioni', 'dip-zavorrati': 'dip' }
+const STESSO_DISEGNO: Record<string, string> = { 'panca-manubri': 'panca-inclinata', 'trazioni-zavorrate': 'trazioni', 'dip-zavorrati': 'dip' }
 const disegnoDi = (id: string) => STESSO_DISEGNO[id] ?? id
 
 /** Esercizi con un solo disegno (solo <id>-b.svg) */

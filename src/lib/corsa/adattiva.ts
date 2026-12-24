@@ -27,12 +27,14 @@ const quarto = (km: number) => Math.round(km * 4) / 4
 /**
  * Quanti km fare oggi, partendo dall'ultima corsa dello stesso tipo: si sale piano, 250 m in più ogni settimana.
  * Se l'ultima volta è stata dura si resta uguali. Senza corse precedenti vale il piano.
+ * Con «dal» si riparte dai km del piano: le corse (e le scelte) di prima non contano.
  */
-export function kmDiOggi(tipo: TipoCorsa, data: string, corse: Corsa[], dalPiano: number, scelta?: KmScelti | null): { km: number; perche: string } {
+export function kmDiOggi(tipo: TipoCorsa, data: string, corse: Corsa[], dalPiano: number, scelta?: KmScelti | null, dal = ''): { km: number; perche: string } {
   // i km decisi da te valgono fino alla prima corsa fatta da quel giorno in poi
-  if (scelta && scelta.data <= data && !corse.some((c) => c.data >= scelta.data && c.data < data)) return { km: scelta.km, perche: 'Decisi da te.' }
-  const stesse = corse.filter((c) => c.data < data && (c.tipo === tipo || (tipo !== 'lunga' && c.tipo !== 'lunga'))).sort((a, b) => b.data.localeCompare(a.data))
+  if (scelta && scelta.data >= dal && scelta.data <= data && !corse.some((c) => c.data >= scelta.data && c.data < data)) return { km: scelta.km, perche: 'Decisi da te.' }
+  const stesse = corse.filter((c) => c.data >= dal && c.data < data && (c.tipo === tipo || (![tipo, c.tipo].includes('lunga') && ![tipo, c.tipo].includes('ripetute')))).sort((a, b) => b.data.localeCompare(a.data))
   const ultima = stesse[0]
+  if (!ultima && dal) return { km: dalPiano, perche: 'Si riparte da qui, poi si sale piano.' }
   if (!ultima) {
     // la prima lunga: 250 m più dell'ultima corsa fatta
     const qualsiasi = corse.filter((c) => c.data < data).sort((a, b) => b.data.localeCompare(a.data))[0]

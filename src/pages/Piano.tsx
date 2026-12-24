@@ -288,7 +288,7 @@ function EditorGiorno({ g, onCambia, routine }: { g: GiornoPiano; onCambia: (g: 
               ))}
             </select>
           </label>
-          <CampoNumero etichetta="Chilometri" valore={g.corsa?.km ?? 5} min={1} max={50} onCambia={(km) => onCambia({ ...g, corsa: { tipo: g.corsa?.tipo ?? 'facile', km } })} />
+          <CampoNumero etichetta="Chilometri" valore={g.corsa?.km ?? 5} min={1} max={50} onCambia={(km) => onCambia({ ...g, corsa: { ...g.corsa, tipo: g.corsa?.tipo ?? 'facile', km } })} />
           <p className="text-[13px] text-mut sm:col-span-2">Se hai un programma di corsa attivo, la seduta del programma prende il posto di questa.</p>
         </div>
       )}

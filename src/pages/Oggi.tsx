@@ -195,6 +195,7 @@ function Giorno({ data, g, piano, settimana }: { data: string; g: GiornoPiano; p
       <Annulla piano={piano} />
       <ScambioVeloce data={data} piano={piano} settimana={settimana} />
       {cambia && <CambiaGiorno data={data} piano={piano} settimana={settimana} onChiudi={() => setCambia(false)} />}
+      {g.tipo === 'palestra' && <Riserva data={data} piano={piano} />}
       {g.tipo === 'palestra' && <GiornoPalestra data={data} g={g} />}
       {g.tipo === 'palestra' && <AggiuntaDelGiorno data={data} piano={piano} />}
       {g.tipo === 'corsa' && <GiornoCorsa data={data} g={g} />}
@@ -454,6 +455,22 @@ function CambiaGiorno({ data, piano, settimana, onChiudi }: { data: string; pian
   )
 }
 
+/** L'allenamento di riserva di una data (es. palestra chiusa): un tocco e prende il posto di quello normale. */
+function Riserva({ data, piano }: { data: string; piano: Piano }) {
+  const r = piano.alternative?.[data]
+  if (!r) return null
+  return (
+    <Card className="mb-3 grid gap-2">
+      <p className="font-semibold">{r.attiva ? 'Stai usando l’alternativa senza palestra' : 'Palestra chiusa?'}</p>
+      <p className="text-[15px] text-mut">{r.esercizi.map((v) => `${trovaEsercizio(v.esercizio)?.nome ?? v.esercizio} ${v.serie} × ${v.rip}${trovaEsercizio(v.esercizio)?.aTempo ? ' s' : ''}`).join(' · ')}</p>
+      {r.nota && <p className="text-[15px] text-mut">{r.nota}</p>}
+      <Bottone className="justify-self-start" onClick={() => void salvaPiano({ ...piano, alternative: { ...piano.alternative, [data]: { ...r, attiva: !r.attiva } } })}>
+        {r.attiva ? 'La palestra è aperta: torna al piano' : 'Fai questo al suo posto'}
+      </Bottone>
+    </Card>
+  )
+}
+
 function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
   const info = useLiveQuery(async () => {
     const [sedute, storico, leggera, b, foto, mob] = await Promise.all([
@@ -609,11 +626,11 @@ function GiornoCorsa({ data, g }: { data: string; g: GiornoPiano }) {
     ])
     return {
       corse,
-      adatta: kmDiOggi(g.corsa?.tipo ?? 'facile', data, tutte, g.corsa?.km ?? 3, scelta),
+      adatta: kmDiOggi(g.corsa?.tipo ?? 'facile', data, tutte, g.corsa?.km ?? 3, scelta, g.corsa?.dal),
       prog: corsaDelProgramma(piano, data, prog),
       mob: mob.filter((m) => m.data === data).map((m) => m.routine),
     }
-  }, [data, g.corsa?.tipo, g.corsa?.km])
+  }, [data, g.corsa?.tipo, g.corsa?.km, g.corsa?.dal])
   if (!info) return null
   const fatta = info.corse[0]
   const dimmi = (x: Sensazione) => fatta && void db.corse.update(fatta.id, { sensazione: x, fatica: FATICA_DI[x] })
@@ -634,6 +651,11 @@ function GiornoCorsa({ data, g }: { data: string; g: GiornoPiano }) {
                 </p>
                 <p className="font-titolo text-xl font-bold">{info.prog.seduta.testo}</p>
               </>
+            ) : g.corsa?.tipo === 'ripetute' && g.corsa.testo ? (
+              <>
+                <p className="text-[13px] text-mut">Ripetute · {numero(g.corsa.km)} km in tutto</p>
+                <p className="font-titolo text-lg font-bold">{g.corsa.testo}</p>
+              </>
             ) : (
               <>
                 <p className="text-[13px] text-mut">{NOMI_CORSA[g.corsa?.tipo ?? 'facile']}</p>
@@ -651,7 +673,7 @@ function GiornoCorsa({ data, g }: { data: string; g: GiornoPiano }) {
                   )}
                 </div>
                 <p className="mt-1 text-[15px] text-mut">{info.adatta.perche}</p>
-                <p className="mt-1 text-[15px] text-mut">Ritmo in cui riesci a parlare: se hai il fiatone, rallenta.</p>
+                <p className="mt-1 text-[15px] text-mut">{g.corsa?.testo ?? 'Ritmo in cui riesci a parlare: se hai il fiatone, rallenta.'}</p>
               </>
             )}
           </div>

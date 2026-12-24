@@ -20,7 +20,8 @@ export interface GiornoPiano {
   tipo: TipoGiorno
   nome: string
   esercizi: VocePiano[]
-  corsa?: { tipo: TipoCorsa; km: number }
+  /** `testo` = come si fa (es. le ripetute); `dal` = i km ripartono da qui, senza contare le corse di prima. */
+  corsa?: { tipo: TipoCorsa; km: number; testo?: string; dal?: string }
   /** Routine di mobilità o stretching del giorno (id di routinePronte o personale). */
   routine?: string
 }
@@ -38,6 +39,10 @@ export interface Piano {
   aggiunte?: Record<string, Aggiunta[]>
   /** Il nome della pausa nei giorni messi a riposo per un motivo (es. «Pausa festività»): data → nome. */
   pause?: Record<string, string>
+  /** La settimana tipo di prima: vale ancora per guardare i giorni prima di «al». */
+  prima?: { al: string; giorni: GiornoPiano[] }
+  /** Un allenamento di riserva per una data (es. palestra chiusa): vale quando è attivo. */
+  alternative?: Record<string, { nome: string; esercizi: VocePiano[]; nota?: string; attiva: boolean }>
 }
 
 /** Un esercizio in più per una data: `dopo` = dopo quale esercizio del giorno (indice), se no in fondo. */
@@ -53,6 +58,9 @@ const GIORNO_RIPOSO: GiornoPiano = {
 /** Quale giorno del piano si fa in una data (7 = riposo), tenendo conto dei cambi. */
 export const fonteDelGiorno = (piano: Piano, data: string): number => piano.cambi?.[data] ?? giornoSettimana(daGiorno(data))
 
+/** La settimana tipo che vale in una data (prima dell'ultimo cambio di fase c'era quella vecchia). */
+export const giorniDi = (piano: Piano, data: string): GiornoPiano[] => (piano.prima && data < piano.prima.al ? piano.prima.giorni : piano.giorni)
+
 /** Il nome della pausa di una data (es. «Pausa festività»), solo se quel giorno è ancora a riposo. */
 export const pausaDi = (piano: Piano, data: string): string | undefined => (fonteDelGiorno(piano, data) === RIPOSO ? piano.pause?.[data] : undefined)
 
@@ -60,7 +68,9 @@ export const pausaDi = (piano: Piano, data: string): string | undefined => (font
 export function giornoDelPiano(piano: Piano, data: string): GiornoPiano {
   const f = fonteDelGiorno(piano, data)
   const pausa = pausaDi(piano, data)
-  const g = f === RIPOSO ? (pausa ? { ...GIORNO_RIPOSO, nome: pausa } : GIORNO_RIPOSO) : piano.giorni[f]
+  const g = f === RIPOSO ? (pausa ? { ...GIORNO_RIPOSO, nome: pausa } : GIORNO_RIPOSO) : giorniDi(piano, data)[f]
+  const riserva = piano.alternative?.[data]
+  if (riserva?.attiva && g.tipo === 'palestra') return { ...g, nome: riserva.nome, esercizi: riserva.esercizi }
   const extra = piano.aggiunte?.[data]
   if (!extra?.length || g.tipo !== 'palestra') return g
   const esercizi: VocePiano[] = [...g.esercizi]
@@ -160,11 +170,8 @@ export const PIANO_INIZIALE: Piano = {
 export async function leggiPiano(): Promise<Piano> {
   const p = await leggiMeta<Piano>('piano', PIANO_INIZIALE)
   if (!p.prossimo || p.prossimo.dal > giorno()) return p
-  const nuovo: Piano = {
-    giorni: p.prossimo.giorni,
-    ...(p.cambi ? { cambi: p.cambi } : {}),
-    ...(p.pause ? { pause: p.pause } : {}),
-  }
+  const { prossimo, ...resto } = p
+  const nuovo: Piano = { ...resto, giorni: prossimo.giorni, prima: { al: prossimo.dal, giorni: p.giorni } }
   // fuori dalla lettura in corso (le letture «dal vivo» non possono scrivere)
   setTimeout(() => void salvaPiano(nuovo), 0)
   return nuovo
