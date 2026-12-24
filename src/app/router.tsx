@@ -15,6 +15,7 @@ const Corsa = lazy(() => import('../pages/Corsa'))
 const Mobilita = lazy(() => import('../pages/Mobilita'))
 const RoutineGuidata = lazy(() => import('../pages/RoutineGuidata'))
 const Progressi = lazy(() => import('../pages/Progressi'))
+const Obiettivi2027 = lazy(() => import('../pages/Obiettivi2027'))
 const Corpo = lazy(() => import('../pages/Corpo'))
 const Coach = lazy(() => import('../pages/Coach'))
 const Impostazioni = lazy(() => import('../pages/Impostazioni'))
@@ -42,6 +43,7 @@ export const router = createHashRouter([
       { path: 'mobilita', element: attesa(<Mobilita />) },
       { path: 'mobilita/:id', element: attesa(<RoutineGuidata />) },
       { path: 'progressi', element: attesa(<Progressi />) },
+      { path: 'obiettivi', element: attesa(<Obiettivi2027 />) },
       { path: 'corpo', element: attesa(<Corpo />) },
       { path: 'coach', element: attesa(<Coach />) },
       { path: 'cibo', element: attesa(<Cibo />) },

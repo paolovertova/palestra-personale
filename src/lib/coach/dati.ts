@@ -1,5 +1,6 @@
 import { leggiPianoCibo, pianoCiboTesto, pianoRispettato, tuttiIFatti } from '../diario/pianoCibo'
 import { leggiObiettivoPassi, passiTesto, tuttiIPassi } from '../diario/passi'
+import { CICLO, inScarico, leggiScarichiSaltati, settimanaCiclo } from '../allenamento/scarico'
 import { db } from '../../db/db'
 import { leggiIntegratori, PASTI, UMORI, tuttiIPasti, tuttiIPresi } from '../diario/diario'
 import { kgMassimo, record } from '../allenamento/calcoli'
@@ -21,7 +22,7 @@ export async function segnaMobilita(routine: string, data = giorno()) {
 }
 
 export async function caricaDati(oggi = new Date()): Promise<Dati> {
-  const [sedute, corse, misure, benessere, piano, mobilita, pasti, integratori, presi, pianoCibo, ciboFatti, passi, obiettivoPassi] = await Promise.all([
+  const [sedute, corse, misure, benessere, piano, mobilita, pasti, integratori, presi, pianoCibo, ciboFatti, passi, obiettivoPassi, scarichiSaltati] = await Promise.all([
     db.sedute.toArray(),
     db.corse.toArray(),
     db.misure.toArray(),
@@ -35,8 +36,9 @@ export async function caricaDati(oggi = new Date()): Promise<Dati> {
     tuttiIFatti(),
     tuttiIPassi(),
     leggiObiettivoPassi(),
+    leggiScarichiSaltati(),
   ])
-  return { sedute, corse, misure, benessere, piano, mobilita, oggi, pasti, integratori, presi, pianoCibo, ciboFatti, passi, obiettivoPassi }
+  return { sedute, corse, misure, benessere, piano, mobilita, oggi, pasti, integratori, presi, pianoCibo, ciboFatti, passi, obiettivoPassi, scarichiSaltati }
 }
 
 /** I dati della persona in testo, per il coach con l'intelligenza artificiale. */
@@ -112,6 +114,8 @@ export function profiloTesto(d: Dati, nome: string, eta?: number): string {
   }
   const passi = Object.entries(d.passi ?? {}).filter(([g]) => g >= giorno(piuGiorni(d.oggi, -6))).sort()
   if (passi.length) r.push(`Passi (obiettivo ${passiTesto(d.obiettivoPassi ?? 0)} al giorno): ${passi.map(([g, n]) => `${g}: ${passiTesto(n)}`).join(', ')}.`)
+  const ciclo = settimanaCiclo(giorno(d.oggi))
+  if (ciclo) r.push(inScarico(giorno(d.oggi), d.scarichiSaltati) ? 'Questa è la settimana di scarico: pesi all’85%, una serie in meno, corse più corte.' : `Settimana ${ciclo} di ${CICLO} del ciclo (la ${CICLO} è di scarico).`)
   const s = settimana(d, d.oggi)
   r.push(`Questa settimana: ${s.fatti} allenamenti su ${s.previsti} previsti finora, ${numero(s.km)} km di corsa, ${s.mobilita} routine di mobilità.`)
   r.push(`Giorni di fila rispettando il piano: ${serieDiGiorni(d)}. Routine di stretching e mobilità in tutto: ${d.mobilita.length}.`)

@@ -223,3 +223,23 @@ h3 {
   .moneta-3d { animation: moneta-calma 1.2s ease forwards; }
   .festa-testo, .spunta, .riga-presa { animation: none; }
 }
+
+/* La pagina degli obiettivi e i grafici: il tracciato si disegna, le stelle brillano, la bandiera sventola */
+.disegna { stroke-dasharray: 1; animation: disegna 1.4s cubic-bezier(0.3, 0.7, 0.2, 1) both; }
+@keyframes disegna { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.sfuma { animation: sfuma 0.9s 0.35s ease both; }
+@keyframes sfuma { from { opacity: 0; } }
+.stella { animation: stella 4s ease-in-out infinite; }
+@keyframes stella { 0%, 100% { opacity: 0.85; } 50% { opacity: 0.25; } }
+.bandiera { animation: bandiera 3.2s ease-in-out infinite; }
+@keyframes bandiera { 0%, 100% { transform: skewY(0deg); } 50% { transform: skewY(7deg); } }
+.impulso { animation: impulso 2.2s ease-out infinite; }
+@keyframes impulso { 0% { transform: scale(1); opacity: 0.75; } 100% { transform: scale(2.9); opacity: 0; } }
+.impulso-lieve { animation: stella 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .disegna, .sfuma, .stella, .bandiera, .impulso, .impulso-lieve { animation: none; }
+}
+
+/* Colori dei grafici, scelti per tema e controllati anche per chi distingue male i colori */
+:root, [data-theme='dark'] { --g-forza: #3a9fe0; --g-corsa: #e8703a; --g-peso: #9a7af0; --g-costanza: #22a97a; }
+[data-theme='light'] { --g-forza: #0a6aa8; --g-corsa: #d9480f; --g-peso: #7c3aed; --g-costanza: #0f8a5f; }

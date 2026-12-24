@@ -1,4 +1,5 @@
 import { consiglioCarico } from '../allenamento/calcoli'
+import { senzaScarico } from '../allenamento/scarico'
 import { giornoSettimana, NOMI_GIORNI } from '../allenamento/piano'
 import { cercaEsercizi, trovaEsercizio } from '../esercizi/catalogo'
 import { tuttiIMovimenti } from '../mobilita/movimenti'
@@ -39,7 +40,7 @@ export function rispondi(d: Dati, domanda: IdDomanda | string): string {
           .map((v) => {
             const e = trovaEsercizio(v.esercizio)
             if (!e) return ''
-            const c = consiglioCarico(e, v, d.sedute.filter((s) => s.esercizio === v.esercizio))
+            const c = consiglioCarico(e, v, senzaScarico(d.sedute, d.scarichiSaltati ?? []).filter((s) => s.esercizio === v.esercizio))
             return `• ${e.nome}: ${v.serie}×${c.rip}${c.kg ? ` a ${c.kg.toLocaleString('it-IT')} kg` : ''}. ${c.testo}`
           })
           .filter(Boolean)

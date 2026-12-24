@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Award, Flame, Lock, Ruler, Volume2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { Andamento } from '../components/grafici/Andamento'
 import { Barre } from '../components/grafici/Barre'
 import { GraficoLinea } from '../components/grafici/Linea'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
@@ -14,16 +15,17 @@ import { dataBreve, daGiorno, giorno, numero, piuGiorni } from '../lib/allenamen
 import { parla } from '../lib/assistente/voce'
 import { medaglie, puntiForti, resoconto, serieDiGiorni, settimana } from '../lib/coach/analisi'
 import { caricaDati } from '../lib/coach/dati'
-import { formatoRitmo, ritmo } from '../lib/corsa/corsa'
+import { leggiCorrezioni } from '../lib/obiettivi/anno'
 import { trovaEsercizio } from '../lib/esercizi/catalogo'
 import { useImpostazioni } from '../store/impostazioni'
 
-type Vista = 'settimana' | 'palestra' | 'corsa' | 'medaglie'
+type Vista = 'andamento' | 'settimana' | 'palestra' | 'corsa' | 'medaglie'
 
 export default function Progressi() {
   const d = useLiveQuery(() => caricaDati(), [])
+  const correzioni = useLiveQuery(leggiCorrezioni, [])
   const voce = useImpostazioni((s) => s.voce)
-  const [vista, setVista] = useState<Vista>('settimana')
+  const [vista, setVista] = useState<Vista>('andamento')
   const [scelto, setScelto] = useState('')
   if (!d) return null
 
@@ -41,7 +43,6 @@ export default function Progressi() {
   const esercizi = [...conteggio.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id)
   const es = scelto || esercizi[0] || ''
   const storico = d.sedute.filter((s) => s.esercizio === es && serieLavoro(s).length).sort((a, b) => a.data.localeCompare(b.data))
-  const corseOrd = [...d.corse].sort((a, b) => a.data.localeCompare(b.data)).filter((c) => c.km > 0)
   const med = medaglie(d)
 
   return (
@@ -61,12 +62,13 @@ export default function Progressi() {
         <Numero titolo="Km questa settimana" valore={numero(ora.km)} confronto={ora.km - prima.km} unita="km" />
         <Numero titolo="Medaglie" valore={`${med.filter((m) => m.presa).length}/${med.length}`} icona={<Award className="size-5 text-acct" aria-hidden="true" />} />
       </div>
-      <div className="mb-4 overflow-x-auto">
+      <div className="-mx-4 mb-4 overflow-x-auto px-4 [scrollbar-width:none] [&>div]:flex-nowrap [&_button]:shrink-0">
         <Segmentato
           etichetta="Cosa vedere"
           valore={vista}
           onCambia={setVista}
           opzioni={[
+            { valore: 'andamento', etichetta: 'Andamento' },
             { valore: 'settimana', etichetta: 'Resoconto' },
             { valore: 'palestra', etichetta: 'Palestra' },
             { valore: 'corsa', etichetta: 'Corsa' },
@@ -75,6 +77,7 @@ export default function Progressi() {
         />
       </div>
 
+      {vista === 'andamento' && <Andamento d={d} correzioni={correzioni ?? {}} />}
       {vista === 'settimana' && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Card>
@@ -183,23 +186,6 @@ export default function Progressi() {
 
       {vista === 'corsa' && (
         <div className="grid gap-4">
-          <Card>
-            <h2 className="text-lg font-bold">Ritmo medio delle corse</h2>
-            <p className="text-[13px] text-mut">Più in basso = più veloce.</p>
-            {corseOrd.length >= 2 ? (
-              <div className="mt-3">
-                <GraficoLinea
-                  conPunti
-                  colore="var(--corsa)"
-                  descrizione="Ritmo delle corse in minuti al chilometro"
-                  formattaY={(v) => formatoRitmo(v)}
-                  punti={corseOrd.map((c) => ({ x: daGiorno(c.data).getTime(), y: ritmo(c), etichetta: `${dataBreve(c.data)}: ${numero(c.km)} km a ${formatoRitmo(ritmo(c))} /km` }))}
-                />
-              </div>
-            ) : (
-              <p className="mt-2 text-mut">Servono almeno due corse.</p>
-            )}
-          </Card>
           <Card>
             <h2 className="text-lg font-bold">Chilometri per settimana</h2>
             <div className="mt-3">

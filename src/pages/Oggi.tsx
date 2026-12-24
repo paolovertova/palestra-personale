@@ -18,7 +18,7 @@ import { Card } from '../components/ui/Card'
 import { scoppio } from '../components/ui/Festa'
 import { db, type Sensazione } from '../db/db'
 import { consiglioCarico, serieLavoro } from '../lib/allenamento/calcoli'
-import { avvisoDolore, corsaDelProgramma, impostaLeggera, leggiLeggera, leggiProgramma } from '../lib/allenamento/oggi'
+import { avvisoDolore, corsaDelProgramma, impostaLeggera, leggiProgramma } from '../lib/allenamento/oggi'
 import {
   conAggiunta,
   conCambio,
@@ -43,6 +43,9 @@ import {
 import { fattoIl, serieDiGiorni } from '../lib/coach/analisi'
 import { caricaDati, leggiMobilita } from '../lib/coach/dati'
 import { formatoRitmo, NOMI_CORSA, ritmo } from '../lib/corsa/corsa'
+import { inScarico, leggiAlleggerito, leggiScarichiSaltati, senzaScarico } from '../lib/allenamento/scarico'
+import { Invito } from '../components/obiettivi/Invito'
+import { Scarico } from '../components/oggi/Scarico'
 import { FATICA_DI, kmDiOggi, leggiKmScelti, MINIMO, PASSO, salvaKmScelti, sensazioneDi } from '../lib/corsa/adattiva'
 import { cercaEsercizi, trovaEsercizio } from '../lib/esercizi/catalogo'
 import { dopoStessoGruppo } from '../lib/allenamento/aggiunte'
@@ -96,6 +99,7 @@ export default function Oggi() {
       </header>
 
       <div className="grid gap-4">
+        {dati && <Invito d={dati.d} />}
         {impegni && impegni.length > 0 && (
           <Card>
             <div className="mb-3 flex items-center justify-between gap-2">
@@ -159,7 +163,7 @@ export default function Oggi() {
         )}
 
         {dati && <Giorno data={scelto} g={giornoDelPiano(dati.d.piano, scelto)} piano={dati.d.piano} settimana={settimana} />}
-
+        <Scarico data={scelto} />
       </div>
     </>
   )
@@ -473,18 +477,19 @@ function Riserva({ data, piano }: { data: string; piano: Piano }) {
 
 function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
   const info = useLiveQuery(async () => {
-    const [sedute, storico, leggera, b, foto, mob] = await Promise.all([
+    const [sedute, storico, leggera, b, foto, mob, saltati] = await Promise.all([
       db.sedute.where('data').equals(data).toArray(),
       db.sedute
         .where('esercizio')
         .anyOf(g.esercizi.map((v) => v.esercizio))
         .toArray(),
-      leggiLeggera(data),
+      leggiAlleggerito(data),
       db.benessere.get(data),
       db.foto.where('tipo').equals('esercizio').toArray(),
       leggiMobilita(),
+      leggiScarichiSaltati(),
     ])
-    return { sedute, storico, leggera, b, foto, mob: mob.filter((m) => m.data === data).map((m) => m.routine) }
+    return { sedute, storico: senzaScarico(storico, saltati), leggera, b, foto, mob: mob.filter((m) => m.data === data).map((m) => m.routine) }
   }, [data, g])
   const livello = useImpostazioni((s) => s.livelloMobilita)
   if (!info) return null
@@ -494,8 +499,9 @@ function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
 
   return (
     <div className="grid gap-3">
-      {info.leggera && (
-        <Card className={clsx('flex flex-wrap items-center gap-3 py-4', info.leggera && 'border-acc')}>
+      {info.leggera === 'scarico' && <p className="text-[15px] text-mut">Settimana di scarico: pesi all’85% e una serie in meno, già calcolati qui sotto.</p>}
+      {info.leggera === true && (
+        <Card className="flex flex-wrap items-center gap-3 border-acc py-4">
           <TriangleAlert className="size-5 text-corsa" aria-hidden="true" />
           <p className="min-w-0 flex-1 text-[15px]">Giornata leggera attiva: pesi al 85% e una serie in meno.</p>
           <button type="button" onClick={() => void impostaLeggera(data, false)} className={classiBottone('normale', true)}>
@@ -616,17 +622,19 @@ function Cyclette({ data }: { data: string }) {
 function GiornoCorsa({ data, g }: { data: string; g: GiornoPiano }) {
   const livello = useImpostazioni((s) => s.livelloMobilita)
   const info = useLiveQuery(async () => {
-    const [corse, piano, prog, mob, tutte, scelta] = await Promise.all([
+    const [corse, piano, prog, mob, tutte, scelta, saltati] = await Promise.all([
       db.corse.where('data').equals(data).toArray(),
       leggiPiano(),
       leggiProgramma(),
       leggiMobilita(),
       db.corse.where('data').below(data).toArray(),
       leggiKmScelti(),
+      leggiScarichiSaltati(),
     ])
     return {
       corse,
-      adatta: kmDiOggi(g.corsa?.tipo ?? 'facile', data, tutte, g.corsa?.km ?? 3, scelta, g.corsa?.dal),
+      adatta: kmDiOggi(g.corsa?.tipo ?? 'facile', data, tutte, g.corsa?.km ?? 3, scelta, g.corsa?.dal, (x) => inScarico(x, saltati)),
+      scarico: inScarico(data, saltati),
       prog: corsaDelProgramma(piano, data, prog),
       mob: mob.filter((m) => m.data === data).map((m) => m.routine),
     }
@@ -653,8 +661,9 @@ function GiornoCorsa({ data, g }: { data: string; g: GiornoPiano }) {
               </>
             ) : g.corsa?.tipo === 'ripetute' && g.corsa.testo ? (
               <>
-                <p className="text-[13px] text-mut">Ripetute · {numero(g.corsa.km)} km in tutto</p>
+                <p className="text-[13px] text-mut">Ripetute · {numero(info.scarico ? info.adatta.km : g.corsa.km)} km in tutto</p>
                 <p className="font-titolo text-lg font-bold">{g.corsa.testo}</p>
+                {info.scarico && <p className="mt-1 text-[15px] text-mut">Settimana di scarico: fai solo metà delle ripetute, senza tirare.</p>}
               </>
             ) : (
               <>

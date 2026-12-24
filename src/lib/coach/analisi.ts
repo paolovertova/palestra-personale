@@ -24,6 +24,8 @@ export interface Dati {
   /** I passi segnati (data → passi) e quanti farne al giorno. */
   passi?: Record<string, number>
   obiettivoPassi?: number
+  /** I lunedì delle settimane di scarico che hai saltato. */
+  scarichiSaltati?: string[]
   /** Il piano alimentare (se c'è). */
   pianoCibo?: PianoCibo | null
   /** I pasti del piano spuntati, per data. */
