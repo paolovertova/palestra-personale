@@ -2,14 +2,12 @@ import { Settings } from 'lucide-react'
 import { Link } from 'react-router'
 import { Logo } from '../../components/ui/Logo'
 import { PulsanteAggiorna } from './PulsanteAggiorna'
-import { usaPressioneLunga } from './pressioneLunga'
 
 /** Barra in alto su telefono e iPad verticale. */
 export function BarraSuperiore() {
-  const premi = usaPressioneLunga()
   return (
     <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-bg px-4 pt-[max(10px,env(safe-area-inset-top))] pb-2.5 lg:hidden">
-      <Link to="/" {...premi} className="flex items-center gap-2.5 font-titolo text-[17px] font-bold">
+      <Link to="/" className="flex items-center gap-2.5 font-titolo text-[17px] font-bold">
         <Logo dimensione={28} />
         Palestra
       </Link>
