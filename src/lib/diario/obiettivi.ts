@@ -1,5 +1,5 @@
 import { pianoRispettato } from './pianoCibo'
-import { giorno, giornoDelPiano } from '../allenamento/piano'
+import { giorno, giornoDelPiano, pausaDi } from '../allenamento/piano'
 import { settimanaDi } from '../allenamento/scambi'
 import { fattoIl, type Dati } from '../coach/analisi'
 
@@ -25,9 +25,10 @@ export function obiettiviDelGiorno(d: Dati, data = giorno(d.oggi)): Obiettivo[] 
   if (int.totale) r.push({ id: 'integratori', testo: 'Prendi tutti gli integratori', fatto: int.presi >= int.totale, dettaglio: `${int.presi} di ${int.totale}` })
   const g = giornoDelPiano(d.piano, data)
   const f = fattoIl(d, data)
+  const pausa = pausaDi(d.piano, data)
   r.push({
     id: 'allenamento',
-    testo: g.tipo === 'riposo' ? 'Giorno di riposo: recupera' : g.tipo === 'corsa' ? 'Fai la corsa' : g.tipo === 'mobilita' ? 'Fai la mobilità' : `Allenamento: ${g.nome}`,
+    testo: pausa ? `${pausa}: goditi la giornata` : g.tipo === 'riposo' ? 'Giorno di riposo: recupera' : g.tipo === 'corsa' ? 'Fai la corsa' : g.tipo === 'mobilita' ? 'Fai la mobilità' : `Allenamento: ${g.nome}`,
     fatto: g.tipo === 'riposo' || f.fatto,
   })
   r.push({ id: 'umore', testo: 'Segna come stai', fatto: d.benessere.some((b) => b.id === data) })

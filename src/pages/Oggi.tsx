@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowLeftRight, Bike, CalendarDays, ChevronRight, Flame, Footprints, Moon, PersonStanding, Pill, TriangleAlert, Plus, Undo2, Utensils, X } from 'lucide-react'
+import { ArrowLeftRight, Bike, CalendarDays, ChevronRight, Flame, Footprints, Moon, PartyPopper, PersonStanding, Pill, TriangleAlert, Plus, Undo2, Utensils, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { FotoOFigura } from '../components/figure/Figura'
@@ -31,6 +31,7 @@ import {
   lunediDi,
   NOMI_GIORNI,
   numero,
+  pausaDi,
   piuGiorni,
   RIPOSO,
   salvaPiano,
@@ -165,6 +166,7 @@ function Giorno({ data, g, piano, settimana }: { data: string; g: GiornoPiano; p
   const [cambia, setCambia] = useState(false)
   const titolo = data === giorno() ? 'Oggi' : NOMI_GIORNI[giornoSettimana(daGiorno(data))]
   const fonte = fonteDelGiorno(piano, data)
+  const pausa = pausaDi(piano, data)
   const spostato = fonte !== giornoSettimana(daGiorno(data))
   return (
     <section aria-labelledby="titolo-giorno" className="min-w-0">
@@ -178,7 +180,7 @@ function Giorno({ data, g, piano, settimana }: { data: string; g: GiornoPiano; p
       </div>
       {spostato && (
         <p className="-mt-1 mb-3 text-sm text-mut">
-          Spostato solo per questa data
+          {pausa ? 'Pausa' : 'Spostato'} solo per questa data
           {fonte !== RIPOSO ? ` (nel piano è di ${NOMI_GIORNI[fonte].toLowerCase()})` : ''}.{' '}
           <button type="button" className="font-semibold text-acct underline" onClick={() => void salvaConAnnulla(piano, conCambio(piano, { [data]: null }))}>
             Rimetti come da piano
@@ -194,10 +196,10 @@ function Giorno({ data, g, piano, settimana }: { data: string; g: GiornoPiano; p
       {g.tipo === 'mobilita' && <GiornoMobilita g={g} />}
       {g.tipo === 'riposo' && (
         <Card className="flex items-start gap-3">
-          <Moon className="mt-0.5 size-6 shrink-0 text-acct" aria-hidden="true" />
+          {pausa ? <PartyPopper className="mt-0.5 size-6 shrink-0 text-acct" aria-hidden="true" /> : <Moon className="mt-0.5 size-6 shrink-0 text-acct" aria-hidden="true" />}
           <div>
-            <p className="font-semibold">Giorno di riposo</p>
-            <p className="mt-1 text-[15px] text-mut">Recuperare fa parte dell’allenamento. Se ti va: una camminata di 20 minuti o 10 minuti di mobilità.</p>
+            <p className="font-semibold">{pausa ?? 'Giorno di riposo'}</p>
+            <p className="mt-1 text-[15px] text-mut">{pausa ? 'Niente allenamento oggi: goditi le feste, non conta come giorno saltato.' : 'Recuperare fa parte dell’allenamento. Se ti va: una camminata di 20 minuti o 10 minuti di mobilità.'}</p>
             <Link to="/mobilita" className={clsx(classiBottone('normale', true), 'mt-3')}>
               <PersonStanding aria-hidden="true" /> Mobilità leggera
             </Link>

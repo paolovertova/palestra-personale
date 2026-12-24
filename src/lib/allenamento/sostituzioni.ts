@@ -113,6 +113,7 @@ const PRANZO_22 = '2026-12-22-pranzo-scuola'
 const GOBLET_DOPO_GAMBE = '2026-12-21-goblet-dopo-gambe'
 const PASTI_21_22 = '2026-12-21-pasti-veri'
 const CORSA_23 = '2026-12-23-corsa-riferimento'
+const PAUSA_NATALE = '2026-12-24-pausa-festivita'
 const NOTA_23 = 'Punto di partenza da ricordare: 3,26 km in 27:16, passo 8:22/km. Ero stanco dai carichi alzati lunedì; primo km lento, secondo più veloce, terzo normale, poi 250 m in più per uscire dalla zona di comfort.'
 
 /**
@@ -143,6 +144,20 @@ export function ripristina19(p: Piano): Piano {
   return Object.keys(cambi).length ? conCambio(p, cambi) : p
 }
 
+/**
+ * Vigilia e Natale 2026: palestre chiuse, pausa festività. Si riprende sabato 26 con la corsa
+ * (se è ancora di venerdì 25 si sposta lì) e domenica 27 con la palestra, come da piano.
+ */
+export function pausaNatale(p: Piano): Piano {
+  const cambi: Record<string, number | null> = { '2026-12-24': RIPOSO, '2026-12-25': RIPOSO }
+  if (giornoDelPiano(p, '2026-12-26').tipo !== 'corsa') {
+    const corsa = giornoDelPiano(p, '2026-12-25').tipo === 'corsa' ? fonteDelGiorno(p, '2026-12-25') : p.giorni.map((g) => g.tipo).lastIndexOf('corsa')
+    if (corsa >= 0) cambi['2026-12-26'] = corsa
+  }
+  if (giornoDelPiano(p, '2026-12-27').tipo !== 'palestra' && p.giorni[6].tipo === 'palestra') cambi['2026-12-27'] = null
+  return { ...conCambio(p, cambi), pause: { ...p.pause, '2026-12-24': 'Pausa festività', '2026-12-25': 'Pausa festività' } }
+}
+
 export async function applicaSostituzioni(): Promise<void> {
   try {
     const fatte = await leggiMeta<string[]>('sostituzioni', [])
@@ -161,7 +176,8 @@ export async function applicaSostituzioni(): Promise<void> {
     const gobletSu = !fatte.includes(GOBLET_DOPO_GAMBE)
     const pasti2122 = !fatte.includes(PASTI_21_22)
     const corsa23 = !fatte.includes(CORSA_23)
-    if (!daFare.length && !giorniDaFare.length && !corsa && !adattiva && !treEMezzo && !settimana && !sabato && !cibo && !ciboGiorni && !goblet && !merenda && !pranzo22 && !gobletSu && !pasti2122 && !corsa23) return
+    const natale = !fatte.includes(PAUSA_NATALE)
+    if (!daFare.length && !giorniDaFare.length && !corsa && !adattiva && !treEMezzo && !settimana && !sabato && !cibo && !ciboGiorni && !goblet && !merenda && !pranzo22 && !gobletSu && !pasti2122 && !corsa23 && !natale) return
     // dicembre 2026: la prossima corsa da 3,5 km (non 4)
     if (treEMezzo) await scriviMeta('corsa-km-scelti', { data: '2026-12-18', km: 3.5 })
     // il piano alimentare di Paolo, da lunedì 21 dicembre (solo se non ne ha già messo uno)
@@ -224,9 +240,10 @@ export async function applicaSostituzioni(): Promise<void> {
         const qui = (dopo.aggiunte?.['2026-12-21'] ?? []).map((v) => (v.dopo === undefined ? { ...v, dopo: dopoStessoGruppo(base, v.esercizio) } : v))
         if (qui.length) dopo = { ...dopo, aggiunte: { ...dopo.aggiunte, '2026-12-21': qui } }
       }
+      if (natale) dopo = pausaNatale(dopo)
       await scriviMeta('piano', dopo)
     }
-    await scriviMeta('sostituzioni', [...fatte, ...daFare.map((s) => s.id), ...giorniDaFare.map((c) => c.id), ...(corsa ? [PROGRAMMA_NUOVO.id] : []), ...(adattiva ? [CORSA_ADATTIVA] : []), ...(treEMezzo ? [CORSA_3_5] : []), ...(settimana ? [SETTIMANA_14_DIC] : []), ...(sabato ? [RIPRISTINA_19_DIC] : []), ...(cibo ? [PIANO_CIBO] : []), ...(ciboGiorni ? [PIANO_CIBO_GIORNI] : []), ...(goblet ? [GOBLET_21] : []), ...(merenda ? [MERENDA_21] : []), ...(pranzo22 ? [PRANZO_22] : []), ...(gobletSu ? [GOBLET_DOPO_GAMBE] : []), ...(pasti2122 ? [PASTI_21_22] : []), ...(corsa23 ? [CORSA_23] : [])])
+    await scriviMeta('sostituzioni', [...fatte, ...daFare.map((s) => s.id), ...giorniDaFare.map((c) => c.id), ...(corsa ? [PROGRAMMA_NUOVO.id] : []), ...(adattiva ? [CORSA_ADATTIVA] : []), ...(treEMezzo ? [CORSA_3_5] : []), ...(settimana ? [SETTIMANA_14_DIC] : []), ...(sabato ? [RIPRISTINA_19_DIC] : []), ...(cibo ? [PIANO_CIBO] : []), ...(ciboGiorni ? [PIANO_CIBO_GIORNI] : []), ...(goblet ? [GOBLET_21] : []), ...(merenda ? [MERENDA_21] : []), ...(pranzo22 ? [PRANZO_22] : []), ...(gobletSu ? [GOBLET_DOPO_GAMBE] : []), ...(pasti2122 ? [PASTI_21_22] : []), ...(corsa23 ? [CORSA_23] : []), ...(natale ? [PAUSA_NATALE] : [])])
   } catch {
     /* se non riesce ci riprova alla prossima apertura */
   }
