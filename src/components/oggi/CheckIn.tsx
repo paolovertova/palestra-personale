@@ -23,7 +23,7 @@ export function CheckIn({ data, attuale }: { data: string; attuale?: Benessere }
   if (!aperto && attuale)
     return (
       <Card className="flex flex-wrap items-center gap-3 py-4">
-        <Faccia umore={attuale.umore} className="size-12 shrink-0" />
+        <Faccia viva umore={attuale.umore} className="size-12 shrink-0" />
         <p className="min-w-0 flex-1">
           <span className="block font-titolo text-lg leading-tight font-bold">{UMORI[attuale.umore - 1]}</span>
           {!!attuale.sonnoOre && <span className="block text-[14px] text-mut">Dormito {attuale.sonnoOre.toLocaleString('it-IT')} ore</span>}
@@ -64,7 +64,7 @@ export function CheckIn({ data, attuale }: { data: string; attuale?: Benessere }
                 onClick={() => imposta({ umore: i + 1 })}
                 className={clsx('grid justify-items-center gap-1 rounded-2xl py-2 text-[12px] leading-tight font-medium transition-[background-color,color]', b.umore === i + 1 ? 'bg-s2 font-semibold text-ink' : 'text-mut hover:text-ink')}
               >
-                <Faccia umore={i + 1} className={clsx('size-11 transition-[scale,opacity,filter] duration-200', b.umore === i + 1 ? 'scale-112' : 'opacity-55 saturate-50')} />
+                <Faccia viva={b.umore === i + 1} umore={i + 1} className={clsx('size-11 transition-[scale,opacity,filter] duration-200', b.umore === i + 1 ? 'scale-112' : 'opacity-55 saturate-50')} />
                 {v}
               </button>
             ))}

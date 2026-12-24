@@ -1,27 +1,30 @@
+import clsx from 'clsx'
 import { useId } from 'react'
 import type { IdPasto } from '../../lib/diario/diario'
 import type { GiornoPiano } from '../../lib/allenamento/piano'
 
 /** Le cinque facce dell'umore, da Triste a Felice. */
-export function Faccia({ umore, className }: { umore: number; className?: string }) {
+export function Faccia({ umore, viva = false, className }: { umore: number; viva?: boolean; className?: string }) {
   const id = useId().replace(/:/g, '')
   const [a, b] = [['#8fa6ff', '#5468d8'], ['#8fd0ff', '#3f92d8'], ['#ffe08a', '#f0b02e'], ['#ffc27a', '#f58a2e'], ['#ffa48a', '#f0564a']][umore - 1]
   const bocca = ['M16,34 q8,-9 16,0', 'M17,33 q7,-4 14,0', 'M17,32 h14', 'M15,29 q9,9 18,0', 'M13,27 q11,16 22,0Z'][umore - 1]
   return (
-    <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
+    <svg viewBox="0 0 48 48" className={clsx(className, 'overflow-visible')} aria-hidden="true">
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={a} />
           <stop offset="1" stopColor={b} />
         </linearGradient>
       </defs>
+      <g className={viva ? `faccia-${umore}` : undefined} style={{ transformOrigin: '24px 40px' }}>
       <circle cx="24" cy="24" r="21" fill={`url(#${id})`} />
       <ellipse cx="17" cy="11" rx="8" ry="4" fill="#fff" opacity=".35" transform="rotate(-24 17 11)" />
-      {umore === 5 ? <path d="M12,21 q4,-6 8,0 M28,21 q4,-6 8,0" fill="none" stroke="#2a1b3a" strokeWidth="3" strokeLinecap="round" /> : <path d="M16.5,19 v2.6 M31.5,19 v2.6" stroke="#2a1b3a" strokeWidth="4.6" strokeLinecap="round" />}
+      {umore === 5 ? <path d="M12,21 q4,-6 8,0 M28,21 q4,-6 8,0" fill="none" stroke="#2a1b3a" strokeWidth="3" strokeLinecap="round" /> : <path d="M16.5,19 v2.6 M31.5,19 v2.6" stroke="#2a1b3a" strokeWidth="4.6" strokeLinecap="round" className={viva ? 'occhi' : undefined} style={{ transformOrigin: '24px 20px' }} />}
       {umore === 1 && <path d="M12,15 l7,-2 M36,15 l-7,-2" stroke="#2a1b3a" strokeWidth="2.4" strokeLinecap="round" />}
       <path d={bocca} fill={umore === 5 ? '#2a1b3a' : 'none'} stroke="#2a1b3a" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      {umore === 1 && <path d="M34,25 q5,7 0,9 q-5,-2 0,-9Z" fill="#e6f4ff" />}
+      {umore === 1 && <path d="M34,25 q5,7 0,9 q-5,-2 0,-9Z" fill="#e6f4ff" className={viva ? 'lacrima' : undefined} />}
       {umore >= 4 && <g fill="#e2453a" opacity=".35"><circle cx="11" cy="28" r="3.4" /><circle cx="37" cy="28" r="3.4" /></g>}
+      </g>
     </svg>
   )
 }
@@ -29,11 +32,11 @@ export function Faccia({ umore, className }: { umore: number; className?: string
 const TINTE_PASTO: Record<IdPasto, string> = { colazione: '#7a4a2a', spuntino: '#1f6a4a', pranzo: '#a8432a', merenda: '#6a4a9a', cena: '#1c4a7a' }
 
 /** Un piccolo disegno per ogni pasto. */
-export function IconaPasto({ id, className }: { id: IdPasto; className?: string }) {
+export function IconaPasto({ id, fatto = false, className }: { id: IdPasto; fatto?: boolean; className?: string }) {
   const disegni: Record<IdPasto, React.ReactNode> = {
     colazione: (
       <>
-        <path d="M17,13 q-3,-3 0,-6 M24,13 q-3,-3 0,-6" stroke="#ffe9d2" strokeWidth="2.4" fill="none" strokeLinecap="round" opacity=".8" />
+        <path className="vapore-piccolo" d="M17,13 q-3,-3 0,-6 M24,13 q-3,-3 0,-6" stroke="#ffe9d2" strokeWidth="2.4" fill="none" strokeLinecap="round" opacity=".8" />
         <path d="M32,20 h3 a5.5,5.5 0 0 1 0,11 h-4" fill="none" stroke="#fff3e4" strokeWidth="3.4" />
         <path d="M10,17 h23 v12 a9,9 0 0 1 -9,9 h-5 a9,9 0 0 1 -9,-9Z" fill="#fff8ee" />
         <path d="M10,17 h23 v4 h-23Z" fill="#4a2814" />
@@ -79,7 +82,9 @@ export function IconaPasto({ id, className }: { id: IdPasto; className?: string 
   return (
     <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
       <rect width="48" height="48" rx="14" fill={TINTE_PASTO[id]} />
-      {disegni[id]}
+      <g className={fatto ? 'gnam' : undefined} style={{ transformOrigin: '24px 26px' }}>
+        {disegni[id]}
+      </g>
     </svg>
   )
 }
@@ -88,24 +93,29 @@ const TINTE_CAPSULA = [['#ff8a4c', '#ffd2b4'], ['#5cc8ff', '#d4f0ff'], ['#8b6cf5
 /** Una capsula per integratore, ognuna col suo colore; quando è presa si apre. */
 export function Capsula({ nome, presa, className }: { nome: string; presa: boolean; className?: string }) {
   const [c, chiaro] = TINTE_CAPSULA[[...nome].reduce((t, x) => t + x.charCodeAt(0), 0) % TINTE_CAPSULA.length]
-  const d = presa ? 4 : 0
+  const apri = (v: number) => ({ transform: `translateX(${presa ? v * 4 : 0}px)`, transition: 'transform .45s cubic-bezier(.3,1.8,.5,1)' })
   return (
     <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
       <rect width="48" height="48" rx="14" fill={c} opacity=".2" />
       <g transform="rotate(-40 24 24)">
-        <path d={`M${24 - d},16 h-8 a8,8 0 0 0 0,16 h8Z`} fill={c} />
-        <path d={`M${24 + d},16 h8 a8,8 0 0 1 0,16 h-8Z`} fill={chiaro} stroke={c} strokeWidth="1.6" />
-        <path d={`M${15 - d},19.5 h6 M${27 + d},19.5 h6`} stroke="#fff" strokeWidth="2.2" strokeLinecap="round" opacity=".7" />
-        {presa && <g fill={c}><circle cx="24" cy="21" r="1.7" /><circle cx="23.4" cy="25" r="1.4" /><circle cx="24.6" cy="28.4" r="1.6" /></g>}
+        <g style={apri(-1)}>
+          <path d="M24,16 h-8 a8,8 0 0 0 0,16 h8Z" fill={c} />
+          <path d="M15,19.5 h6" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" opacity=".7" />
+        </g>
+        <g style={apri(1)}>
+          <path d="M24,16 h8 a8,8 0 0 1 0,16 h-8Z" fill={chiaro} stroke={c} strokeWidth="1.6" />
+          <path d="M27,19.5 h6" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" opacity=".7" />
+        </g>
+        {presa && <g fill={c} className="nasce"><circle cx="24" cy="21" r="1.7" /><circle cx="23.4" cy="25" r="1.4" /><circle cx="24.6" cy="28.4" r="1.6" /></g>}
       </g>
     </svg>
   )
 }
 
 /** Il disegnino di un giorno del piano: manubrio, scarpa, tappetino o luna. */
-export function IconaGiorno({ tipo, className }: { tipo: GiornoPiano['tipo']; className?: string }) {
+export function IconaGiorno({ tipo, viva = false, className }: { tipo: GiornoPiano['tipo']; viva?: boolean; className?: string }) {
   return (
-    <svg viewBox="0 0 36 28" className={className} aria-hidden="true">
+    <svg viewBox="0 0 36 28" className={clsx(className, viva && `giorno-${tipo}`, 'overflow-visible')} aria-hidden="true">
       {tipo === 'palestra' && (
         <>
           <path d="M8,14 h20" stroke="#dfe5f7" strokeWidth="3.4" />
@@ -149,13 +159,14 @@ export function Bilanciere({ quota, className }: { quota: number; className?: st
   const accesi = quota >= 1 ? 4 : Math.floor(quota * 4)
   const colori = ['#ff8a4c', '#5cc8ff', '#8b6cf5', '#22a97a']
   return (
-    <svg viewBox="0 0 320 84" className={className} aria-hidden="true">
+    <svg viewBox="0 0 320 84" className={clsx(className, 'overflow-visible')} aria-hidden="true">
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#f4f7ff" />
           <stop offset="1" stopColor="#8793b8" />
         </linearGradient>
       </defs>
+      <g className={quota >= 1 ? 'solleva' : undefined}>
       <rect x="4" y="38" width="312" height="8" rx="4" fill={`url(#${id})`} />
       <path d="M126,42 h22 M172,42 h22" stroke="#5a6690" strokeWidth="8" strokeDasharray="1.6 2.4" />
       {[1, -1].map((v) => (
@@ -165,14 +176,20 @@ export function Bilanciere({ quota, className }: { quota: number; className?: st
             const x = 94 - dischi.slice(0, i + 1).reduce((t, d) => t + d[0] * 0.78 + 2.5, 0)
             const si = i < accesi
             return (
-              <g key={i} className={si ? 'spunta' : undefined} style={{ transformOrigin: `${x + 8}px 42px` }}>
-                <rect x={x} y={42 - r * 1.25} width={w * 0.78} height={r * 2.5} rx="5" fill={si ? colori[i] : 'var(--s3)'} />
-                {si && <rect x={x + 2.4} y={42 - r * 1.25 + 5} width="2.6" height={r * 2.5 - 10} rx="1.3" fill="#fff" opacity=".4" />}
+              <g key={i}>
+                <rect x={x} y={42 - r * 1.25} width={w * 0.78} height={r * 2.5} rx="5" fill="var(--s3)" />
+                {si && (
+                  <g className="infila-sx" style={{ animationDelay: `${i * 0.12}s` }}>
+                    <rect x={x} y={42 - r * 1.25} width={w * 0.78} height={r * 2.5} rx="5" fill={colori[i]} />
+                    <rect x={x + 2.4} y={42 - r * 1.25 + 5} width="2.6" height={r * 2.5 - 10} rx="1.3" fill="#fff" opacity=".4" />
+                  </g>
+                )}
               </g>
             )
           })}
         </g>
       ))}
+      </g>
     </svg>
   )
 }
@@ -184,6 +201,7 @@ export function Anello({ fatti, className }: { fatti: boolean[]; className?: str
   const giro = 2 * Math.PI * 50
   const pezzo = giro / n
   const quanti = fatti.filter(Boolean).length
+  const giraA = (i: number) => `rotate(${-90 + (i * 360) / n + (9.5 / giro) * 360} 64 64)`
   return (
     <svg viewBox="0 0 128 128" className={className} aria-hidden="true">
       <defs>
@@ -193,10 +211,15 @@ export function Anello({ fatti, className }: { fatti: boolean[]; className?: str
         </linearGradient>
       </defs>
       {fatti.map((_, i) => (
-        <circle key={i} cx="64" cy="64" r="50" fill="none" stroke={i < quanti ? `url(#${id})` : 'var(--s3)'} strokeWidth="13" strokeLinecap="round" strokeDasharray={`${Math.max(1, pezzo - 19)} ${giro}`} transform={`rotate(${-90 + (i * 360) / n + (9.5 / giro) * 360} 64 64)`} style={{ transition: 'stroke .4s' }} />
+        <circle key={i} cx="64" cy="64" r="50" fill="none" stroke="var(--s3)" strokeWidth="13" strokeLinecap="round" strokeDasharray={`${Math.max(1, pezzo - 19)} ${giro}`} transform={giraA(i)} />
+      ))}
+      {fatti.slice(0, quanti).map((_, i) => (
+        <circle key={i} cx="64" cy="64" r="50" fill="none" stroke={`url(#${id})`} strokeWidth="13" strokeLinecap="round" strokeDasharray={`${Math.max(1, pezzo - 19)} ${giro}`} transform={giraA(i)} className="spicchio" style={{ animationDelay: `${i * 0.13}s` }} />
       ))}
       <text x="64" y="73" textAnchor="middle" fontSize="34" fontWeight="800" fill="var(--ink)" fontFamily="var(--font-titolo)">
-        {quanti}
+        <tspan key={quanti} className="sfuma">
+          {quanti}
+        </tspan>
         <tspan fontSize="18" fontWeight="600" fill="var(--mut)">
           /{n}
         </tspan>
@@ -220,7 +243,7 @@ export function Luna({ ore, className }: { ore: number; className?: string }) {
       <circle cx="40" cy="40" r="25" fill="#2b3370" />
       <g clipPath={`url(#${id})`}>
         <circle cx="40" cy="40" r="25" fill="#ffedb8" />
-        <circle cx={40 - 4 - q * 48} cy={40 - q * 4} r="25.5" fill="#2b3370" opacity={q >= 1 ? 0 : 1} />
+        <circle cx="36" cy="40" r="25.5" fill="#2b3370" style={{ transform: `translate(${-q * (q >= 1 ? 54 : 48)}px, ${-q * 4}px)`, transition: 'transform .6s cubic-bezier(.3,1.3,.5,1)' }} />
         <g fill="#e2cc8a" opacity=".7">
           <circle cx="50" cy="32" r="4.5" />
           <circle cx="54" cy="48" r="3.2" />
@@ -243,7 +266,11 @@ export function Medaglione({ presa, i, testo, className }: { presa: boolean; i: 
           <stop offset="0" stopColor={presa ? a : 'var(--s3)'} />
           <stop offset="1" stopColor={presa ? b : 'var(--s2)'} />
         </linearGradient>
+        <clipPath id={`${id}k`}>
+          <circle cx="48" cy="72" r="33" />
+        </clipPath>
       </defs>
+      <g className={presa ? 'pendola' : undefined} style={{ transformOrigin: '48px 0px' }}>
       <path d="M22,0 h22 l14,44 h-20Z" fill={presa ? nastro : 'var(--s3)'} />
       <path d="M74,0 h-22 l-14,44 h20Z" fill={presa ? nastro : 'var(--s3)'} />
       <path d="M74,0 h-22 l-14,44 h20Z" fill="#fff" opacity={presa ? 0.22 : 0.04} />
@@ -255,6 +282,14 @@ export function Medaglione({ presa, i, testo, className }: { presa: boolean; i: 
       <text x="48" y="80" textAnchor="middle" fontSize={testo.length > 3 ? 15 : 23} fontWeight="800" fill={presa ? '#3a2410' : 'var(--mut)'} fontFamily="var(--font-titolo)">
         {testo}
       </text>
+      {presa && (
+        <g clipPath={`url(#${id}k)`}>
+          <g className="riflesso" style={{ animationDelay: `${1 + i * 0.35}s` }}>
+            <path d="M8,30 h12 l-22,84 h-12Z" fill="#fff" opacity=".55" />
+          </g>
+        </g>
+      )}
+      </g>
     </svg>
   )
 }

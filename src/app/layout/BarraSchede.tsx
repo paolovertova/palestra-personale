@@ -21,7 +21,7 @@ export function BarraSchede() {
             )
           }
         >
-          <span className="grid h-7 w-11 place-items-center rounded-full transition-colors [[aria-current=page]_&]:bg-acc/18">
+          <span className="grid h-7 w-11 place-items-center rounded-full transition-colors [[aria-current=page]_&]:animate-[scheda_.42s_cubic-bezier(.3,1.6,.5,1)] [[aria-current=page]_&]:bg-acc/18">
             <Icona className="size-[22px]" strokeWidth={1.8} aria-hidden="true" />
           </span>
           {nome}

@@ -153,7 +153,7 @@ export default function Oggi() {
                   {festa && <span className="absolute -top-2 -right-1 text-base leading-none" aria-hidden="true">{festa.emoji}</span>}
                   <span className={data === oggi ? 'font-bold text-acct' : 'text-mut'}>{data === oggi ? 'oggi' : NOMI_GIORNI[i].slice(0, 3)}</span>
                   <b className="font-titolo text-lg leading-none">{daGiorno(data).getDate()}</b>
-                  <IconaGiorno tipo={g.tipo} className="mt-1 h-5" />
+                  <IconaGiorno tipo={g.tipo} viva={data === oggi} className="mt-1 h-5" />
                   {f.fatto && g.tipo !== 'riposo' && (
                     <span className="absolute -bottom-1.5 grid size-4.5 place-items-center rounded-full bg-[var(--g-costanza)] text-white ring-2 ring-bg" aria-hidden="true">
                       <Check className="size-3" strokeWidth={4} />

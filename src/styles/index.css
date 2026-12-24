@@ -251,3 +251,156 @@ h3 {
   .fiocco, .dondola { animation: none; }
   .fiocco { display: none; }
 }
+
+/* ---- Movimento ---- */
+/* I disegni fuori dallo schermo si fermano, per la batteria */
+.scena.ferma * { animation-play-state: paused !important; }
+
+/* Entrate, una volta sola */
+.nasce { transform-box: fill-box; transform-origin: center; animation: nasce 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) backwards; }
+@keyframes nasce { from { opacity: 0; transform: scale(0.2) rotate(-24deg); } }
+.cade { transform-box: fill-box; transform-origin: 50% 100%; animation: cade 0.8s cubic-bezier(0.4, 0, 0.7, 1) backwards; }
+@keyframes cade {
+  0% { transform: translateY(-190px); }
+  45% { transform: translateY(0) scale(1.08, 0.9); animation-timing-function: ease-out; }
+  65% { transform: translateY(-13px) scale(0.98, 1.03); animation-timing-function: ease-in; }
+  82% { transform: translateY(0) scale(1.03, 0.97); }
+}
+.sorge { animation: sorge 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+@keyframes sorge { from { transform: translateY(80px); } }
+.infila-sx { animation: infila-sx 0.6s cubic-bezier(0.25, 1.3, 0.4, 1) backwards; }
+@keyframes infila-sx { from { opacity: 0; transform: translateX(-70px); } }
+.infila-dx { animation: infila-dx 0.6s cubic-bezier(0.25, 1.3, 0.4, 1) backwards; }
+@keyframes infila-dx { from { opacity: 0; transform: translateX(70px); } }
+.testata-testo > * { animation: sale 0.6s cubic-bezier(0.2, 0.9, 0.25, 1) backwards; }
+.testata-testo > :nth-child(2) { animation-delay: 90ms; }
+.testata-testo > :nth-child(3) { animation-delay: 180ms; }
+@keyframes sale { from { opacity: 0; transform: translateY(18px); } }
+.cresce-su { transform-origin: bottom; animation: cresce-su 0.7s cubic-bezier(0.25, 1.25, 0.4, 1) backwards; }
+@keyframes cresce-su { from { transform: scaleY(0); } }
+.cresce-dx { transform-origin: left; animation: cresce-dx 0.7s cubic-bezier(0.2, 0.9, 0.25, 1) backwards; }
+@keyframes cresce-dx { from { transform: scaleX(0); } }
+.spicchio { animation: spicchio 0.7s cubic-bezier(0.3, 0.8, 0.3, 1) backwards; }
+@keyframes spicchio { from { stroke-dasharray: 0 400; opacity: 0; } }
+.velo { animation: velo 0.25s ease backwards; }
+@keyframes velo { from { background-color: transparent; } }
+.foglio { animation: foglio 0.42s cubic-bezier(0.2, 0.95, 0.25, 1) backwards; }
+@keyframes foglio { from { transform: translateY(100%); } }
+@media (min-width: 640px) {
+  .foglio { animation-name: foglio-centro; }
+  @keyframes foglio-centro { from { opacity: 0; transform: translateY(24px) scale(0.95); } }
+}
+@keyframes scheda { 0% { transform: scale(0.7); } 55% { transform: scale(1.12); } }
+
+/* Il paesaggio resta un po' indietro mentre scorri */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .parallasse { animation: parallasse linear both; animation-timeline: scroll(root); animation-range: 0 320px; }
+  }
+}
+@keyframes parallasse { to { transform: translateY(56px); } }
+
+/* La corsa: ogni articolazione ha il suo giro, il passo dura 0,74 s */
+.corre-anca { animation: corre-anca 0.74s linear infinite; }
+.corre-ginocchio { animation: corre-ginocchio 0.74s linear infinite; }
+.corre-spalla { animation: corre-spalla 0.74s ease-in-out infinite; }
+.corre-corpo { animation: corre-corpo 0.37s ease-in-out infinite; }
+.corre-ombra { animation: corre-ombra 0.37s ease-in-out infinite; }
+@keyframes corre-anca {
+  0%, 100% { transform: rotate(-28deg); }
+  14% { transform: rotate(-10deg); }
+  38% { transform: rotate(28deg); }
+  52% { transform: rotate(16deg); }
+  72% { transform: rotate(-36deg); }
+  86% { transform: rotate(-42deg); }
+}
+@keyframes corre-ginocchio {
+  0%, 100% { transform: rotate(16deg); }
+  14% { transform: rotate(28deg); }
+  38% { transform: rotate(16deg); }
+  56% { transform: rotate(92deg); }
+  72% { transform: rotate(98deg); }
+  88% { transform: rotate(46deg); }
+}
+@keyframes corre-spalla { 0%, 100% { transform: rotate(48deg); } 50% { transform: rotate(-38deg); } }
+@keyframes corre-corpo { 0%, 100% { transform: translateY(1.6px); } 50% { transform: translateY(-3px); } }
+@keyframes corre-ombra { 0%, 100% { transform: scaleX(1.06); } 50% { transform: scaleX(0.84); } }
+.strada { animation: strada 0.42s linear infinite; }
+@keyframes strada { to { stroke-dashoffset: 38; } }
+.palma { animation: palma 9s linear infinite; }
+@keyframes palma { from { transform: translateX(440px); } to { transform: translateX(-50px); } }
+.barca { animation: barca 14s ease-in-out infinite alternate; }
+@keyframes barca { from { transform: translateX(-34px); } to { transform: translateX(44px); } }
+.luccica { animation: luccica 2.6s ease-in-out infinite; }
+@keyframes luccica { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.55); opacity: 0.5; } }
+
+/* Il resto dei paesaggi */
+.nuvola-va { animation: nuvola-va 26s ease-in-out infinite alternate; }
+@keyframes nuvola-va { from { transform: translateX(-18px); } to { transform: translateX(26px); } }
+.alone { animation: alone 5s ease-in-out infinite; }
+@keyframes alone { 50% { transform: scale(1.14); } }
+.uccello { animation: uccello 17s linear infinite; }
+@keyframes uccello { from { transform: translate(-130px, 14px); } 50% { transform: translate(120px, -10px); } to { transform: translate(340px, 6px); } }
+.respira { animation: respira 5s ease-in-out infinite; }
+@keyframes respira { 50% { transform: scale(1.012, 1.035); } }
+.vapore { opacity: 0; animation: vapore 3.6s ease-out infinite; }
+@keyframes vapore { 0% { opacity: 0; transform: translateY(16px); } 35% { opacity: 0.4; } 100% { opacity: 0; transform: translateY(-26px); } }
+.vapore-piccolo { animation: vapore-piccolo 2.4s ease-in-out infinite; }
+@keyframes vapore-piccolo { 0%, 100% { opacity: 0.35; transform: translateY(1.5px); } 50% { opacity: 0.9; transform: translateY(-1px); } }
+.galleggia { animation: galleggia 6s ease-in-out infinite; }
+@keyframes galleggia { 50% { transform: translateY(-11px) rotate(16deg); } }
+.onda { animation: onda 6s linear infinite; }
+@keyframes onda { from { transform: scale(0.4); opacity: 1; } to { transform: scale(1.1); opacity: 0; } }
+.barretta { animation: barretta 2.8s ease-in-out infinite; }
+@keyframes barretta { 50% { transform: scaleY(0.55); } }
+.testa-robot { animation: testa-robot 6s ease-in-out infinite; }
+@keyframes testa-robot { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(3deg) translateY(-2px); } }
+.occhi { animation: occhi 4.4s infinite; }
+@keyframes occhi { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+.raggi { animation: raggi 70s linear infinite; }
+@keyframes raggi { to { transform: rotate(360deg); } }
+.riflesso { animation: riflesso 5.5s ease-in-out infinite backwards; }
+@keyframes riflesso { 0% { transform: translateX(0); } 26%, 100% { transform: translateX(150px); } }
+.coriandolino { animation: coriandolino 7s linear infinite; }
+@keyframes coriandolino { 0% { transform: translateY(-70px) rotate(0); opacity: 0; } 12% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(130px) rotate(400deg); opacity: 0; } }
+.pulviscolo { opacity: 0.35; animation: pulviscolo 8s ease-in-out infinite; }
+@keyframes pulviscolo { 0%, 100% { opacity: 0; transform: translateY(16px); } 50% { opacity: 0.6; transform: translate(7px, -14px); } }
+.zeta { opacity: 0; animation: zeta 3.6s ease-out infinite; }
+@keyframes zeta { 0% { opacity: 0; transform: translate(0, 0) scale(1); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(-34px, -62px) scale(1.12); } }
+.cadente { opacity: 0; animation: cadente 9s ease-in infinite; }
+@keyframes cadente { 0% { opacity: 0; transform: translateX(-30px); } 3% { opacity: 1; } 9%, 100% { opacity: 0; transform: translateX(170px); } }
+.fuoco { animation: fuoco 2.8s cubic-bezier(0.1, 0.8, 0.3, 1) infinite backwards; }
+@keyframes fuoco { 0% { opacity: 0; transform: scale(0.05); } 10% { opacity: 1; } 60% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: translateY(9px) scale(1.08); } }
+.fumo { opacity: 0; animation: fumo 4.8s ease-out infinite; }
+@keyframes fumo { 0% { opacity: 0; transform: translate(0, 4px); } 20% { opacity: 0.5; } 100% { opacity: 0; transform: translate(16px, -38px); } }
+.foglia-cade { animation: foglia-cade 8s ease-in infinite; }
+@keyframes foglia-cade { 0% { opacity: 0; transform: translate(0, 0); } 10% { opacity: 1; } 50% { transform: translate(-26px, 44px); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(-10px, 98px); } }
+
+/* Le icone reagiscono */
+.faccia-1 { animation: faccia-giu 3.2s ease-in-out infinite; }
+.faccia-2 { animation: faccia-no 3.4s ease-in-out infinite; }
+.faccia-4 { animation: faccia-no 1.8s ease-in-out infinite; }
+.faccia-5 { animation: faccia-salta 1.1s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+@keyframes faccia-giu { 50% { transform: scale(1.02, 0.95); } }
+@keyframes faccia-no { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes faccia-salta { 0%, 100% { transform: scale(1.06, 0.93); } 40% { transform: translateY(-5px) scale(0.97, 1.04); } }
+.lacrima { animation: lacrima 2.2s ease-in infinite; }
+@keyframes lacrima { 0% { opacity: 0; transform: translateY(-3px); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(13px); } }
+.gnam { animation: gnam 0.6s cubic-bezier(0.3, 1.5, 0.5, 1); }
+@keyframes gnam { 30% { transform: scale(1.22) rotate(-12deg); } 60% { transform: scale(0.94) rotate(8deg); } }
+.solleva { animation: solleva 1s cubic-bezier(0.3, 1.2, 0.5, 1) 0.5s; }
+@keyframes solleva { 35%, 60% { transform: translateY(-15px); } }
+.pendola { animation: pendola 2.6s ease-out; }
+@keyframes pendola { 0% { transform: rotate(-16deg); } 22% { transform: rotate(11deg); } 44% { transform: rotate(-7deg); } 66% { transform: rotate(4deg); } 86% { transform: rotate(-1.5deg); } }
+.giorno-palestra { animation: giorno-su 1.8s ease-in-out infinite; }
+.giorno-corsa { animation: giorno-corre 0.8s ease-in-out infinite; }
+.giorno-mobilita, .giorno-riposo { animation: dondola-forte 3.4s ease-in-out infinite; }
+@keyframes giorno-su { 0%, 100% { transform: translateY(2px); } 45%, 60% { transform: translateY(-3px); } }
+@keyframes giorno-corre { 0%, 100% { transform: translateY(0) rotate(4deg); } 50% { transform: translateY(-3px) rotate(-12deg); } }
+@keyframes dondola-forte { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-iteration-count: 1 !important; animation-delay: 0s !important; }
+  .scena *, svg [class] { animation: none !important; }
+  .giorno-palestra, .giorno-corsa, .giorno-mobilita, .giorno-riposo { animation: none !important; }
+}

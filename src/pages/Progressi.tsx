@@ -7,6 +7,7 @@ import { Andamento } from '../components/grafici/Andamento'
 import { Colonne } from '../components/grafici/Colonne'
 import { GraficoLinea } from '../components/grafici/Linea'
 import { Medaglione } from '../components/scene/Icone'
+import { Conta } from '../components/ui/Conta'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
 import { Testata } from '../components/scene/Testata'
@@ -228,7 +229,7 @@ function Numero({ titolo, valore, icona, confronto, unita }: { titolo: string; v
         {icona}
         {titolo}
       </p>
-      <p className="mt-1 font-titolo text-3xl font-extrabold tabular-nums">{valore}</p>
+      <p className="mt-1 font-titolo text-3xl font-extrabold tabular-nums"><Conta testo={valore} /></p>
       {confronto !== undefined && confronto !== 0 && (
         <p className="text-[13px] text-mut">
           {confronto > 0 ? '+' : '−'}

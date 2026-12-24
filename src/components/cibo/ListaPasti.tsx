@@ -52,7 +52,7 @@ export function ListaPasti({ data, compatta = false }: { data: string; compatta?
               }}
               className={clsx('flex min-w-0 flex-1 items-center gap-3 rounded-2xl border p-2.5 pr-3 text-left transition-colors', fatto ? clsx('border-acc/50 bg-acc/10', appena === id && 'riga-presa') : 'border-line bg-s1 hover:bg-s2', compatta && 'py-2')}
             >
-              <IconaPasto id={id} className="size-12 shrink-0" />
+              <IconaPasto id={id} fatto={appena === id && fatto} className="size-12 shrink-0" />
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">{nome}</span>
                 <span className={clsx('text-[13px] leading-snug text-mut', compatta ? 'line-clamp-3' : 'block')}>{pasti[id]!.join(' · ')}</span>

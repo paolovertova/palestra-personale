@@ -34,13 +34,13 @@ export function Finestra({ titolo, onChiudi, children }: { titolo: string; onChi
   }, [onChiudi])
 
   return (
-    <div className="fixed inset-0 z-40 grid items-end bg-black/55 sm:place-items-center sm:p-6" onPointerDown={(e) => e.target === e.currentTarget && onChiudi()}>
+    <div className="velo fixed inset-0 z-40 grid items-end bg-black/55 sm:place-items-center sm:p-6" onPointerDown={(e) => e.target === e.currentTarget && onChiudi()}>
       <div
         ref={box}
         role="dialog"
         aria-modal="true"
         aria-label={titolo}
-        className="max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl border border-line bg-s1 p-5 pb-[max(20px,env(safe-area-inset-bottom))] shadow-card sm:max-w-xl sm:rounded-3xl"
+        className="foglio max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl border border-line bg-s1 p-5 pb-[max(20px,env(safe-area-inset-bottom))] shadow-card sm:max-w-xl sm:rounded-3xl"
       >
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="text-[22px] font-bold">{titolo}</h2>
