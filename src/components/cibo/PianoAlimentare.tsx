@@ -9,6 +9,7 @@ import { festaDi } from '../../lib/diario/feste'
 import {
   cambiaPasto,
   daJsonGemini,
+  etichettaDi,
   ISTRUZIONI_PIANO_CIBO,
   leggiPianoCibo,
   leggiPianoTesto,
@@ -19,6 +20,7 @@ import {
   salvaPianoCibo,
   scambiaGiorni,
   scambiaPasto,
+  segnaPasto,
   togliPianoCibo,
   type PianoCibo,
 } from '../../lib/diario/pianoCibo'
@@ -100,7 +102,7 @@ function Settimana({ piano, onRifai }: { piano: PianoCibo; onRifai: () => void }
                 <h2 className="text-lg font-bold">
                   {nomeData(d)}
                   {festa && <span aria-hidden="true"> {festa.emoji}</span>}
-                  {!vuoto(p) && piano.etichette?.[giornoSettimana(daGiorno(d))] && <span className="ml-1.5 text-sm font-medium text-mut">· {piano.etichette[giornoSettimana(daGiorno(d))]}</span>}
+                  {!vuoto(p) && etichettaDi(piano, d) && <span className="ml-1.5 text-sm font-medium text-mut">· {etichettaDi(piano, d)}</span>}
                   {d === oggi && <span className="ml-2 rounded-full bg-acc px-2 py-0.5 align-middle text-xs font-bold text-acc-ink">Oggi</span>}
                 </h2>
                 {p && (
@@ -196,7 +198,8 @@ function Settimana({ piano, onRifai }: { piano: PianoCibo; onRifai: () => void }
   )
 }
 
-function FinestraPasto({ piano, data, id, giorni, onChiudi }: { piano: PianoCibo; data: string; id: IdPasto; giorni: string[]; onChiudi: () => void }) {
+/** Cambia un pasto; con «mangiato» si può anche correggere quello che hai mangiato davvero e spuntarlo subito. */
+export function FinestraPasto({ piano, data, id, giorni, mangiato, onChiudi }: { piano: PianoCibo; data: string; id: IdPasto; giorni: string[]; mangiato?: boolean; onChiudi: () => void }) {
   const nome = PASTI.find((m) => m.id === id)!.nome
   const voci = pastiDelPiano(piano, data)?.[id] ?? []
   const [testo, setTesto] = useState(voci.join('\n'))
@@ -224,7 +227,19 @@ function FinestraPasto({ piano, data, id, giorni, onChiudi }: { piano: PianoCibo
         </div>
       )}
       <div className="mt-3 flex flex-wrap gap-2">
-        <Bottone variante="primario" onClick={() => salva(false)}>
+        {mangiato && (
+          <Bottone
+            variante="primario"
+            disabled={!testo.trim()}
+            onClick={() => {
+              void segnaPasto(data, id, true)
+              salva(false)
+            }}
+          >
+            Ho mangiato questo
+          </Bottone>
+        )}
+        <Bottone variante={mangiato ? 'normale' : 'primario'} onClick={() => salva(false)}>
           Solo questa volta
         </Bottone>
         <Bottone onClick={() => salva(true)}>Tutti i {NOMI_GIORNI[giornoSettimana(daGiorno(data))].toLowerCase()}</Bottone>

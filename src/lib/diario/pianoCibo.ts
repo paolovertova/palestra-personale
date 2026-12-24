@@ -13,6 +13,8 @@ export interface PianoCibo {
   cambi?: Record<string, Pasti>
   /** Cosa si fa quel giorno, dal piano (es. «corsa», «palestra», «riposo»), lunedì = 0. */
   etichette?: string[]
+  /** La settimana tipo di prima: vale per i giorni prima di «al». */
+  prima?: { al: string; giorni: Pasti[]; etichette?: string[] }
   /** Altre idee per pasto, da usare quando vuoi cambiare. */
   idee?: Partial<Record<IdPasto, string[]>>
   /** Regole fisse e consigli del piano. */
@@ -32,10 +34,15 @@ export function prossimoLunedi(oggi = new Date()): string {
 /** Il lunedì della settimana di una data. */
 export const lunediDi = (data: string) => giorno(piuGiorni(daGiorno(data), -giornoSettimana(daGiorno(data))))
 
+/** La settimana tipo che vale in una data (prima dell'ultimo cambio c'era quella vecchia). */
+const settimanaTipo = (p: PianoCibo, data: string) => (p.prima && data < p.prima.al ? p.prima : p)
+/** Cosa si fa quel giorno secondo il piano alimentare (es. «corsa»). */
+export const etichettaDi = (p: PianoCibo, data: string): string | undefined => settimanaTipo(p, data).etichette?.[giornoSettimana(daGiorno(data))]
+
 /** Cosa prevede il piano per una data (null prima che il piano parta). */
 export function pastiDelPiano(p: PianoCibo | null | undefined, data: string): Pasti | null {
   if (!p || data < p.inizio) return null
-  return p.cambi?.[data] ?? p.giorni[giornoSettimana(daGiorno(data))] ?? {}
+  return p.cambi?.[data] ?? settimanaTipo(p, data).giorni[giornoSettimana(daGiorno(data))] ?? {}
 }
 
 /** Toglie i pasti vuoti e i cambi vecchi (più di 60 giorni fa). */
@@ -43,7 +50,7 @@ function pulisci(p: PianoCibo): PianoCibo {
   const limite = giorno(piuGiorni(new Date(), -60))
   const pieni = (x: Pasti): Pasti => Object.fromEntries(Object.entries(x).filter(([, v]) => v?.length))
   const cambi = Object.fromEntries(Object.entries(p.cambi ?? {}).filter(([d]) => d >= limite).map(([d, x]) => [d, pieni(x)]))
-  return { ...p, giorni: p.giorni.map(pieni), cambi }
+  return { ...p, giorni: p.giorni.map(pieni), cambi, ...(p.prima ? { prima: { ...p.prima, giorni: p.prima.giorni.map(pieni) } } : {}) }
 }
 
 const conCambi = (p: PianoCibo, nuovi: Record<string, Pasti | null>): PianoCibo => {
@@ -70,9 +77,9 @@ export function cambiaPasto(p: PianoCibo, data: string, pasto: IdPasto, voci: st
   const pulite = voci.map((v) => v.trim()).filter(Boolean)
   if (!sempre) return conCambi(p, { [data]: { ...pastiDelPiano(p, data), [pasto]: pulite } })
   const i = giornoSettimana(daGiorno(data))
-  const giorni = p.giorni.map((g, k) => (k === i ? { ...g, [pasto]: pulite } : g))
+  const cambia = (gg: Pasti[]) => gg.map((g, k) => (k === i ? { ...g, [pasto]: pulite } : g))
   // se quella data era già cambiata, la modifica vale anche lì
-  const dopo = { ...p, giorni }
+  const dopo = { ...p, giorni: cambia(p.giorni), ...(p.prima && data < p.prima.al ? { prima: { ...p.prima, giorni: cambia(p.prima.giorni) } } : {}) }
   return p.cambi?.[data] ? conCambi(dopo, { [data]: { ...p.cambi[data], [pasto]: pulite } }) : dopo
 }
 

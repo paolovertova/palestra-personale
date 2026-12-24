@@ -1,10 +1,11 @@
 import { cambiaPasto, pastiDelPiano, scambiaPasto, type PianoCibo } from '../diario/pianoCibo'
+import { CIBO_DAL, conCibo28 } from '../diario/cibo28'
 import { dopoStessoGruppo } from './aggiunte'
 import { PIANO_CIBO_PAOLO } from '../diario/pianoCiboPaolo'
 import { db, leggiMeta, scriviMeta } from '../../db/db'
 import type { Programma } from '../corsa/corsa'
 import { conSettimana28 } from './settimana28'
-import { conAggiunta, conCambio, fonteDelGiorno, giornoDelPiano, RIPOSO, scambia, type GiornoPiano, type Piano, type VocePiano } from './piano'
+import { conAggiunta, conCambio, fonteDelGiorno, giorno, giornoDelPiano, RIPOSO, scambia, type GiornoPiano, type Piano, type VocePiano } from './piano'
 
 /**
  * Cambi di esercizio chiesti da te, fatti una volta sola sul piano salvato (anche nella fase dopo).
@@ -117,6 +118,7 @@ const CORSA_23 = '2026-12-23-corsa-riferimento'
 const PAUSA_NATALE = '2026-12-24-pausa-festivita'
 const CIBO_NATALE = '2026-12-25-cibo-libero'
 const SETTIMANA_28 = '2026-12-28-tre-corse'
+const CIBO_28 = '2026-12-28-cibo-nuovi-giorni'
 const NOTA_23 = 'Punto di partenza da ricordare: 3,26 km in 27:16, passo 8:22/km. Ero stanco dai carichi alzati lunedì; primo km lento, secondo più veloce, terzo normale, poi 250 m in più per uscire dalla zona di comfort.'
 
 /**
@@ -182,7 +184,8 @@ export async function applicaSostituzioni(): Promise<void> {
     const natale = !fatte.includes(PAUSA_NATALE)
     const ciboNatale = !fatte.includes(CIBO_NATALE)
     const tre = !fatte.includes(SETTIMANA_28)
-    if (!daFare.length && !giorniDaFare.length && !corsa && !adattiva && !treEMezzo && !settimana && !sabato && !cibo && !ciboGiorni && !goblet && !merenda && !pranzo22 && !gobletSu && !pasti2122 && !corsa23 && !natale && !ciboNatale && !tre) return
+    const cibo28 = !fatte.includes(CIBO_28)
+    if (!daFare.length && !giorniDaFare.length && !corsa && !adattiva && !treEMezzo && !settimana && !sabato && !cibo && !ciboGiorni && !goblet && !merenda && !pranzo22 && !gobletSu && !pasti2122 && !corsa23 && !natale && !ciboNatale && !tre && !cibo28) return
     // dicembre 2026: la prossima corsa da 3,5 km (non 4)
     if (treEMezzo) await scriviMeta('corsa-km-scelti', { data: '2026-12-18', km: 3.5 })
     // il piano alimentare di Paolo, da lunedì 21 dicembre (solo se non ne ha già messo uno)
@@ -225,6 +228,14 @@ export async function applicaSostituzioni(): Promise<void> {
       const c = await leggiMeta<PianoCibo | null>('piano-cibo', null)
       if (c) await scriviMeta('piano-cibo', { ...c, cambi: { ...c.cambi, '2026-12-25': {} } })
     }
+    // dal 28 dicembre i pasti seguono i nuovi giorni; piadina sempre col pollo e niente poké fisso
+    let ciboSpostato = false
+    if (cibo28) {
+      const c = await leggiMeta<PianoCibo | null>('piano-cibo', null)
+      // un piano alimentare diverso, messo da te, non si tocca
+      if (c?.etichette && c.prima?.al !== CIBO_DAL) await scriviMeta('piano-cibo', conCibo28(c, giorno()))
+      ciboSpostato = !!c
+    }
     const piano = (await db.meta.get('piano'))?.valore as Piano | undefined
     if (piano) {
       let dopo = daFare.reduce((p, s) => sostituisci(p, s.da, s.a, s.zavorra), piano)
@@ -262,7 +273,7 @@ export async function applicaSostituzioni(): Promise<void> {
       }
       await scriviMeta('piano', dopo)
     }
-    await scriviMeta('sostituzioni', [...fatte, ...daFare.map((s) => s.id), ...giorniDaFare.map((c) => c.id), ...(corsa ? [PROGRAMMA_NUOVO.id] : []), ...(adattiva ? [CORSA_ADATTIVA] : []), ...(treEMezzo ? [CORSA_3_5] : []), ...(settimana ? [SETTIMANA_14_DIC] : []), ...(sabato ? [RIPRISTINA_19_DIC] : []), ...(cibo ? [PIANO_CIBO] : []), ...(ciboGiorni ? [PIANO_CIBO_GIORNI] : []), ...(goblet ? [GOBLET_21] : []), ...(merenda ? [MERENDA_21] : []), ...(pranzo22 ? [PRANZO_22] : []), ...(gobletSu ? [GOBLET_DOPO_GAMBE] : []), ...(pasti2122 ? [PASTI_21_22] : []), ...(corsa23 ? [CORSA_23] : []), ...(natale ? [PAUSA_NATALE] : []), ...(ciboNatale ? [CIBO_NATALE] : []), ...(tre && piano ? [SETTIMANA_28] : [])])
+    await scriviMeta('sostituzioni', [...fatte, ...daFare.map((s) => s.id), ...giorniDaFare.map((c) => c.id), ...(corsa ? [PROGRAMMA_NUOVO.id] : []), ...(adattiva ? [CORSA_ADATTIVA] : []), ...(treEMezzo ? [CORSA_3_5] : []), ...(settimana ? [SETTIMANA_14_DIC] : []), ...(sabato ? [RIPRISTINA_19_DIC] : []), ...(cibo ? [PIANO_CIBO] : []), ...(ciboGiorni ? [PIANO_CIBO_GIORNI] : []), ...(goblet ? [GOBLET_21] : []), ...(merenda ? [MERENDA_21] : []), ...(pranzo22 ? [PRANZO_22] : []), ...(gobletSu ? [GOBLET_DOPO_GAMBE] : []), ...(pasti2122 ? [PASTI_21_22] : []), ...(corsa23 ? [CORSA_23] : []), ...(natale ? [PAUSA_NATALE] : []), ...(ciboNatale ? [CIBO_NATALE] : []), ...(tre && piano ? [SETTIMANA_28] : []), ...(ciboSpostato ? [CIBO_28] : [])])
   } catch {
     /* se non riesce ci riprova alla prossima apertura */
   }
