@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { daGiorno, dataLunga, giorno, giornoSettimana, NOMI_GIORNI, piuGiorni } from '../../lib/allenamento/piano'
 import { chiediGemini, ErroreGemini } from '../../lib/assistente/gemini'
 import { PASTI, type IdPasto, type Pasti } from '../../lib/diario/diario'
+import { festaDi } from '../../lib/diario/feste'
 import {
   cambiaPasto,
   daJsonGemini,
@@ -91,13 +92,15 @@ function Settimana({ piano, onRifai }: { piano: PianoCibo; onRifai: () => void }
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {giorni.map((d) => {
           const p = pastiDelPiano(piano, d)
+          const festa = festaDi(d)
           const cambiato = !!piano.cambi?.[d]
           return (
             <Card key={d} className={clsx('grid gap-2', d === oggi && 'ring-2 ring-acc')}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-lg font-bold">
                   {nomeData(d)}
-                  {piano.etichette?.[giornoSettimana(daGiorno(d))] && <span className="ml-1.5 text-sm font-medium text-mut">· {piano.etichette[giornoSettimana(daGiorno(d))]}</span>}
+                  {festa && <span aria-hidden="true"> {festa.emoji}</span>}
+                  {!vuoto(p) && piano.etichette?.[giornoSettimana(daGiorno(d))] && <span className="ml-1.5 text-sm font-medium text-mut">· {piano.etichette[giornoSettimana(daGiorno(d))]}</span>}
                   {d === oggi && <span className="ml-2 rounded-full bg-acc px-2 py-0.5 align-middle text-xs font-bold text-acc-ink">Oggi</span>}
                 </h2>
                 {p && (
@@ -109,7 +112,7 @@ function Settimana({ piano, onRifai }: { piano: PianoCibo; onRifai: () => void }
               {!p ? (
                 <p className="text-[15px] text-mut">Prima dell’inizio del piano.</p>
               ) : vuoto(p) ? (
-                <p className="text-[15px] text-mut">Niente nel piano per questo giorno.</p>
+                <p className="text-[15px] text-mut">{festa ? `${festa.nome}: giorno libero, mangia quello che vuoi.` : 'Niente nel piano per questo giorno.'}</p>
               ) : null}
               {p && (
                 <ul className="grid gap-1.5">

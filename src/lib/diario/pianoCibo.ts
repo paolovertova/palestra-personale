@@ -205,6 +205,10 @@ export function pianoCiboTesto(p: PianoCibo | null, da: string): string[] {
     const d = giorno(piuGiorni(daGiorno(da), i))
     const x = pastiDelPiano(p, d)
     if (!x) continue
+    if (!PASTI.some((m) => x[m.id]?.length)) {
+      r.push(`- ${d}: giorno libero, nessun piano da seguire.`)
+      continue
+    }
     r.push(`- ${d}: ${PASTI.filter((m) => x[m.id]?.length).map((m) => `${m.nome.toLowerCase()}: ${x[m.id]!.join(', ')}`).join('; ')}.`)
   }
   return r.length > 1 ? r : [`Piano alimentare: parte dal ${p.inizio}.`]

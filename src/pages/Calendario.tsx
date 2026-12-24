@@ -21,6 +21,7 @@ import {
   type Appuntamento,
   type Ripeti,
 } from '../lib/diario/calendario'
+import { festaDi } from '../lib/diario/feste'
 import { chiediPermessoNotifiche, notificheConcesse } from '../components/oggi/Promemoria'
 
 const campo = 'min-h-11 w-full min-w-0 rounded-xl border border-line bg-s2 px-3'
@@ -92,13 +93,14 @@ export default function Calendario() {
                   key={d}
                   type="button"
                   aria-pressed={scelto === d}
-                  aria-label={`${dataLunga(d)}${tutti?.some((a) => cadeIl(a, d)) ? ', con appuntamenti' : ''}`}
+                  aria-label={`${dataLunga(d)}${festaDi(d) ? `, ${festaDi(d)!.nome}` : ''}${tutti?.some((a) => cadeIl(a, d)) ? ', con appuntamenti' : ''}`}
                   onClick={() => setScelto(d)}
                   className={clsx(
-                    'grid min-h-11 place-items-center rounded-xl text-[15px] tabular-nums',
+                    'relative grid min-h-11 place-items-center rounded-xl text-[15px] tabular-nums',
                     scelto === d ? 'bg-acc font-bold text-acc-ink' : d === oggi ? 'bg-s2 font-bold ring-2 ring-acc/50' : 'hover:bg-s2',
                   )}
                 >
+                  {festaDi(d) && <span className="absolute -top-1 -right-0.5 text-sm leading-none" aria-hidden="true">{festaDi(d)!.emoji}</span>}
                   <span>{daGiorno(d).getDate()}</span>
                   <span className={clsx('-mt-1.5 size-1.5 rounded-full', tutti?.some((a) => cadeIl(a, d)) ? (scelto === d ? 'bg-acc-ink' : 'bg-acct') : 'bg-transparent')} aria-hidden="true" />
                 </button>
@@ -108,7 +110,7 @@ export default function Calendario() {
         </Card>
 
         <Card>
-          <h2 className="mb-3 text-lg font-bold first-letter:uppercase">{scelto === oggi ? 'Oggi' : dataLunga(scelto)}</h2>
+          <h2 className="mb-3 text-lg font-bold first-letter:uppercase">{scelto === oggi ? 'Oggi' : dataLunga(scelto)}{festaDi(scelto) && ` · ${festaDi(scelto)!.nome} ${festaDi(scelto)!.emoji}`}</h2>
           {delScelto.length === 0 ? (
             <p className="text-mut">Niente in programma.</p>
           ) : (

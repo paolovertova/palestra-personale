@@ -4,6 +4,7 @@ import { Check } from 'lucide-react'
 import { useState } from 'react'
 import { dataLunga } from '../../lib/allenamento/piano'
 import { PASTI, type IdPasto } from '../../lib/diario/diario'
+import { festaDi } from '../../lib/diario/feste'
 import { leggiFatti, leggiPianoCibo, pastiDaSpuntare, pastiDelPiano, segnaPasto } from '../../lib/diario/pianoCibo'
 import { festeggia, scoppio } from '../ui/Festa'
 
@@ -22,7 +23,7 @@ export function ListaPasti({ data, compatta = false }: { data: string; compatta?
   if (!da.length)
     return (
       <p className="text-[15px] text-mut">
-        {info.piano && data < info.piano.inizio ? `Il piano alimentare parte ${dataLunga(info.piano.inizio)}: da lì spunti qui i pasti.` : info.piano ? 'Niente nel piano per questo giorno.' : 'Nessun piano alimentare: mettilo nella pagina Cibo.'}
+        {info.piano && data < info.piano.inizio ? `Il piano alimentare parte ${dataLunga(info.piano.inizio)}: da lì spunti qui i pasti.` : info.piano ? (festaDi(data) ? `${festaDi(data)!.emoji} ${festaDi(data)!.nome}: niente piano alimentare, mangia quello che vuoi.` : 'Niente nel piano per questo giorno.') : 'Nessun piano alimentare: mettilo nella pagina Cibo.'}
       </p>
     )
   const pasti = pastiDelPiano(info.piano, data) ?? {}

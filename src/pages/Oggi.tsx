@@ -1,12 +1,13 @@
 import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowLeftRight, Bike, CalendarDays, ChevronRight, Flame, Footprints, Moon, PartyPopper, PersonStanding, Pill, TriangleAlert, Plus, Undo2, Utensils, X } from 'lucide-react'
+import { ArrowLeftRight, Bike, CalendarDays, ChevronRight, Flame, Footprints, Moon, PersonStanding, Pill, TriangleAlert, Plus, Undo2, Utensils, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { FotoOFigura } from '../components/figure/Figura'
 import { CheckIn } from '../components/oggi/CheckIn'
 import { Obiettivi } from '../components/oggi/Obiettivi'
 import { leggiAppuntamenti, prossimi } from '../lib/diario/calendario'
+import { festaDi } from '../lib/diario/feste'
 import { fraseDelGiorno } from '../lib/diario/frasi'
 import { RigaAppuntamento } from './Calendario'
 import { ListaIntegratori } from '../components/oggi/ListaIntegratori'
@@ -133,19 +134,21 @@ export default function Oggi() {
             {settimana.map((data, i) => {
               const g = giornoDelPiano(dati.d.piano, data)
               const f = fattoIl(dati.d, data)
+              const festa = festaDi(data)
               return (
                 <button
                   key={data}
                   type="button"
                   aria-pressed={scelto === data}
-                  aria-label={`${NOMI_GIORNI[i]} ${daGiorno(data).getDate()}: ${g.nome}${f.fatto ? ', fatto' : ''}`}
+                  aria-label={`${NOMI_GIORNI[i]} ${daGiorno(data).getDate()}: ${g.nome}${festa ? `, ${festa.nome}` : ''}${f.fatto ? ', fatto' : ''}`}
                   onClick={() => setScelto(data)}
                   className={clsx(
-                    'grid min-h-16 justify-items-center gap-0.5 rounded-2xl border px-0.5 py-2 text-[12px]',
+                    'relative grid min-h-16 justify-items-center gap-0.5 rounded-2xl border px-0.5 py-2 text-[12px]',
                     scelto === data ? 'border-ink bg-s2' : 'border-line bg-s1',
                     data === oggi && 'ring-2 ring-acc/50',
                   )}
                 >
+                  {festa && <span className="absolute -top-2 -right-1 text-base leading-none" aria-hidden="true">{festa.emoji}</span>}
                   <span className="text-mut">{NOMI_GIORNI[i].slice(0, 3)}</span>
                   <b className="font-titolo text-lg leading-none">{daGiorno(data).getDate()}</b>
                   <span className={clsx('mt-0.5 size-2 rounded-full', COLORE_TIPO[g.tipo], f.fatto && 'ring-2 ring-ink ring-offset-1 ring-offset-s1')} aria-hidden="true" />
@@ -167,12 +170,14 @@ function Giorno({ data, g, piano, settimana }: { data: string; g: GiornoPiano; p
   const titolo = data === giorno() ? 'Oggi' : NOMI_GIORNI[giornoSettimana(daGiorno(data))]
   const fonte = fonteDelGiorno(piano, data)
   const pausa = pausaDi(piano, data)
+  const festa = festaDi(data)
   const spostato = fonte !== giornoSettimana(daGiorno(data))
   return (
     <section aria-labelledby="titolo-giorno" className="min-w-0">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="titolo-giorno" className="text-2xl font-bold">
           {titolo}: {g.nome}
+          {festa && <span aria-hidden="true"> {festa.emoji}</span>}
         </h2>
         <button type="button" onClick={() => setCambia(true)} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-acct">
           <ArrowLeftRight className="size-4" aria-hidden="true" /> Altre scelte
@@ -196,9 +201,9 @@ function Giorno({ data, g, piano, settimana }: { data: string; g: GiornoPiano; p
       {g.tipo === 'mobilita' && <GiornoMobilita g={g} />}
       {g.tipo === 'riposo' && (
         <Card className="flex items-start gap-3">
-          {pausa ? <PartyPopper className="mt-0.5 size-6 shrink-0 text-acct" aria-hidden="true" /> : <Moon className="mt-0.5 size-6 shrink-0 text-acct" aria-hidden="true" />}
+          {pausa ? <span className="shrink-0 text-4xl leading-none" aria-hidden="true">{festa?.emoji ?? '🎉'}</span> : <Moon className="mt-0.5 size-6 shrink-0 text-acct" aria-hidden="true" />}
           <div>
-            <p className="font-semibold">{pausa ?? 'Giorno di riposo'}</p>
+            <p className="font-semibold">{pausa ? `${pausa}${festa ? ` · ${festa.nome}` : ''}` : 'Giorno di riposo'}</p>
             <p className="mt-1 text-[15px] text-mut">{pausa ? 'Niente allenamento oggi: goditi le feste, non conta come giorno saltato.' : 'Recuperare fa parte dell’allenamento. Se ti va: una camminata di 20 minuti o 10 minuti di mobilità.'}</p>
             <Link to="/mobilita" className={clsx(classiBottone('normale', true), 'mt-3')}>
               <PersonStanding aria-hidden="true" /> Mobilità leggera
