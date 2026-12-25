@@ -5,6 +5,7 @@ import { daGiorno, dataLunga, NOMI_GIORNI, type TipoGiorno } from '../../lib/all
 import { festaDi } from '../../lib/diario/feste'
 import type { GiornoMese } from '../../lib/diario/mese'
 import { IconaGiorno } from '../scene/Icone'
+import { StellaOro } from '../scene/Stella'
 
 /** Il colore di ogni tipo di giorno: riempie la casella quando l'hai fatto. */
 export const TINTA: Record<TipoGiorno, [string, string]> = {
@@ -15,7 +16,7 @@ export const TINTA: Record<TipoGiorno, [string, string]> = {
 }
 
 /** Il mese come un album: una casella disegnata per ogni giorno. Si cambia mese anche trascinando col dito. */
-export function Mese({ giorni, vuoti, oggi, scelto, verso, impegni, onScegli, onMese }: { giorni: GiornoMese[]; vuoti: number; oggi: string; scelto: string; verso: number; impegni: (data: string) => number; onScegli: (data: string) => void; onMese: (n: number) => void }) {
+export function Mese({ giorni, vuoti, oggi, scelto, verso, impegni, stelle, onScegli, onMese }: { giorni: GiornoMese[]; vuoti: number; oggi: string; scelto: string; verso: number; impegni: (data: string) => number; stelle: (data: string) => number; onScegli: (data: string) => void; onMese: (n: number) => void }) {
   const inizio = useRef<{ x: number; y: number } | null>(null)
   const strisciato = useRef(false)
   return (
@@ -43,14 +44,14 @@ export function Mese({ giorni, vuoti, oggi, scelto, verso, impegni, onScegli, on
       </div>
       <div key={giorni[0].data} className={clsx('grid grid-cols-7 gap-1.5 p-0.5', verso > 0 ? 'mese-avanti' : verso < 0 ? 'mese-indietro' : undefined)}>
         {giorni.map((x, i) => (
-          <Casella key={x.data} x={x} colonna={i === 0 ? vuoti + 1 : undefined} oggi={oggi} scelto={scelto === x.data} impegni={impegni(x.data)} onScegli={() => onScegli(x.data)} />
+          <Casella key={x.data} x={x} colonna={i === 0 ? vuoti + 1 : undefined} oggi={oggi} scelto={scelto === x.data} impegni={impegni(x.data)} stelle={stelle(x.data)} onScegli={() => onScegli(x.data)} />
         ))}
       </div>
     </div>
   )
 }
 
-function Casella({ x, colonna, oggi, scelto, impegni, onScegli }: { x: GiornoMese; colonna?: number; oggi: string; scelto: boolean; impegni: number; onScegli: () => void }) {
+function Casella({ x, colonna, oggi, scelto, impegni, stelle, onScegli }: { x: GiornoMese; colonna?: number; oggi: string; scelto: boolean; impegni: number; stelle: number; onScegli: () => void }) {
   const festa = festaDi(x.data)
   const passato = x.data < oggi
   const [a, b] = TINTA[x.tipo]
@@ -60,11 +61,12 @@ function Casella({ x, colonna, oggi, scelto, impegni, onScegli }: { x: GiornoMes
       type="button"
       aria-pressed={scelto}
       aria-current={x.data === oggi ? 'date' : undefined}
-      aria-label={`${dataLunga(x.data)}: ${nome}${x.fatto ? ', fatto' : ''}${festa ? `, ${festa.nome}` : ''}${impegni ? `, ${impegni} ${impegni === 1 ? 'appuntamento' : 'appuntamenti'}` : ''}`}
+      aria-label={`${dataLunga(x.data)}: ${nome}${x.fatto ? ', fatto' : ''}${festa ? `, ${festa.nome}` : ''}${stelle ? `, ${stelle} ${stelle === 1 ? 'stella' : 'stelle'}` : ''}${impegni ? `, ${impegni} ${impegni === 1 ? 'appuntamento' : 'appuntamenti'}` : ''}`}
       onClick={onScegli}
       className={clsx(
         'relative grid h-[62px] content-between justify-items-center rounded-2xl pt-1.5 pb-2 transition-[scale] duration-150 active:scale-92 sm:h-[74px]',
         !x.fatto && (passato ? 'bg-s2/45' : 'bg-s2'),
+        stelle > 0 && 'casella-stella',
         scelto ? 'outline-2 outline-white' : x.data === oggi && 'outline-2 outline-acc',
       )}
       style={{ gridColumnStart: colonna, background: x.fatto ? `linear-gradient(160deg, ${a}, ${b})` : undefined }}
@@ -82,6 +84,12 @@ function Casella({ x, colonna, oggi, scelto, impegni, onScegli }: { x: GiornoMes
       {x.fatto && (
         <span className="absolute -top-0.5 -right-0.5 grid size-4 place-items-center rounded-full bg-[#22a97a] text-white ring-2 ring-s1" aria-hidden="true">
           <Check className="size-2.5" strokeWidth={5} />
+        </span>
+      )}
+      {stelle > 0 && (
+        <span className="stella-mese absolute -top-2.5 -left-2" aria-hidden="true">
+          <StellaOro className="size-5" />
+          {stelle > 1 && <b className="absolute inset-0 grid place-items-center pt-px text-[10px] leading-none font-extrabold text-[#5a3200]">{stelle}</b>}
         </span>
       )}
       {impegni > 0 && <span className="absolute bottom-[3px] h-[3px] w-5 rounded-full bg-[#ffd36a]" aria-hidden="true" />}

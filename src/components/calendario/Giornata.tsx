@@ -12,6 +12,7 @@ import type { GiornoMese } from '../../lib/diario/mese'
 import { leggiPianoCibo, pastiDelPiano } from '../../lib/diario/pianoCibo'
 import { trovaEsercizio } from '../../lib/esercizi/catalogo'
 import { Figura } from '../figure/Figura'
+import { TessereStella } from '../oggi/Stelle'
 import { IconaPasto } from '../scene/Icone'
 import { Disegno, FONDO, momentoDi, type Scena } from '../scene/Scene'
 import { Bottone, classiBottone } from '../ui/Bottone'
@@ -100,6 +101,12 @@ export function Giornata({ x, d, oggi, impegni, onNuovo, onModifica }: { x: Gior
                 </li>
               ))}
             </ul>
+          </div>
+        )}
+        {x.data <= oggi && (
+          <div>
+            <h3 className="mb-2 text-[15px] font-bold">Stelle bonus</h3>
+            <TessereStella data={x.data} />
           </div>
         )}
         {impegni.length > 0 && (

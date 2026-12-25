@@ -50,6 +50,7 @@ import { caricaDati, leggiMobilita } from '../lib/coach/dati'
 import { formatoRitmo, NOMI_CORSA, ritmo } from '../lib/corsa/corsa'
 import { inScarico, leggiAlleggerito, leggiScarichiSaltati, senzaScarico } from '../lib/allenamento/scarico'
 import { Invito } from '../components/obiettivi/Invito'
+import { Stelle } from '../components/oggi/Stelle'
 import { Scarico } from '../components/oggi/Scarico'
 import { FATICA_DI, kmDiOggi, leggiKmScelti, MINIMO, PASSO, salvaKmScelti, sensazioneDi } from '../lib/corsa/adattiva'
 import { cercaEsercizi, trovaEsercizio } from '../lib/esercizi/catalogo'
@@ -146,6 +147,7 @@ export default function Oggi() {
           </h2>
           <ListaPasti data={oggi} compatta />
         </Card>
+        <Stelle data={oggi} />
 
         {dati && <Obiettivi d={dati.d} />}
 

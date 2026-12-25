@@ -28,6 +28,7 @@ import {
   type Appuntamento,
   type Ripeti,
 } from '../lib/diario/calendario'
+import { tutteLeStelle } from '../lib/diario/stelle'
 import { contaMese, giorniDelMese, giornoMese, primoGiorno } from '../lib/diario/mese'
 
 const campo = 'min-h-11 w-full min-w-0 rounded-xl border border-line bg-s2 px-3'
@@ -42,6 +43,7 @@ export default function Calendario() {
   const [modifica, setModifica] = useState<Appuntamento | null>(null)
   const [notifiche, setNotifiche] = useState(notificheConcesse())
   const tutti = useLiveQuery(leggiAppuntamenti, [])
+  const stelle = useLiveQuery(tutteLeStelle, [])
   const d = useLiveQuery(() => caricaDati(), [])
   if (!d || !tutti) return null
 
@@ -85,7 +87,7 @@ export default function Calendario() {
         {/* sul telefono: mese, giorno scelto, avvisi, in arrivo. Su schermi larghi: due colonne */}
         <div className="contents gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)]">
           <Card className="px-3 pt-4 pb-4 sm:px-5">
-            <Mese giorni={giorni} vuoti={vuoti} oggi={oggi} scelto={scelto} verso={verso} impegni={(x) => tutti.filter((a) => cadeIl(a, x)).length} onScegli={setScelto} onMese={cambiaMese} />
+            <Mese giorni={giorni} vuoti={vuoti} oggi={oggi} scelto={scelto} verso={verso} impegni={(x) => tutti.filter((a) => cadeIl(a, x)).length} stelle={(x) => stelle?.[x]?.length ?? 0} onScegli={setScelto} onMese={cambiaMese} />
             <div className="mt-4 flex items-end justify-between gap-3 px-1.5">
               <p>
                 <span className="block font-titolo text-4xl leading-none font-extrabold tracking-tight tabular-nums">

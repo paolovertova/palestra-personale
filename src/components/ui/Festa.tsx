@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
+import { StellaOro } from '../scene/Stella'
 
 /** Fa partire i coriandoli 3D da qualsiasi punto dell'app, con un messaggio. */
 export const festeggia = (messaggio: string) => window.dispatchEvent(new CustomEvent('festa', { detail: messaggio }))
 
+/** `emoji` vuota = la stella d'oro disegnata, con le schegge dorate. */
 type Scoppio = { n: number; emoji: string; x: number; y: number }
 
 /**
@@ -18,6 +20,10 @@ export const scoppio = (emoji: string, da?: Element | null) => {
   window.dispatchEvent(new CustomEvent('scoppio', { detail: { emoji, x, y } }))
 }
 
+/** Come `scoppio`, ma con la stella d'oro delle attività bonus. */
+export const scoppioStella = (da?: Element | null) => scoppio('', da)
+
+const ORO = ['#ffe58a', '#ffcb3d', '#f59a23', '#fff6d0']
 const COLORI = ['var(--acc)', 'var(--corsa)', '#a78bfa', '#facc15', '#34d399', '#f472b6']
 
 /** Coriandoli che girano in 3D e un messaggio che si ribalta al centro dello schermo. */
@@ -59,7 +65,7 @@ export function Festa() {
                 className="scheggia-3d"
                 style={
                   {
-                    background: COLORI[i % COLORI.length],
+                    background: s.emoji ? COLORI[i % COLORI.length] : ORO[i % ORO.length],
                     '--dx': `${Math.round(Math.cos(angolo) * raggio)}px`,
                     '--dy': `${Math.round(Math.sin(angolo) * raggio) - 20}px`,
                     '--dz': `${((i * 47) % 160) - 80}px`,
@@ -70,7 +76,7 @@ export function Festa() {
               />
             )
           })}
-          <span className="moneta-3d">{s.emoji}</span>
+          <span className="moneta-3d">{s.emoji || <StellaOro className="size-20" />}</span>
         </div>
       ))}
       {festa && (
