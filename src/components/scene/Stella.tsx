@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { ROSA } from '../../app/versione'
 
 /** La stella d'oro delle attività bonus. */
 export function StellaOro({ className }: { className?: string }) {
@@ -44,12 +45,12 @@ const DISEGNI: Record<string, React.ReactNode> = {
   ),
   skincare: (
     <>
-      <path d="M13,21 h18 q3,0 3,3 v14 q0,4 -4,4 h-16 q-4,0 -4,-4 v-14 q0,-3 3,-3Z" fill="#ffd9e4" />
+      <path d="M13,21 h18 q3,0 3,3 v14 q0,4 -4,4 h-16 q-4,0 -4,-4 v-14 q0,-3 3,-3Z" fill={ROSA ? '#f58bb0' : '#ffd9e4'} />
       <path d="M10,28 h24 v8 h-24Z" fill="#fff" />
       <path d="M22,29.4 q4,4.4 0,5.6 q-4,-1.2 0,-5.6Z" fill="#ff7fa2" />
-      <path d="M17,15 h10 v6 h-10Z" fill="#f7a9c0" />
-      <path d="M20.5,9 h3 v6 h-3Z M13,6.5 h11 q2,0 2,2 v1.5 h-10 q-3,0 -3,-3.5Z" fill="#fff" />
-      <g fill="#bfeaff"><circle cx="39" cy="17" r="4" /><circle cx="35" cy="9.5" r="2.4" /><circle cx="42.4" cy="9.4" r="1.6" /></g>
+      <path d="M17,15 h10 v6 h-10Z" fill={ROSA ? '#d9567f' : '#f7a9c0'} />
+      <path d="M20.5,9 h3 v6 h-3Z M13,6.5 h11 q2,0 2,2 v1.5 h-10 q-3,0 -3,-3.5Z" fill={ROSA ? '#d9567f' : '#fff'} />
+      <g fill={ROSA ? '#6cc3ee' : '#bfeaff'}><circle cx="39" cy="17" r="4" /><circle cx="35" cy="9.5" r="2.4" /><circle cx="42.4" cy="9.4" r="1.6" /></g>
       <path d="M37,16 q.5,-1.4 2,-1.6" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" fill="none" />
     </>
   ),

@@ -16,19 +16,24 @@
   color-scheme: dark;
 }
 
-/* La versione rosa */
+/* La versione rosa: sfondo rosa chiaro, schede quasi bianche e scritte scure */
 :root.rosa {
-  --bg: #170a15;
-  --s1: #251222;
-  --s2: #351b31;
-  --s3: #50294a;
-  --line: #48253f;
-  --ink: #fdf1f8;
-  --mut: #cfa6c2;
-  --acc: #ff7eb6;
-  --acc-ink: #40031f;
-  --acct: #ff94c4;
-  --fig-sfondo: #55234a;
+  --bg: #ffcfe2;
+  --s1: #fff4f9;
+  --s2: #ffe1ed;
+  --s3: #ffc4dc;
+  --line: #f5b5d1;
+  --ink: #3d0d29;
+  --mut: #84416a;
+  --acc: #d61f74;
+  --acc-ink: #ffffff;
+  --acct: #b5125d;
+  --ombra: 0 8px 24px rgb(190 40 110 / 0.14);
+  --fig-sfondo: #7a2a60;
+  --corsa: #ff8a4c;
+  --corsa-bg: #ffe0cf;
+  --rosso: #c21f3a;
+  color-scheme: light;
 }
 
 /* Colori delle figure degli esercizi */
@@ -401,6 +406,7 @@ h3 {
 }
 
 /* Attività stella: tessera e casella del calendario dorate */
+:root { --stella-testo: #ffe9a8; }
 .stella-accesa { background: linear-gradient(160deg, #6a4a12, #3a2a14); box-shadow: inset 0 0 0 1.5px #ffcb3d, 0 4px 18px rgb(255 190 50 / 0.22); }
 .casella-stella { box-shadow: inset 0 0 0 1.5px #ffcb3d, 0 0 12px rgb(255 200 60 / 0.28); }
 .stella-arriva { animation: stella-arriva 0.7s 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) backwards; }
@@ -412,5 +418,8 @@ h3 {
 }
 
 /* Versione rosa: sfondo delle figure e colore della forza nei grafici */
-.rosa .figura-sfondo { background: radial-gradient(120% 90% at 50% 20%, #74295f, #2e1029); }
-:root.rosa { --g-forza: #f0559c; }
+.rosa .figura-sfondo { background: radial-gradient(120% 90% at 50% 20%, #a83c80, #6b1f52); }
+:root.rosa { --stella-testo: #6b3d00; --g-forza: #d93a86; --g-corsa: #d9602a; --g-peso: #7d58dc; --g-costanza: #178a62; }
+.rosa .stella-accesa { background: linear-gradient(160deg, #fff3c4, #ffdc85); box-shadow: inset 0 0 0 1.5px #eea91c, 0 4px 14px rgb(238 169 28 / 0.3); }
+.rosa .casella-stella { box-shadow: inset 0 0 0 2px #eea91c, 0 0 10px rgb(238 169 28 / 0.35); }
+.rosa header .bg-acc { background: #fff; color: #b5125d; }

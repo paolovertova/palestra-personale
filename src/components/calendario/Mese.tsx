@@ -68,7 +68,7 @@ function Casella({ x, colonna, oggi, scelto, impegni, stelle, onScegli }: { x: G
         'relative grid h-[62px] content-between justify-items-center rounded-2xl pt-1.5 pb-2 transition-[scale] duration-150 active:scale-92 sm:h-[74px]',
         !x.fatto && (passato ? 'bg-s2/45' : 'bg-s2'),
         stelle > 0 && 'casella-stella',
-        scelto ? 'outline-2 outline-white' : x.data === oggi && 'outline-2 outline-acc',
+        scelto ? 'outline-2 outline-ink' : x.data === oggi && 'outline-2 outline-acc',
       )}
       style={{ gridColumnStart: colonna, background: x.fatto ? `linear-gradient(160deg, ${a}, ${b})` : undefined }}
     >

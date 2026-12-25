@@ -1,10 +1,12 @@
 import { useLayoutEffect, type RefObject } from 'react'
 import { ROSA } from '../../app/versione'
 
-/** Un colore dei paesaggi in versione rosa: i blu diventano prugna e rosa; bianchi, ori e pelle restano quasi uguali. */
+/** Un colore dei paesaggi in versione rosa: i blu diventano rosa, gli scuri si schiariscono; bianchi, ori e pelle restano quasi uguali. */
 export function inRosa(hex: string): string {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
-  return `#${[0.7 * r + 0.7 * b, 0.35 * r + 0.6 * g, 0.2 * g + 0.75 * b].map((v) => Math.min(255, Math.round(v)).toString(16).padStart(2, '0')).join('')}`
+  const nuovo = [0.7 * r + 0.7 * b, 0.35 * r + 0.6 * g, 0.2 * g + 0.75 * b].map((v) => Math.min(255, v))
+  const buio = 0.5 * (1 - (0.3 * nuovo[0] + 0.6 * nuovo[1] + 0.1 * nuovo[2]) / 255) ** 2
+  return `#${nuovo.map((v, i) => Math.round(v + ([255, 105, 170][i] - v) * buio).toString(16).padStart(2, '0')).join('')}`
 }
 
 const COLORI = ['fill', 'stroke', 'stop-color']

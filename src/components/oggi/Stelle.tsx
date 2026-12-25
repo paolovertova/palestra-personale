@@ -35,7 +35,7 @@ export function TessereStella({ data }: { data: string }) {
               className={clsx('relative grid min-h-24 content-center justify-items-center gap-1.5 rounded-2xl px-1 py-2.5 transition-[scale] duration-150 active:scale-94', si ? 'stella-accesa' : 'bg-s2')}
             >
               <IconaStella id={a.id} emoji={a.emoji} className="size-11" />
-              <span className={clsx('w-full text-center text-[13px] leading-tight font-semibold line-clamp-3 [overflow-wrap:anywhere]', si && 'text-[#ffe9a8]')}>{a.nome}</span>
+              <span className={clsx('w-full text-center text-[13px] leading-tight font-semibold line-clamp-3 [overflow-wrap:anywhere]', si && 'text-[var(--stella-testo)]')}>{a.nome}</span>
               {si && <StellaOro className={clsx('absolute -top-1.5 -right-1 size-6 drop-shadow', appena === a.id && 'stella-arriva')} />}
             </button>
           )

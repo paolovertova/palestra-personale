@@ -39,7 +39,7 @@ export function CheckIn({ data, attuale }: { data: string; attuale?: Benessere }
     <Card>
       <h2 className="text-xl font-bold">Come stai oggi?</h2>
       <div className="mt-4 grid gap-4 md:grid-cols-[auto_minmax(0,1fr)] md:items-end md:gap-6">
-        <div className={`grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 rounded-2xl bg-linear-to-br p-4 text-white ${ROSA ? 'from-[#2c0f2a] to-[#86306b]' : 'from-[#0c1233] to-[#3a357c]'}`}>
+        <div className={`grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 rounded-2xl bg-linear-to-br p-4 text-white ${ROSA ? 'from-[#8a2560] to-[#c2407f]' : 'from-[#0c1233] to-[#3a357c]'}`}>
           <Luna ore={ore} className="row-span-2 size-20" />
           <span className="text-sm font-semibold" id="ore-sonno">
             Quanto hai dormito

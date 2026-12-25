@@ -9,7 +9,7 @@ const base = process.env.BASE_PATH ?? '/'
 // la versione rosa: stessa app, vuota e rosa, pubblicata in /rosa/ (vedi src/app/versione.ts)
 const rosa = process.env.VITE_ROSA === '1'
 const icona = rosa ? 'icone/rosa' : 'icone/icona'
-const fondo = rosa ? '#170a15' : '#0a0d1a'
+const fondo = rosa ? '#ffcfe2' : '#0a0d1a'
 
 export default defineConfig({
   base,
@@ -19,7 +19,7 @@ export default defineConfig({
     react(),
     rosa && {
       name: 'pagina-rosa',
-      transformIndexHtml: (h: string) => h.replace('<html lang="it"', '<html lang="it" class="rosa"').replaceAll('#0a0d1a', fondo).replace('icona.svg', 'icona-rosa.svg').replace('apple-touch-icon.png', 'rosa-apple.png'),
+      transformIndexHtml: (h: string) => h.replace('<html lang="it"', '<html lang="it" class="rosa"').replaceAll('#0a0d1a', fondo).replace('content="black"', 'content="default"').replace('icona.svg', 'icona-rosa.svg').replace('apple-touch-icon.png', 'rosa-apple.png'),
     },
     tailwindcss(),
     VitePWA({

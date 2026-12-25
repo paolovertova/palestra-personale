@@ -145,8 +145,8 @@ export function IconaGiorno({ tipo, viva = false, className }: { tipo: GiornoPia
       )}
       {tipo === 'riposo' && (
         <>
-          <path d="M20,3 a11,11 0 1 0 9,17 a10,10 0 0 1 -9,-17Z" fill="#ffe08a" />
-          <path d="M27,4 l1,2.4 2.4,1 -2.4,1 -1,2.4 -1,-2.4 -2.4,-1 2.4,-1Z" fill="#c9b8ff" />
+          <path d="M20,3 a11,11 0 1 0 9,17 a10,10 0 0 1 -9,-17Z" fill={ROSA ? '#e0962a' : '#ffe08a'} />
+          <path d="M27,4 l1,2.4 2.4,1 -2.4,1 -1,2.4 -1,-2.4 -2.4,-1 2.4,-1Z" fill={ROSA ? '#e0962a' : '#c9b8ff'} />
         </>
       )}
     </svg>
