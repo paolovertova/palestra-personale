@@ -1,6 +1,6 @@
 import { ROSA } from '../../app/versione'
 import { cambiaPasto, pastiDelPiano, scambiaPasto, type PianoCibo } from '../diario/pianoCibo'
-import { CIBO_DAL, conCibo28 } from '../diario/cibo28'
+import { CIBO_DAL, conCibo28, piadina26 } from '../diario/cibo28'
 import { dopoStessoGruppo } from './aggiunte'
 import { PIANO_CIBO_PAOLO } from '../diario/pianoCiboPaolo'
 import { db, leggiMeta, scriviMeta } from '../../db/db'
@@ -130,6 +130,7 @@ const CORSA_23 = '2026-12-23-corsa-riferimento'
 const PAUSA_NATALE = '2026-12-24-pausa-festivita'
 const CIBO_NATALE = '2026-12-25-cibo-libero'
 const SETTIMANA_28 = '2026-12-28-tre-corse'
+const PIADINA_26 = '2026-12-26-piadina-pollo'
 const CIBO_28 = '2026-12-28-cibo-nuovi-giorni'
 const DUE_GIORNI = '2026-12-28-due-palestra'
 const DOMENICA_27 = '2026-12-27-zavorrati'
@@ -209,8 +210,9 @@ export async function applicaSostituzioni(): Promise<void> {
     const tre = !fatte.includes(SETTIMANA_28)
     const dueGiorni = !fatte.includes(DUE_GIORNI)
     const domenica = !fatte.includes(DOMENICA_27)
+    const piadina = !fatte.includes(PIADINA_26)
     const cibo28 = !fatte.includes(CIBO_28)
-    if (!daFare.length && !giorniDaFare.length && !corsa && !adattiva && !treEMezzo && !settimana && !sabato && !cibo && !ciboGiorni && !goblet && !merenda && !pranzo22 && !gobletSu && !pasti2122 && !corsa23 && !natale && !ciboNatale && !tre && !cibo28 && !dueGiorni && !domenica && fatte.includes(PIANO_RITROVATO)) return
+    if (!daFare.length && !giorniDaFare.length && !corsa && !adattiva && !treEMezzo && !settimana && !sabato && !cibo && !ciboGiorni && !goblet && !merenda && !pranzo22 && !gobletSu && !pasti2122 && !corsa23 && !natale && !ciboNatale && !tre && !cibo28 && !piadina && !dueGiorni && !domenica && fatte.includes(PIANO_RITROVATO)) return
     // dicembre 2026: la prossima corsa da 3,5 km (non 4)
     if (treEMezzo) await scriviMeta('corsa-km-scelti', { data: '2026-12-18', km: 3.5 })
     // il piano alimentare di Paolo, da lunedì 21 dicembre (solo se non ne ha già messo uno)
@@ -261,6 +263,11 @@ export async function applicaSostituzioni(): Promise<void> {
       if (c?.etichette && c.prima?.al !== CIBO_DAL) await scriviMeta('piano-cibo', conCibo28(c, giorno()))
       ciboSpostato = !!c
     }
+    // sabato 26: a pranzo la piadina col pollo invece della pasta
+    if (piadina) {
+      const c = await leggiMeta<PianoCibo | null>('piano-cibo', null)
+      if (c) await scriviMeta('piano-cibo', piadina26(c))
+    }
     const piano = (await db.meta.get('piano'))?.valore as Piano | undefined
     if (piano) {
       let dopo = daFare.reduce((p, s) => sostituisci(p, s.da, s.a, s.zavorra), piano)
@@ -301,7 +308,7 @@ export async function applicaSostituzioni(): Promise<void> {
       if (domenica) dopo = domenicaZavorrati(dopo)
       await scriviMeta('piano', dopo)
     }
-    await scriviMeta('sostituzioni', [...fatte, ...daFare.map((s) => s.id), ...giorniDaFare.map((c) => c.id), ...(corsa ? [PROGRAMMA_NUOVO.id] : []), ...(adattiva ? [CORSA_ADATTIVA] : []), ...(treEMezzo ? [CORSA_3_5] : []), ...(settimana ? [SETTIMANA_14_DIC] : []), ...(sabato ? [RIPRISTINA_19_DIC] : []), ...(cibo ? [PIANO_CIBO] : []), ...(ciboGiorni ? [PIANO_CIBO_GIORNI] : []), ...(goblet ? [GOBLET_21] : []), ...(merenda ? [MERENDA_21] : []), ...(pranzo22 ? [PRANZO_22] : []), ...(gobletSu ? [GOBLET_DOPO_GAMBE] : []), ...(pasti2122 ? [PASTI_21_22] : []), ...(corsa23 ? [CORSA_23] : []), ...(natale ? [PAUSA_NATALE] : []), ...(ciboNatale ? [CIBO_NATALE] : []), ...(tre && piano ? [SETTIMANA_28] : []), ...(ciboSpostato ? [CIBO_28] : []), ...(dueGiorni && (piano || ricostruito) ? [DUE_GIORNI] : []), ...(domenica && piano ? [DOMENICA_27] : []), ...(fatte.includes(PIANO_RITROVATO) ? [] : [PIANO_RITROVATO])])
+    await scriviMeta('sostituzioni', [...fatte, ...daFare.map((s) => s.id), ...giorniDaFare.map((c) => c.id), ...(corsa ? [PROGRAMMA_NUOVO.id] : []), ...(adattiva ? [CORSA_ADATTIVA] : []), ...(treEMezzo ? [CORSA_3_5] : []), ...(settimana ? [SETTIMANA_14_DIC] : []), ...(sabato ? [RIPRISTINA_19_DIC] : []), ...(cibo ? [PIANO_CIBO] : []), ...(ciboGiorni ? [PIANO_CIBO_GIORNI] : []), ...(goblet ? [GOBLET_21] : []), ...(merenda ? [MERENDA_21] : []), ...(pranzo22 ? [PRANZO_22] : []), ...(gobletSu ? [GOBLET_DOPO_GAMBE] : []), ...(pasti2122 ? [PASTI_21_22] : []), ...(corsa23 ? [CORSA_23] : []), ...(natale ? [PAUSA_NATALE] : []), ...(ciboNatale ? [CIBO_NATALE] : []), ...(tre && piano ? [SETTIMANA_28] : []), ...(ciboSpostato ? [CIBO_28] : []), ...(piadina ? [PIADINA_26] : []), ...(dueGiorni && (piano || ricostruito) ? [DUE_GIORNI] : []), ...(domenica && piano ? [DOMENICA_27] : []), ...(fatte.includes(PIANO_RITROVATO) ? [] : [PIANO_RITROVATO])])
     if (ricostruito) await cediAlBackup()
   } catch {
     /* se non riesce ci riprova alla prossima apertura */

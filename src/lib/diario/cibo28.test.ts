@@ -1,3 +1,4 @@
+import { piadina26 } from './cibo28'
 import { describe, expect, it } from 'vitest'
 import { conCibo28 } from './cibo28'
 import { cambiaPasto, etichettaDi, pastiDelPiano } from './pianoCibo'
@@ -32,5 +33,15 @@ describe('piano alimentare dal 28 dicembre', () => {
     const q = cambiaPasto(p, '2026-12-31', 'cena', ['Pizza'], false)
     expect(pastiDelPiano(q, '2026-12-31')!.cena).toEqual(['Pizza'])
     expect(pastiDelPiano(q, '2027-01-07')!.cena).not.toEqual(['Pizza'])
+  })
+})
+
+describe('sabato 26 dicembre', () => {
+  it('a pranzo la piadina col pollo, solo quel giorno', () => {
+    const p = piadina26(conCibo28(PIANO_CIBO_PAOLO, '2026-12-25'))
+    expect(pastiDelPiano(p, '2026-12-26')?.pranzo).toEqual(['Piadina con pollo a straccetti 120 g, insalata e pomodori'])
+    expect(pastiDelPiano(p, '2026-12-26')?.cena?.[0]).toMatch(/Pasto fuori/)
+    expect(pastiDelPiano(p, '2027-01-02')?.pranzo?.[0]).toMatch(/^Pasta/)
+    expect(piadina26(p)).toBe(p)
   })
 })

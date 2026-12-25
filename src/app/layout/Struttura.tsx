@@ -8,6 +8,7 @@ import { Festa } from '../../components/ui/Festa'
 import { SchermataAccesso } from '../../components/cloud/SchermataAccesso'
 import { usePersonali } from '../../hooks/usePersonali'
 import { useCloud } from '../../store/cloud'
+import { ricordaEsercizio } from '../esercizioAperto'
 import { BarraSchede } from './BarraSchede'
 import { BarraSuperiore } from './BarraSuperiore'
 import { Sidebar } from './Sidebar'
@@ -25,6 +26,8 @@ export function Struttura() {
   useEffect(() => {
     useCloud.getState().avvia() // accesso e sincronizzazione con il cloud, se configurato
   }, [])
+
+  useEffect(() => ricordaEsercizio(pathname), [pathname])
 
   // Cambiando pagina: se ci eri già stato torni dov'eri (es. da un esercizio di nuovo a Oggi), se no in cima
   useEffect(() => {

@@ -1,5 +1,5 @@
 import type { Pasti } from './diario'
-import type { PianoCibo } from './pianoCibo'
+import { cambiaPasto, pastiDelPiano, type PianoCibo } from './pianoCibo'
 
 /** Dal 28 dicembre 2026 il piano alimentare segue la settimana con 3 corse e 2 palestra. */
 export const CIBO_DAL = '2026-12-28'
@@ -37,4 +37,11 @@ export function conCibo28(p: PianoCibo, oggi: string): PianoCibo {
     ...(p.cambi ? { cambi: Object.fromEntries(Object.entries(p.cambi).map(([d, g]) => [d, d >= oggi ? colPollo(g) : g])) } : {}),
     ...(idee ? { idee } : {}),
   }
+}
+
+/** Sabato 26 dicembre, solo quel giorno: la piadina col pollo al posto della pasta. Un pasto già cambiato da te non si tocca. */
+export function piadina26(p: PianoCibo): PianoCibo {
+  const pasti = pastiDelPiano(p, '2026-12-26')
+  const quale = (['pranzo', 'cena'] as const).find((k) => pasti?.[k]?.some((x) => /pasta/i.test(x)))
+  return quale ? cambiaPasto(p, '2026-12-26', quale, [PIADINA_POLLO], false) : p
 }
