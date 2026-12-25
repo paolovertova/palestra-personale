@@ -1,10 +1,12 @@
 import { Download, Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { creaBackup, ErroreBackup, nomeFileBackup, ripristinaBackup } from '../../lib/backup'
+import { togliCorsaDoppia } from '../../lib/allenamento/pianoPaolo'
+import { applicaSostituzioni } from '../../lib/allenamento/sostituzioni'
 import { Bottone } from '../ui/Bottone'
 
 /** Esporta tutti i dati in un file e li reimporta (anche su un altro dispositivo). */
-export function PannelloBackup() {
+export function PannelloBackup({ soloImporta }: { soloImporta?: boolean }) {
   const file = useRef<HTMLInputElement>(null)
   const [messaggio, setMessaggio] = useState<string | null>(null)
   const [attesa, setAttesa] = useState(false)
@@ -38,6 +40,8 @@ export function PannelloBackup() {
     setAttesa(true)
     try {
       const r = await ripristinaBackup(await f.text())
+      await togliCorsaDoppia()
+      await applicaSostituzioni() // un backup vecchio può non avere gli ultimi cambi
       setMessaggio(r.aggiunti + r.aggiornati === 0 ? 'Niente di nuovo: avevi già tutto.' : `Fatto: ${r.aggiunti} record aggiunti, ${r.aggiornati} aggiornati.`)
     } catch (e) {
       setMessaggio(e instanceof ErroreBackup ? e.message : 'Non sono riuscito a leggere il file.')
@@ -46,6 +50,18 @@ export function PannelloBackup() {
       if (file.current) file.current.value = ''
     }
   }
+
+  const scegli = <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && void importa(e.target.files[0])} />
+  if (soloImporta)
+    return (
+      <>
+        <Bottone variante="primario" disabled={attesa} onClick={() => file.current?.click()}>
+          <Upload aria-hidden="true" /> Importa il backup
+        </Bottone>
+        {scegli}
+        {messaggio && <p aria-live="polite" className="mt-2 text-[14px]">{messaggio}</p>}
+      </>
+    )
 
   return (
     <div className="py-2.5">
@@ -58,7 +74,7 @@ export function PannelloBackup() {
         <Bottone piccolo disabled={attesa} onClick={() => file.current?.click()}>
           <Upload aria-hidden="true" /> Importa
         </Bottone>
-        <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && void importa(e.target.files[0])} />
+        {scegli}
       </div>
       {messaggio && (
         <p className="mt-2 text-[13px] text-mut" aria-live="polite">

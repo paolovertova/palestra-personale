@@ -13,6 +13,7 @@ import { leggiAppuntamenti, prossimi } from '../lib/diario/calendario'
 import { festaDi } from '../lib/diario/feste'
 import { fraseDelGiorno } from '../lib/diario/frasi'
 import { RigaAppuntamento } from '../components/calendario/RigaAppuntamento'
+import { PannelloBackup } from '../components/cloud/PannelloBackup'
 import { MieiProgressi } from '../components/grafici/Andamento'
 import { ListaIntegratori } from '../components/oggi/ListaIntegratori'
 import { ListaPasti } from '../components/cibo/ListaPasti'
@@ -99,6 +100,15 @@ export default function Oggi() {
       </Testata>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+        {dati && dati.d.sedute.length === 0 && (
+          <Card className="border-[#ffcf5a]/50!">
+            <h2 className="text-lg font-bold">Qui mancano i tuoi allenamenti</h2>
+            <p className="mt-1.5 mb-4 text-[15px] text-mut">
+              Questa app è come nuova. Se hai ancora l’icona vecchia non cancellarla: aprila, vai in Impostazioni, Dati, premi Esporta e salva il file. Poi torna qui e importalo.
+            </p>
+            <PannelloBackup soloImporta />
+          </Card>
+        )}
         {dati && <Invito d={dati.d} />}
         {dati && <MieiProgressi d={dati.d} />}
         {impegni && impegni.length > 0 && (

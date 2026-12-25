@@ -5,6 +5,7 @@ import { PIANO_CIBO_PAOLO } from '../diario/pianoCiboPaolo'
 import { db, leggiMeta, scriviMeta } from '../../db/db'
 import type { Programma } from '../corsa/corsa'
 import { conSettimana28 } from './settimana28'
+import { cediAlBackup, CORSA_RIFERIMENTO, pianoDiEsempio, pianoDiPartenza } from './pianoPaolo'
 import { conAggiunta, conCambio, fonteDelGiorno, giorno, giornoDelPiano, RIPOSO, scambia, type GiornoPiano, type Piano, type VocePiano } from './piano'
 
 /**
@@ -119,6 +120,7 @@ const PAUSA_NATALE = '2026-12-24-pausa-festivita'
 const CIBO_NATALE = '2026-12-25-cibo-libero'
 const SETTIMANA_28 = '2026-12-28-tre-corse'
 const CIBO_28 = '2026-12-28-cibo-nuovi-giorni'
+const PIANO_RITROVATO = '2026-12-25-piano-ritrovato'
 const NOTA_23 = 'Punto di partenza da ricordare: 3,26 km in 27:16, passo 8:22/km. Ero stanco dai carichi alzati lunedì; primo km lento, secondo più veloce, terzo normale, poi 250 m in più per uscire dalla zona di comfort.'
 
 /**
@@ -165,7 +167,14 @@ export function pausaNatale(p: Piano): Piano {
 
 export async function applicaSostituzioni(): Promise<void> {
   try {
-    const fatte = await leggiMeta<string[]>('sostituzioni', [])
+    let fatte = await leggiMeta<string[]>('sostituzioni', [])
+    // app vuota (rimessa nella Home, dati persi) o ancora col piano d'esempio: si parte dal piano di Paolo
+    const salvato = (await db.meta.get('piano'))?.valore as Piano | undefined
+    const ricostruito = !salvato || (!fatte.includes(PIANO_RITROVATO) && pianoDiEsempio(salvato))
+    if (ricostruito) {
+      await scriviMeta('piano', pianoDiPartenza())
+      fatte = fatte.filter((id) => id !== PAUSA_NATALE && id !== SETTIMANA_28)
+    }
     const daFare = SOSTITUZIONI.filter((s) => !fatte.includes(s.id))
     const giorniDaFare = CAMBI_GIORNO.filter((c) => !fatte.includes(c.id))
     const corsa = !fatte.includes(PROGRAMMA_NUOVO.id)
@@ -185,7 +194,7 @@ export async function applicaSostituzioni(): Promise<void> {
     const ciboNatale = !fatte.includes(CIBO_NATALE)
     const tre = !fatte.includes(SETTIMANA_28)
     const cibo28 = !fatte.includes(CIBO_28)
-    if (!daFare.length && !giorniDaFare.length && !corsa && !adattiva && !treEMezzo && !settimana && !sabato && !cibo && !ciboGiorni && !goblet && !merenda && !pranzo22 && !gobletSu && !pasti2122 && !corsa23 && !natale && !ciboNatale && !tre && !cibo28) return
+    if (!daFare.length && !giorniDaFare.length && !corsa && !adattiva && !treEMezzo && !settimana && !sabato && !cibo && !ciboGiorni && !goblet && !merenda && !pranzo22 && !gobletSu && !pasti2122 && !corsa23 && !natale && !ciboNatale && !tre && !cibo28 && fatte.includes(PIANO_RITROVATO)) return
     // dicembre 2026: la prossima corsa da 3,5 km (non 4)
     if (treEMezzo) await scriviMeta('corsa-km-scelti', { data: '2026-12-18', km: 3.5 })
     // il piano alimentare di Paolo, da lunedì 21 dicembre (solo se non ne ha già messo uno)
@@ -210,7 +219,7 @@ export async function applicaSostituzioni(): Promise<void> {
       const minuti = 27 + 16 / 60
       const gia = (await db.corse.where('data').equals('2026-12-23').toArray()).sort((a, b) => b.km - a.km)[0]
       if (gia) await db.corse.put({ ...gia, km: 3.26, minuti, note: gia.note ? `${gia.note} ${NOTA_23}` : NOTA_23 })
-      else await db.corse.put({ id: '2026-12-23-riferimento', data: '2026-12-23', km: 3.26, minuti, tipo: 'facile', sensazione: 'medio', fatica: 6, fonte: 'manuale', note: NOTA_23 })
+      else await db.corse.put({ id: CORSA_RIFERIMENTO, data: '2026-12-23', km: 3.26, minuti, tipo: 'facile', sensazione: 'medio', fatica: 6, fonte: 'manuale', note: NOTA_23 })
     }
     // lunedì 21 com'è andato davvero (pranzo riso giallo col pollo, cena hamburger) e martedì 22 sera la piadina col pollo
     if (pasti2122) {
@@ -273,7 +282,8 @@ export async function applicaSostituzioni(): Promise<void> {
       }
       await scriviMeta('piano', dopo)
     }
-    await scriviMeta('sostituzioni', [...fatte, ...daFare.map((s) => s.id), ...giorniDaFare.map((c) => c.id), ...(corsa ? [PROGRAMMA_NUOVO.id] : []), ...(adattiva ? [CORSA_ADATTIVA] : []), ...(treEMezzo ? [CORSA_3_5] : []), ...(settimana ? [SETTIMANA_14_DIC] : []), ...(sabato ? [RIPRISTINA_19_DIC] : []), ...(cibo ? [PIANO_CIBO] : []), ...(ciboGiorni ? [PIANO_CIBO_GIORNI] : []), ...(goblet ? [GOBLET_21] : []), ...(merenda ? [MERENDA_21] : []), ...(pranzo22 ? [PRANZO_22] : []), ...(gobletSu ? [GOBLET_DOPO_GAMBE] : []), ...(pasti2122 ? [PASTI_21_22] : []), ...(corsa23 ? [CORSA_23] : []), ...(natale ? [PAUSA_NATALE] : []), ...(ciboNatale ? [CIBO_NATALE] : []), ...(tre && piano ? [SETTIMANA_28] : []), ...(ciboSpostato ? [CIBO_28] : [])])
+    await scriviMeta('sostituzioni', [...fatte, ...daFare.map((s) => s.id), ...giorniDaFare.map((c) => c.id), ...(corsa ? [PROGRAMMA_NUOVO.id] : []), ...(adattiva ? [CORSA_ADATTIVA] : []), ...(treEMezzo ? [CORSA_3_5] : []), ...(settimana ? [SETTIMANA_14_DIC] : []), ...(sabato ? [RIPRISTINA_19_DIC] : []), ...(cibo ? [PIANO_CIBO] : []), ...(ciboGiorni ? [PIANO_CIBO_GIORNI] : []), ...(goblet ? [GOBLET_21] : []), ...(merenda ? [MERENDA_21] : []), ...(pranzo22 ? [PRANZO_22] : []), ...(gobletSu ? [GOBLET_DOPO_GAMBE] : []), ...(pasti2122 ? [PASTI_21_22] : []), ...(corsa23 ? [CORSA_23] : []), ...(natale ? [PAUSA_NATALE] : []), ...(ciboNatale ? [CIBO_NATALE] : []), ...(tre && piano ? [SETTIMANA_28] : []), ...(ciboSpostato ? [CIBO_28] : []), ...(fatte.includes(PIANO_RITROVATO) ? [] : [PIANO_RITROVATO])])
+    if (ricostruito) await cediAlBackup()
   } catch {
     /* se non riesce ci riprova alla prossima apertura */
   }
