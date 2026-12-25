@@ -422,4 +422,8 @@ h3 {
 :root.rosa { --stella-testo: #6b3d00; --g-forza: #d93a86; --g-corsa: #d9602a; --g-peso: #7d58dc; --g-costanza: #178a62; }
 .rosa .stella-accesa { background: linear-gradient(160deg, #fff3c4, #ffdc85); box-shadow: inset 0 0 0 1.5px #eea91c, 0 4px 14px rgb(238 169 28 / 0.3); }
 .rosa .casella-stella { box-shadow: inset 0 0 0 2px #eea91c, 0 0 10px rgb(238 169 28 / 0.35); }
-.rosa header .bg-acc { background: #fff; color: #b5125d; }
+/* Versione rosa: sotto i paesaggi il fondo è chiaro, quindi scritte e bottoni diventano scuri */
+.rosa .sotto-scena, .rosa .sotto-scena [class*='text-white']:not([class*='bg-[#']) { color: var(--ink); }
+.rosa .sotto-scena [class*='bg-white/'], .rosa .sotto-scena [class*='bg-black/'], .rosa .sotto-scena .flex-wrap > :not(.bg-acc) { background: rgb(255 255 255 / 0.6); color: var(--ink); border-color: transparent; }
+.rosa .sotto-scena .flex-wrap { background: none; }
+.rosa .sotto-scena [class*='bg-[#178a62]'] { color: #fff; }

@@ -34,7 +34,7 @@ export function Giornata({ x, d, oggi, impegni, onNuovo, onModifica }: { x: Gior
   const titolo = x.pausa ?? (cambiato ? { palestra: 'Palestra', corsa: 'Corsa', mobilita: 'Mobilità', riposo: 'Riposo' }[x.tipo] : x.gara ? `Gara${x.g.corsa ? ` · ${numero(x.g.corsa.km)} km` : ''}` : x.g.nome)
   return (
     <Card className="overflow-hidden p-0!">
-      <div className="relative text-white" style={{ background: FONDO[scena] }}>
+      <div className="sotto-scena relative text-white" style={{ background: FONDO[scena] }}>
         <div className="relative overflow-hidden">
           <Disegno scena={scena} momento={festa ? 'notte' : momentoDi(new Date().getHours())} mese={Number(x.data.slice(5, 7)) - 1} giorno={Number(x.data.slice(8))} className="block aspect-[390/170] w-full" />
           <div className="absolute inset-x-0 -bottom-px h-16" style={{ background: `linear-gradient(0deg, ${FONDO[scena]}, transparent)` }} />

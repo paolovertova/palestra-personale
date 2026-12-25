@@ -6,7 +6,7 @@ import { Disegno, FONDO, type Momento, type Scena } from './Scene'
 export function Testata({ scena, titolo, sottotitolo, azioni, momento, mese, children }: { scena: Scena; titolo: string; sottotitolo?: string; azioni?: ReactNode; momento?: Momento; mese?: number; children?: ReactNode }) {
   const fondo = FONDO[scena]
   return (
-    <header className="relative -mx-[clamp(16px,3vw,40px)] -mt-5 mb-5 overflow-hidden rounded-b-[28px] text-white lg:mx-0 lg:mt-0 lg:rounded-[28px]" style={{ background: fondo }}>
+    <header className="sotto-scena relative -mx-[clamp(16px,3vw,40px)] -mt-5 mb-5 overflow-hidden rounded-b-[28px] text-white lg:mx-0 lg:mt-0 lg:rounded-[28px]" style={{ background: fondo }}>
       <div className="relative aspect-[390/205] sm:absolute sm:inset-y-0 sm:right-0 sm:aspect-[390/230] sm:h-full overflow-hidden [mask-image:linear-gradient(0deg,transparent_1px,#000_44px)] sm:[mask-image:linear-gradient(90deg,transparent_1px,#000_34%)]">
         <Disegno scena={scena} momento={momento} mese={mese} className="parallasse block size-full" />
       </div>
