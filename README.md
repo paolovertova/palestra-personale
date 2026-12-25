@@ -41,6 +41,10 @@ Per GitHub Pages la build usa `BASE_PATH=/palestra-personale/`; senza variabile 
    `https://<tuo-utente>.github.io/palestra-personale/`.
 4. Sull'iPhone apri l'indirizzo in Safari → Condividi → **Aggiungi alla schermata Home**.
 
+## Versione rosa
+
+La stessa app, vuota e rosa, è pubblicata in `/rosa/` (`npm run build:rosa`, vedi `src/app/versione.ts`). Ha un suo cassetto per i dati.
+
 ## Cloud con Firebase (facoltativo, gratis)
 
 1. Su <https://console.firebase.google.com> crea un progetto (Google Analytics non serve).

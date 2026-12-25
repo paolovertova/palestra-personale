@@ -1,3 +1,4 @@
+import { cassetto } from '../app/versione'
 import Dexie, { type EntityTable } from 'dexie'
 
 /** Una serie: peso, ripetizioni e se è fatta. Il riscaldamento non conta nei record. */
@@ -129,7 +130,7 @@ export class DatabasePalestra extends Dexie {
   meta!: EntityTable<Meta, 'chiave'>
   eliminati!: EntityTable<Eliminato, 'chiave'>
 
-  constructor(nome = 'palestra-personale') {
+  constructor(nome = cassetto('palestra-personale')) {
     super(nome)
     this.version(1).stores({
       sedute: '&id, data, esercizio',

@@ -1,3 +1,4 @@
+import { testo } from '../../app/versione'
 import { daGiorno } from '../allenamento/piano'
 
 /** Frasi del giorno, scritte per l'app: una diversa ogni giorno, sempre la stessa per tutta la giornata. */
@@ -47,5 +48,5 @@ export const FRASI = [
 /** La frase del giorno (cambia a mezzanotte). */
 export function fraseDelGiorno(data: string): string {
   const giorni = Math.floor(daGiorno(data).getTime() / 86_400_000)
-  return FRASI[((giorni % FRASI.length) + FRASI.length) % FRASI.length]
+  return testo(FRASI[((giorni % FRASI.length) + FRASI.length) % FRASI.length])
 }

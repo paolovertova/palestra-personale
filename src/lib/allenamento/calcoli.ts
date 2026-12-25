@@ -1,3 +1,4 @@
+import { ROSA } from '../../app/versione'
 import type { Seduta, Serie, Sensazione } from '../../db/db'
 import type { Esercizio } from '../esercizi/catalogo'
 import type { VocePiano } from './piano'
@@ -91,7 +92,7 @@ export function consiglioCarico(e: Esercizio, voce: VocePiano, storico: Seduta[]
   if (ultima?.sensazione) c = secondoTe(e, voce, c, ultima.sensazione, unita)
   if (leggera && c.kg > 0) {
     const kg = arrotonda(c.kg * 0.85)
-    return { kg, rip: c.rip, tipo: 'leggera', testo: leggera === 'scarico' ? `Settimana di scarico: ${fmt(kg)} kg e una serie in meno. Recuperi, e la prossima settimana riparti dai tuoi carichi.` : `Oggi sei stanco: allenamento leggero a ${fmt(kg)} kg, una serie in meno. Conta più esserci che spingere.` }
+    return { kg, rip: c.rip, tipo: 'leggera', testo: leggera === 'scarico' ? `Settimana di scarico: ${fmt(kg)} kg e una serie in meno. Recuperi, e la prossima settimana riparti dai tuoi carichi.` : `Oggi sei ${ROSA ? 'stanca' : 'stanco'}: allenamento leggero a ${fmt(kg)} kg, una serie in meno. Conta più esserci che spingere.` }
   }
   return c
 }
@@ -175,8 +176,8 @@ export function bravoAumento(a: Aumento, sens: Sensazione): string {
   const uguali = a.fatte >= a.totali && a.ripetizioni.every((r) => r === a.ripetizioni[0])
   const fatto = a.fatte ? `Hai fatto ${serie} su ${a.totali} a ${fmt(a.ora)} kg${uguali ? `, tutte da ${a.ripetizioni[0]}` : ` (${a.ripetizioni.join(', ')} ripetizioni)`}.` : `Non hai ancora spuntato serie a ${fmt(a.ora)} kg.`
   if (sens === 'facile') return `Grande! Hai alzato di ${diff} (da ${fmt(a.prima)} a ${fmt(a.ora)}) e ti è sembrato facile. ${fatto}`
-  if (sens === 'medio') return `Bravo! Hai alzato di ${diff} (da ${fmt(a.prima)} a ${fmt(a.ora)}) e ti è sembrato medio: è il peso giusto. ${fatto}`
-  return `Bravo per averci provato: ${diff} (da ${fmt(a.prima)} a ${fmt(a.ora)}) e ti è sembrato difficile. ${fatto}`
+  if (sens === 'medio') return `${ROSA ? 'Brava' : 'Bravo'}! Hai alzato di ${diff} (da ${fmt(a.prima)} a ${fmt(a.ora)}) e ti è sembrato medio: è il peso giusto. ${fatto}`
+  return `${ROSA ? 'Brava' : 'Bravo'} per averci provato: ${diff} (da ${fmt(a.prima)} a ${fmt(a.ora)}) e ti è sembrato difficile. ${fatto}`
 }
 
 /**

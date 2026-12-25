@@ -1,3 +1,4 @@
+import { testo } from '../../app/versione'
 import type { EsercizioPersonale } from '../../db/db'
 
 export type Livello = 1 | 2 | 3
@@ -27,7 +28,7 @@ export interface Movimento {
   personale?: boolean
 }
 
-export const MOVIMENTI: Movimento[] = [
+const TUTTI: Movimento[] = [
   // ---------- prima della corsa: riscaldamento dinamico ----------
   { id: 'braccia', nome: 'Cerchi con le braccia', tipo: 'dinamico', livello: 1, zona: 'Spalle', principali: ['spalle'], modello: 'braccia', ripetizioni: 10,
     passi: ['In piedi, braccia tese.', 'Fai grandi cerchi in avanti, poi all’indietro.'], attenzione: 'Movimento ampio ma morbido, senza scatti.' },
@@ -96,6 +97,7 @@ export const MOVIMENTI: Movimento[] = [
   { id: 'grande-allungamento', nome: 'Il grande allungamento', tipo: 'mobilita', livello: 3, zona: 'Tutto il corpo', principali: ['flessori dell’anca', 'schiena'], modello: 'grandeAllungamento', ripetizioni: 5, perLato: true,
     passi: ['Affondo lungo, mano opposta a terra.', 'Ruota il busto e porta l’altro braccio al cielo.', 'Torna, cambia lato.'], attenzione: 'Ottimo anche come riscaldamento completo.' },
 ]
+export const MOVIMENTI: Movimento[] = TUTTI.map((m) => ({ ...m, passi: m.passi.map(testo), attenzione: testo(m.attenzione) }))
 
 export const NOMI_TIPO = { dinamico: 'Prima della corsa', statico: 'Dopo la corsa', palestra: 'Dopo la palestra', mobilita: 'Mobilità' } as const
 

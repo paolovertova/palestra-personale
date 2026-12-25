@@ -1,3 +1,4 @@
+import { cassetto } from '../../app/versione'
 import clsx from 'clsx'
 import { Check, Trophy } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -9,7 +10,7 @@ import { Anello } from '../scene/Icone'
 import { Card } from '../ui/Card'
 import { festeggia } from '../ui/Festa'
 
-const FESTA = 'festa-giornata'
+const FESTA = cassetto('festa-giornata')
 
 /** Gli obiettivi di oggi e della settimana, con la festa quando li completi tutti. */
 export function Obiettivi({ d }: { d: Dati }) {

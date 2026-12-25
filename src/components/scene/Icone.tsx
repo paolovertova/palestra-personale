@@ -1,5 +1,6 @@
 import clsx from 'clsx'
 import { useId } from 'react'
+import { ROSA } from '../../app/versione'
 import type { IdPasto } from '../../lib/diario/diario'
 import type { GiornoPiano } from '../../lib/allenamento/piano'
 
@@ -120,10 +121,10 @@ export function IconaGiorno({ tipo, viva = false, className }: { tipo: GiornoPia
         <>
           <path d="M8,14 h20" stroke="#dfe5f7" strokeWidth="3.4" />
           <path d="M8,14 h20" stroke="#8fa0c8" strokeWidth="1.2" />
-          <rect x="6" y="4" width="6" height="20" rx="2.4" fill="#2f8fd8" />
-          <rect x="24" y="4" width="6" height="20" rx="2.4" fill="#2f8fd8" />
-          <rect x="1.6" y="8" width="4.6" height="12" rx="2" fill="#7ad6ff" />
-          <rect x="29.8" y="8" width="4.6" height="12" rx="2" fill="#7ad6ff" />
+          <rect x="6" y="4" width="6" height="20" rx="2.4" fill={ROSA ? '#e0408a' : '#2f8fd8'} />
+          <rect x="24" y="4" width="6" height="20" rx="2.4" fill={ROSA ? '#e0408a' : '#2f8fd8'} />
+          <rect x="1.6" y="8" width="4.6" height="12" rx="2" fill={ROSA ? '#ffb3d6' : '#7ad6ff'} />
+          <rect x="29.8" y="8" width="4.6" height="12" rx="2" fill={ROSA ? '#ffb3d6' : '#7ad6ff'} />
         </>
       )}
       {tipo === 'corsa' && (
@@ -157,7 +158,7 @@ export function Bilanciere({ quota, className }: { quota: number; className?: st
   const id = useId().replace(/:/g, '')
   const dischi = [[22, 30], [18, 26], [15, 22], [12, 17]]
   const accesi = quota >= 1 ? 4 : Math.floor(quota * 4)
-  const colori = ['#ff8a4c', '#5cc8ff', '#8b6cf5', '#22a97a']
+  const colori = ['#ff8a4c', ROSA ? '#ff7eb6' : '#5cc8ff', '#8b6cf5', '#22a97a']
   return (
     <svg viewBox="0 0 320 84" className={clsx(className, 'overflow-visible')} aria-hidden="true">
       <defs>

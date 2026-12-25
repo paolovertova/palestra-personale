@@ -1,3 +1,4 @@
+import { ROSA } from '../../app/versione'
 import type { TipoCorsa } from '../../db/db'
 import { leggiMeta, scriviMeta } from '../../db/db'
 
@@ -134,8 +135,12 @@ const v = (esercizio: string, serie: number, rip: number, recupero = 90, superse
   ...(superserie ? { superserie } : {}),
 })
 
+const PIANO_VUOTO: Piano = { giorni: Array.from({ length: 7 }, () => ({ tipo: 'riposo', nome: 'Riposo', esercizi: [] })) }
+/** Nel piano non c'è ancora niente (la versione rosa appena aperta). */
+export const pianoVuoto = (p: Piano) => !p.prossimo && p.giorni.every((g) => g.tipo === 'riposo')
+
 /** Il piano di partenza: tre giorni di palestra, due di corsa, uno di mobilità, uno di riposo. */
-export const PIANO_INIZIALE: Piano = {
+export const PIANO_INIZIALE: Piano = ROSA ? PIANO_VUOTO : {
   giorni: [
     {
       tipo: 'palestra',

@@ -1,3 +1,4 @@
+import { testo } from '../../app/versione'
 import type { EsercizioPersonale } from '../../db/db'
 
 /** Un esercizio di palestra: come si fa, quali muscoli usa, come si disegna. */
@@ -21,7 +22,7 @@ export interface Esercizio {
   personale?: boolean
 }
 
-const E = (e: Omit<Esercizio, 'salto'> & { salto?: number }): Esercizio => ({ salto: e.kgIniziale >= 60 ? 5 : 2.5, ...e })
+const E = (e: Omit<Esercizio, 'salto'> & { salto?: number }): Esercizio => ({ salto: e.kgIniziale >= 60 ? 5 : 2.5, ...e, passi: e.passi.map(testo), errore: testo(e.errore) })
 
 export const ESERCIZI: Esercizio[] = [
   // Petto

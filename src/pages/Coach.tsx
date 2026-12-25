@@ -1,3 +1,4 @@
+import { cassetto, ROSA } from '../app/versione'
 import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { KeyRound, Send, Trash2, Volume2, VolumeX } from 'lucide-react'
@@ -14,7 +15,7 @@ import { elencoGrafici, estraiGrafici, graficiDaDomanda } from '../lib/coach/gra
 import { CON_GRAFICO, DOMANDE, rispondi, type IdDomanda } from '../lib/coach/regole'
 import { useImpostazioni } from '../store/impostazioni'
 
-const CHIAVE_CHAT = 'palestra-chat'
+const CHIAVE_CHAT = cassetto('palestra-chat')
 const leggiChat = (): Messaggio[] => {
   try {
     return JSON.parse(localStorage.getItem(CHIAVE_CHAT) ?? '[]') as Messaggio[]
@@ -73,7 +74,7 @@ export default function Coach() {
         domanda,
         storia,
         profilo: profiloTesto(d, imp.nome, imp.eta),
-        istruzioni: `${ISTRUZIONI}\nQuando ti chiede dati, andamenti o grafici, puoi aggiungere alla risposta uno o più di questi segnaposto (su una riga da soli): l'app li sostituisce con il grafico fatto dai dati veri. Usa solo questi:\n${elencoGrafici(d)}`,
+        istruzioni: `${ISTRUZIONI}${ROSA ? '\nLa persona è una donna: parlale al femminile.' : ''}\nQuando ti chiede dati, andamenti o grafici, puoi aggiungere alla risposta uno o più di questi segnaposto (su una riga da soli): l'app li sostituisce con il grafico fatto dai dati veri. Usa solo questi:\n${elencoGrafici(d)}`,
         segnale: annulla.current.signal,
       })
       const r = estraiGrafici(t)

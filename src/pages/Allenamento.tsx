@@ -1,3 +1,4 @@
+import { testo } from '../app/versione'
 import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Camera, Check, ChevronLeft, ChevronRight, Minus, Plus, Timer, Trash2 } from 'lucide-react'
@@ -146,7 +147,7 @@ export default function Allenamento() {
     if (restano > 0 && imp.timerAutomatico && !serie[k].riscaldamento) avviaTimer(voce.recupero, `${e.nome}: serie successiva`)
     if (restano === 0) {
       const prossimo = g.esercizi[i + 1] && trovaEsercizio(g.esercizi[i + 1].esercizio)
-      setAvviso(prossimo ? `Esercizio finito! Prossimo: ${prossimo.nome}.` : 'Allenamento finito, bravo!')
+      setAvviso(prossimo ? `Esercizio finito! Prossimo: ${prossimo.nome}.` : testo('Allenamento finito, bravo!'))
       if (prossimo && imp.timerAutomatico) avviaTimer(Math.max(voce.recupero, 90), prossimo.nome)
     }
   }

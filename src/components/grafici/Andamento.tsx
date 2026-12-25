@@ -1,3 +1,4 @@
+import { ROSA } from '../../app/versione'
 import { ChevronRight, TrendingDown, TrendingUp } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState, type ReactNode } from 'react'
@@ -18,7 +19,7 @@ export function Andamento({ d, correzioni }: { d: Dati; correzioni: Correzioni }
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <Riquadro s={s.distanza} />
       <Riquadro s={s.ritmo} />
-      <Riquadro
+      {!ROSA && <Riquadro
         s={s[quale]}
         titolo="Zavorra"
         scelta={
@@ -32,7 +33,7 @@ export function Andamento({ d, correzioni }: { d: Dati; correzioni: Correzioni }
             ]}
           />
         }
-      />
+      />}
       <Riquadro s={s.peso} />
     </div>
   )
@@ -53,7 +54,7 @@ export function MieiProgressi({ d }: { d: Dati }) {
         </Link>
       </div>
       <div className="-mx-5 mb-4 overflow-x-auto px-5 [scrollbar-width:none] [&>div]:flex-nowrap [&_button]:shrink-0 [&_button]:px-2! sm:[&_button]:px-4!">
-        <Segmentato etichetta="Cosa guardare" valore={quale} onCambia={setQuale} opzioni={Object.values(s).map((x) => ({ valore: x.id, etichetta: x.breve }))} />
+        <Segmentato etichetta="Cosa guardare" valore={quale} onCambia={setQuale} opzioni={Object.values(s).filter((x) => !ROSA || !x.id.endsWith('-kg')).map((x) => ({ valore: x.id, etichetta: x.breve }))} />
       </div>
       <Contenuto key={quale} s={s[quale]} />
     </Card>
@@ -96,7 +97,7 @@ function Contenuto({ s }: { s: Serie }) {
       </p>
       <p className="mt-2 mb-4 flex min-h-5 items-center gap-1.5 text-[14px] text-mut">
         {s.cambio && <Freccia className="size-4 text-ink" aria-hidden="true" />}
-        {s.cambio?.testo ?? (s.punti.length === 1 ? 'Sei partito da qui: la riga tratteggiata è la strada da fare.' : 'Stabile dall’inizio')}
+        {s.cambio?.testo ?? (s.punti.length === 1 ? ROSA ? 'Sei partita da qui.' : 'Sei partito da qui: la riga tratteggiata è la strada da fare.' : 'Stabile dall’inizio')}
       </p>
       <GraficoArea punti={s.punti} colore={s.colore} formatta={s.formatta} descrizione={s.descrizione} meta={s.meta} fascia={s.fascia} alContrario={s.alContrario} />
     </>

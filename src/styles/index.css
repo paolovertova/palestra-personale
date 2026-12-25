@@ -16,6 +16,21 @@
   color-scheme: dark;
 }
 
+/* La versione rosa */
+:root.rosa {
+  --bg: #170a15;
+  --s1: #251222;
+  --s2: #351b31;
+  --s3: #50294a;
+  --line: #48253f;
+  --ink: #fdf1f8;
+  --mut: #cfa6c2;
+  --acc: #ff7eb6;
+  --acc-ink: #40031f;
+  --acct: #ff94c4;
+  --fig-sfondo: #55234a;
+}
+
 /* Colori delle figure degli esercizi */
 :root {
   --fig: #eef1f4;
@@ -395,3 +410,7 @@ h3 {
 @media (prefers-reduced-motion: reduce) {
   .stella-arriva, .stella-mese { animation: none; }
 }
+
+/* Versione rosa: sfondo delle figure e colore della forza nei grafici */
+.rosa .figura-sfondo { background: radial-gradient(120% 90% at 50% 20%, #74295f, #2e1029); }
+:root.rosa { --g-forza: #f0559c; }

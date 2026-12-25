@@ -1,3 +1,4 @@
+import { testo } from '../../app/versione'
 import { db, leggiMeta, scriviMeta, type Benessere } from '../../db/db'
 import { programmaDi, settimanaProgramma, type ProgrammaAttivo, type SedutaProgramma } from '../corsa/corsa'
 import { trovaEsercizio } from '../esercizi/catalogo'
@@ -32,7 +33,7 @@ export const impostaLeggera = (data: string, v: boolean) => (v ? scriviMeta(`leg
 /** Serve una giornata leggera? Fatica alta, sonno scarso o umore a terra. */
 export function serveLeggera(b: Benessere | undefined): string | null {
   if (!b) return null
-  if (b.fatica >= 4) return 'Ti senti molto stanco'
+  if (b.fatica >= 4) return testo('Ti senti molto stanco')
   if ((b.sonnoOre && b.sonnoOre < 6) || b.sonno <= 2) return 'Hai dormito poco'
   if (b.umore <= 1) return 'Oggi è una giornata no'
   return null

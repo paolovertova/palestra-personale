@@ -1,3 +1,4 @@
+import { ROSA } from './versione'
 import { Suspense, type ReactNode } from 'react'
 import { createHashRouter } from 'react-router'
 import { Struttura } from './layout/Struttura'
@@ -42,7 +43,7 @@ export const router = createHashRouter([
       { path: 'mobilita', element: attesa(<Mobilita />) },
       { path: 'mobilita/:id', element: attesa(<RoutineGuidata />) },
       { path: 'progressi', element: attesa(<Progressi />) },
-      { path: 'obiettivi', element: attesa(<Obiettivi2027 />) },
+      ...(ROSA ? [] : [{ path: 'obiettivi', element: attesa(<Obiettivi2027 />) }]),
       { path: 'corpo', element: attesa(<Corpo />) },
       { path: 'coach', element: attesa(<Coach />) },
       { path: 'cibo', element: attesa(<Cibo />) },

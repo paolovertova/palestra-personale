@@ -1,3 +1,4 @@
+import { cassetto, ROSA } from '../app/versione'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
@@ -28,7 +29,7 @@ export interface Impostazioni {
 }
 
 export const PREDEFINITE: Impostazioni = {
-  nome: 'Paolo',
+  nome: ROSA ? '' : 'Paolo',
   altezza: 0,
   eta: 40,
   fcRiposo: 60,
@@ -57,7 +58,7 @@ export const useImpostazioni = create<StatoImpostazioni>()(
       imposta: (chiave, valore) => set({ [chiave]: valore } as Partial<Impostazioni>),
       ripristina: () => set(PREDEFINITE),
     }),
-    { name: 'palestra-impostazioni', version: 1 },
+    { name: cassetto('palestra-impostazioni'), version: 1 },
   ),
 )
 

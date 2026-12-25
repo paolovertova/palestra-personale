@@ -1,3 +1,4 @@
+import { cassetto } from '../../app/versione'
 import type { FirebaseApp } from 'firebase/app'
 import type { Auth, User } from 'firebase/auth'
 import type { Firestore } from 'firebase/firestore'
@@ -14,7 +15,7 @@ export interface ConfigFirebase {
   [k: string]: string
 }
 
-const CHIAVE_CONFIG = 'palestra-firebase'
+const CHIAVE_CONFIG = cassetto('palestra-firebase')
 
 /** La configurazione: prima quella incollata in Impostazioni, poi quella messa al momento della build. */
 export function leggiConfig(): ConfigFirebase | null {
@@ -95,7 +96,7 @@ export function avviaFirebase(): Promise<Servizi> | null {
   if (!config) return null
   servizi ??= (async () => {
     const [{ initializeApp }, auth, fs] = await Promise.all([import('firebase/app'), import('firebase/auth'), import('firebase/firestore')])
-    const app = initializeApp(config)
+    const app = initializeApp(config, cassetto('palestra')) // un accesso separato per ogni versione
     const a = auth.initializeAuth(app, { persistence: [auth.indexedDBLocalPersistence, auth.browserLocalPersistence] })
     return { app, auth: a, db: fs.getFirestore(app) }
   })()

@@ -25,7 +25,7 @@ export function GraficoArea({ punti, colore, formatta, descrizione, meta, fascia
   formatta: (v: number) => string
   descrizione: string
   /** Dove vuoi arrivare e quando: la strada che manca è tratteggiata, con la bandiera in fondo. */
-  meta: { x: number; y: number; nome: string }
+  meta?: { x: number; y: number; nome: string }
   fascia?: { da: number; a: number }
   alContrario?: boolean
   altezza?: number
@@ -42,15 +42,15 @@ export function GraficoArea({ punti, colore, formatta, descrizione, meta, fascia
   }, [])
   const H = altezza
   const pad = { s: 4, d: 22, a: 40, b: 24 }
-  const valori = [...punti.map((p) => p.y), meta.y, ...(fascia ? [fascia.da, fascia.a] : [])]
+  const valori = [...punti.map((p) => p.y), ...(meta ? [meta.y] : []), ...(fascia ? [fascia.da, fascia.a] : [])]
   const [min, max] = [Math.min(...valori), Math.max(...valori)]
   const aria = (max - min || Math.abs(max) || 1) * 0.12
   const ultimo = punti[punti.length - 1]
   const x0 = punti[0].x
   // se la data è già passata la bandiera resta un po' più avanti di dove sei
-  const x1 = Math.max(meta.x, ultimo.x + (ultimo.x - x0) * 0.25 + 7 * 864e5)
+  const x1 = !meta ? ultimo.x + 1 : Math.max(meta.x, ultimo.x + (ultimo.x - x0) * 0.25 + 7 * 864e5)
   // la parte già fatta occupa almeno un terzo del grafico, anche quando il traguardo è lontano
-  const parte = punti.length < 2 ? 0 : Math.max(0.34, (ultimo.x - x0) / (x1 - x0))
+  const parte = punti.length < 2 ? 0 : !meta ? 1 : Math.max(0.34, (ultimo.x - x0) / (x1 - x0))
   const px = (x: number) => pad.s + 8 + (x <= ultimo.x ? (punti.length < 2 ? 0 : ((x - x0) / (ultimo.x - x0 || 1)) * parte) : parte + ((x - ultimo.x) / (x1 - ultimo.x)) * (1 - parte)) * (largo - pad.s - pad.d - 8)
   const py = (y: number) => {
     const t = (y - min + aria) / (max - min + 2 * aria)
@@ -61,7 +61,7 @@ export function GraficoArea({ punti, colore, formatta, descrizione, meta, fascia
   const base = H - pad.b
   const k = attivo ?? punti.length - 1
   const [ux, uy] = pti[k]
-  const [mx, my] = [px(x1), py(meta.y)]
+  const [mx, my] = [px(x1), py(meta?.y ?? ultimo.y)]
   const [fx, fy] = pti[pti.length - 1]
   const strada = `M${fx},${fy} C${fx + (mx - fx) * 0.45},${fy} ${fx + (mx - fx) * 0.55},${my} ${mx},${my}`
   const muovi = (clientX: number) => {
@@ -73,7 +73,7 @@ export function GraficoArea({ punti, colore, formatta, descrizione, meta, fascia
       <div
         ref={rif}
         role="img"
-        aria-label={`${descrizione}. Ultimo valore: ${ultimo.etichetta}. Traguardo: ${meta.nome}`}
+        aria-label={`${descrizione}. Ultimo valore: ${ultimo.etichetta}.${meta ? ` Traguardo: ${meta.nome}` : ''}`}
         tabIndex={0}
         className="relative touch-pan-y rounded-xl"
         style={{ height: H }}
@@ -96,6 +96,8 @@ export function GraficoArea({ punti, colore, formatta, descrizione, meta, fascia
             </defs>
             <path d={`M0,${base} H${largo}`} stroke="var(--line)" />
             {fascia && <rect x="0" y={Math.min(py(fascia.da), py(fascia.a))} width={largo} height={Math.abs(py(fascia.da) - py(fascia.a))} rx="6" fill={colore} opacity=".16" />}
+            {meta && (
+            <>
             <path d={`${strada}V${base}H${fx}Z`} fill={colore} opacity=".07" className="sfuma" />
             <path d={strada} fill="none" stroke="var(--mut)" strokeWidth="2.5" strokeDasharray="1 7" strokeLinecap="round" className="sfuma" />
             <g transform={`translate(${mx},${my})`}>
@@ -106,6 +108,8 @@ export function GraficoArea({ punti, colore, formatta, descrizione, meta, fascia
                 {meta.nome}
               </text>
             </g>
+            </>
+            )}
             {d && (
               <>
                 <path d={`${d}L${pti[pti.length - 1][0]},${base}L${pti[0][0]},${base}Z`} fill={`url(#${id}f)`} className="sfuma" />
@@ -125,7 +129,7 @@ export function GraficoArea({ punti, colore, formatta, descrizione, meta, fascia
               </text>
             )}
             <text x={largo - 2} y={H - 6} textAnchor="end" fontSize="12" fill="var(--mut)">
-              {new Date(x1).toLocaleDateString('it-IT', { month: 'short', year: 'numeric' })}
+              {meta ? new Date(x1).toLocaleDateString('it-IT', { month: 'short', year: 'numeric' }) : punti.length > 1 && breve(ultimo.x)}
             </text>
           </svg>
         )}

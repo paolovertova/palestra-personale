@@ -1,4 +1,6 @@
 import { useId, useRef, type ReactNode } from 'react'
+import { ROSA } from '../../app/versione'
+import { inRosa, usaRosa } from './rosa'
 import { usaVisibile } from '../ui/movimento'
 import { Corridore } from './Corridore'
 import { GUERRIERO, Persona, SDRAIATO } from './Persona'
@@ -7,7 +9,10 @@ import { GUERRIERO, Persona, SDRAIATO } from './Persona'
 export type Scena = 'corsa' | 'mobilita' | 'cibo' | 'integratori' | 'coach' | 'progressi' | 'palestra' | 'riposo' | 'cielo' | 'stagione'
 
 /** Il colore che continua a sinistra della scena sugli schermi larghi. */
-export const FONDO: Record<Scena, string> = { corsa: '#2b1740', mobilita: '#0f3b46', cibo: '#123528', integratori: '#241a52', coach: '#0d2a55', progressi: '#2a1b4d', palestra: '#121a38', riposo: '#0c1233', cielo: '#14204a', stagione: '#1a2450' }
+const FONDI: Record<Scena, string> = { corsa: '#2b1740', mobilita: '#0f3b46', cibo: '#123528', integratori: '#241a52', coach: '#0d2a55', progressi: '#2a1b4d', palestra: '#121a38', riposo: '#0c1233', cielo: '#14204a', stagione: '#1a2450' }
+/** I paesaggi blu, che nella versione rosa cambiano colore. */
+const BLU: Scena[] = ['cielo', 'stagione', 'palestra', 'riposo', 'coach', 'integratori']
+export const FONDO = Object.fromEntries(Object.entries(FONDI).map(([s, c]) => [s, ROSA && BLU.includes(s as Scena) ? inRosa(c) : c])) as Record<Scena, string>
 
 const Sfumatura = ({ id, colori }: { id: string; colori: string[] }) => (
   <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
@@ -612,6 +617,7 @@ export function Disegno({ scena, momento = 'giorno', mese = 0, giorno, className
   const id = useId().replace(/:/g, '')
   const ref = useRef<SVGSVGElement>(null)
   const visibile = usaVisibile(ref)
+  usaRosa(ref, BLU.includes(scena))
   const p: Pezzi = { id, u: (n) => `url(#${id}${n})` }
   const quale: Record<Scena, () => ReactNode> = {
     corsa: () => <Corsa {...p} />,

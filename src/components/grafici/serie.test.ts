@@ -15,7 +15,7 @@ describe('serieAndamento', () => {
   it('la distanza sale solo quando allunghi, e la meta passa alla tappa dopo', () => {
     const s = serieAndamento(dati([corsa('2027-01-10', 5.2, 40), corsa('2026-12-23', 3, 27), corsa('2027-01-02', 2, 15)]), {}).distanza
     expect(s.punti.map((p) => p.y)).toEqual([3, 5.2])
-    expect(s.meta.nome).toBe('10 km')
+    expect(s.meta?.nome).toBe('10 km')
     expect(s.cambio?.su).toBe(true)
   })
   it('il ritmo migliora quando i minuti al km scendono', () => {

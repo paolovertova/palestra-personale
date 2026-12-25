@@ -1,3 +1,4 @@
+import { ROSA, testo } from '../../app/versione'
 import { db, leggiMeta, scriviMeta } from '../../db/db'
 
 /**
@@ -8,7 +9,7 @@ import { db, leggiMeta, scriviMeta } from '../../db/db'
  */
 
 /** L'umore del «Come stai oggi?», da 1 a 5. */
-export const UMORI = ['Triste', 'Giù', 'Normale', 'Contento', 'Felice']
+export const UMORI = ['Triste', 'Giù', 'Normale', testo('Contento'), 'Felice']
 
 export const PASTI = [
   { id: 'colazione', nome: 'Colazione' },
@@ -47,7 +48,7 @@ export interface Integratore {
 }
 
 /** Quelli che prendi adesso: si possono cambiare dalla pagina Integratori. */
-export const INTEGRATORI_INIZIALI: Integratore[] = [
+export const INTEGRATORI_INIZIALI: Integratore[] = ROSA ? [] : [
   { id: 'b12', nome: 'Vitamina B12', quando: 'La mattina' },
   { id: 'creatina-mattina', nome: 'Creatina', quando: 'Dopo mangiato, la mattina' },
   { id: 'creatina-sera', nome: 'Creatina', quando: 'Dopo mangiato, la sera' },

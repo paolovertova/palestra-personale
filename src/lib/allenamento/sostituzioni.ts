@@ -1,3 +1,4 @@
+import { ROSA } from '../../app/versione'
 import { cambiaPasto, pastiDelPiano, scambiaPasto, type PianoCibo } from '../diario/pianoCibo'
 import { CIBO_DAL, conCibo28 } from '../diario/cibo28'
 import { dopoStessoGruppo } from './aggiunte'
@@ -178,6 +179,7 @@ export function pausaNatale(p: Piano): Piano {
 }
 
 export async function applicaSostituzioni(): Promise<void> {
+  if (ROSA) return // sono i cambi del piano di Paolo
   try {
     let fatte = await leggiMeta<string[]>('sostituzioni', [])
     // app vuota (rimessa nella Home, dati persi) o ancora col piano d'esempio: si parte dal piano di Paolo

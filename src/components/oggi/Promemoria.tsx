@@ -1,9 +1,10 @@
+import { cassetto, ROSA } from '../../app/versione'
 import { Bell, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { giorno } from '../../lib/allenamento/piano'
 import { leggiAppuntamenti, promemoriaTra } from '../../lib/diario/calendario'
 
-const ULTIMO = 'promemoria-ultimo-controllo'
+const ULTIMO = cassetto('promemoria-ultimo-controllo')
 const MAX_RITARDO = 12 * 3_600_000 // all'apertura recupera i promemoria delle ultime 12 ore
 
 export const notificheConcesse = () => 'Notification' in window && Notification.permission === 'granted'
@@ -17,7 +18,7 @@ async function notifica(titolo: string, corpo: string) {
   try {
     // dal service worker: è l'unico modo che funziona anche su iPhone (app installata) e Android
     const reg = await navigator.serviceWorker?.getRegistration()
-    if (reg) await reg.showNotification(titolo, { body: corpo, icon: `${import.meta.env.BASE_URL}icone/icona-192.png`, tag: titolo })
+    if (reg) await reg.showNotification(titolo, { body: corpo, icon: `${import.meta.env.BASE_URL}icone/${ROSA ? 'rosa' : 'icona'}-192.png`, tag: titolo })
     else new Notification(titolo, { body: corpo })
     return true
   } catch {

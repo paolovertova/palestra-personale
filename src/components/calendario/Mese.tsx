@@ -1,3 +1,4 @@
+import { ROSA } from '../../app/versione'
 import clsx from 'clsx'
 import { Check } from 'lucide-react'
 import { useRef } from 'react'
@@ -9,7 +10,7 @@ import { StellaOro } from '../scene/Stella'
 
 /** Il colore di ogni tipo di giorno: riempie la casella quando l'hai fatto. */
 export const TINTA: Record<TipoGiorno, [string, string]> = {
-  palestra: ['#1f78c4', '#123f7a'],
+  palestra: ROSA ? ['#d63d86', '#7a1f56'] : ['#1f78c4', '#123f7a'],
   corsa: ['#d9622a', '#7a2f3a'],
   mobilita: ['#7a5ae0', '#3f2f8a'],
   riposo: ['#2f3a72', '#1a2148'],

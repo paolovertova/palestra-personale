@@ -1,3 +1,4 @@
+import { cassetto, ROSA } from '../app/versione'
 import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowLeftRight, Bike, CalendarDays, Check, ChevronRight, Flame, Moon, PersonStanding, Pill, TriangleAlert, Plus, Undo2, Utensils, X } from 'lucide-react'
@@ -38,6 +39,7 @@ import {
   NOMI_GIORNI,
   numero,
   pausaDi,
+  pianoVuoto,
   piuGiorni,
   RIPOSO,
   salvaPiano,
@@ -51,6 +53,7 @@ import { formatoRitmo, NOMI_CORSA, ritmo } from '../lib/corsa/corsa'
 import { inScarico, leggiAlleggerito, leggiScarichiSaltati, senzaScarico } from '../lib/allenamento/scarico'
 import { Invito } from '../components/obiettivi/Invito'
 import { Stelle } from '../components/oggi/Stelle'
+import { Benvenuto } from '../components/oggi/Benvenuto'
 import { Scarico } from '../components/oggi/Scarico'
 import { FATICA_DI, kmDiOggi, leggiKmScelti, MINIMO, PASSO, salvaKmScelti, sensazioneDi } from '../lib/corsa/adattiva'
 import { cercaEsercizi, trovaEsercizio } from '../lib/esercizi/catalogo'
@@ -90,7 +93,7 @@ export default function Oggi() {
 
   return (
     <>
-      <Testata scena="cielo" momento={momentoDi(ora)} mese={new Date().getMonth()} titolo={`${saluto}, ${nome || 'atleta'}`} sottotitolo={maiuscola(dataLunga(oggi))}>
+      <Testata scena="cielo" momento={momentoDi(ora)} mese={new Date().getMonth()} titolo={`${saluto}${nome || !ROSA ? `, ${nome || 'atleta'}` : ''}`} sottotitolo={maiuscola(dataLunga(oggi))}>
         <p className="max-w-xl text-[16px] font-medium">«{fraseDelGiorno(oggi)}»</p>
         {!!dati?.serie && (
           <p className="inline-flex min-h-10 items-center gap-2 self-start rounded-full bg-white/12 px-3.5 font-semibold">
@@ -101,7 +104,8 @@ export default function Oggi() {
       </Testata>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
-        {dati && dati.d.sedute.length === 0 && (
+        {ROSA && dati && pianoVuoto(dati.d.piano) && <Benvenuto />}
+        {!ROSA && dati && dati.d.sedute.length === 0 && (
           <Card className="border-[#ffcf5a]/50!">
             <h2 className="text-lg font-bold">Qui mancano i tuoi allenamenti</h2>
             <p className="mt-1.5 mb-4 text-[15px] text-mut">
@@ -110,7 +114,7 @@ export default function Oggi() {
             <PannelloBackup soloImporta />
           </Card>
         )}
-        {dati && <Invito d={dati.d} />}
+        {!ROSA && dati && <Invito d={dati.d} />}
         {dati && <MieiProgressi d={dati.d} />}
         {impegni && impegni.length > 0 && (
           <Card>
@@ -355,7 +359,7 @@ function AggiuntaDelGiorno({ data, piano }: { data: string; piano: Piano }) {
 }
 
 /** Prima di ogni cambio di giorno si tiene da parte com'era, così un tocco sbagliato si annulla. */
-const CHIAVE_ANNULLA = 'annulla-cambio-giorno'
+const CHIAVE_ANNULLA = cassetto('annulla-cambio-giorno')
 async function salvaConAnnulla(prima: Piano, dopo: Piano) {
   localStorage.setItem(CHIAVE_ANNULLA, JSON.stringify({ quando: giorno(), cambi: prima.cambi ?? {} }))
   await salvaPiano(dopo)
