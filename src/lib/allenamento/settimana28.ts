@@ -10,13 +10,24 @@ const v = (esercizio: string, serie: number, rip: number, recupero = 90): VocePi
 const RIPOSO: GiornoPiano = { tipo: 'riposo', nome: 'Riposo', esercizi: [] }
 const LENTA = '5 minuti di camminata, poi corri a 8:15-8:45 al km riuscendo a parlare. Alla fine altri 5 minuti di camminata.'
 
+/**
+ * I due giorni di palestra per crescere, decisi con Paolo il 25 dicembre: le gambe (due esercizi) stanno
+ * nel giorno a corpo libero, prima del riposo; con gli zavorrati solo un richiamo, perché sabato c'è la corsa lunga.
+ */
+const MARTEDI: GiornoPiano = {
+  tipo: 'palestra',
+  nome: 'Trazioni e dip a corpo libero, petto, gambe',
+  esercizi: [v('trazioni', 4, 6, 150), v('dip', 4, 8, 150), v('leg', 3, 10, 150), v('panca-manubri', 3, 8, 150), { ...v('goblet-squat', 3, 10), kg: 14 }, v('alzate-cavo', 3, 12), v('curl-martello', 3, 10)],
+}
+const VENERDI: GiornoPiano = {
+  tipo: 'palestra',
+  nome: 'Trazioni e dip zavorrati, schiena, braccia',
+  esercizi: [v('trazioni-zavorrate', 4, 5, 150), v('dip-zavorrati', 4, 6, 150), v('rem', 3, 10), v('leg-curl', 3, 12), v('croci', 3, 12), v('curl', 3, 10), v('push', 3, 12), v('plank-laterale', 2, 30)],
+}
+
 export const GIORNI_28: GiornoPiano[] = [
   { tipo: 'corsa', nome: 'Corsa facile', esercizi: [], corsa: { tipo: 'facile', km: 2, dal: DAL_28, testo: LENTA } },
-  {
-    tipo: 'palestra',
-    nome: 'Trazioni e dip zavorrati, gambe, braccia',
-    esercizi: [v('trazioni-zavorrate', 4, 4, 150), v('dip-zavorrati', 4, 5, 150), v('rem', 3, 10), v('leg', 3, 10, 150), v('leg-curl', 3, 12), v('curl', 3, 10), v('push', 3, 12)],
-  },
+  MARTEDI,
   RIPOSO,
   {
     tipo: 'corsa',
@@ -24,11 +35,7 @@ export const GIORNI_28: GiornoPiano[] = [
     esercizi: [],
     corsa: { tipo: 'ripetute', km: 2.5, testo: '800 m lenti, poi 4 × 300 m a circa 7:15-7:30 al km con 2 minuti di camminata tra uno e l’altro, infine 500 m lenti.' },
   },
-  {
-    tipo: 'palestra',
-    nome: 'Trazioni e dip a corpo libero, petto, spalle',
-    esercizi: [v('trazioni', 4, 5, 150), v('dip', 4, 7, 150), v('panca-manubri', 4, 8, 150), v('croci', 3, 12), v('alzate-cavo', 3, 12), v('curl-martello', 3, 10), v('plank-laterale', 2, 30)],
-  },
+  VENERDI,
   { tipo: 'corsa', nome: 'Corsa lunga', esercizi: [], corsa: { tipo: 'lunga', km: 3.5, dal: DAL_28, testo: LENTA } },
   RIPOSO,
 ]
@@ -50,3 +57,18 @@ export function conSettimana28(p: Piano): Piano {
     },
   }
 }
+
+/** Mette i due giorni di palestra nuovi nella fase dal 28 (già iniziata o no). Il resto e i kg già scritti non si toccano. */
+export function conDueGiorni(p: Piano): Piano {
+  const kg = new Map([...p.giorni, ...(p.prossimo?.giorni ?? [])].flatMap((g) => g.esercizi.flatMap((x): [string, number][] => (x.kg ? [[x.esercizio, x.kg]] : []))))
+  const metti = (giorni: GiornoPiano[]) =>
+    giorni.map((g, i) => {
+      const nuovo = i === 1 ? MARTEDI : i === 4 ? VENERDI : null
+      // solo al posto dei due giorni di prima: se li hai cambiati tu restano i tuoi
+      if (!nuovo || g.tipo !== 'palestra' || !NOMI_PRIMA.includes(g.nome)) return g
+      return { ...nuovo, esercizi: nuovo.esercizi.map((x) => (kg.has(x.esercizio) ? { ...x, kg: kg.get(x.esercizio) } : x)) }
+    })
+  if (p.prossimo?.dal === DAL_28) return { ...p, prossimo: { ...p.prossimo, giorni: metti(p.prossimo.giorni) } }
+  return p.prima?.al === DAL_28 ? { ...p, giorni: metti(p.giorni) } : p
+}
+const NOMI_PRIMA = ['Trazioni e dip zavorrati, gambe, braccia', 'Trazioni e dip a corpo libero, petto, spalle']

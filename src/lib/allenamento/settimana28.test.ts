@@ -6,7 +6,7 @@ import { obiettiviDelGiorno } from '../diario/obiettivi'
 import { leggiNumeroPassi } from '../diario/passi'
 import { trovaEsercizio } from '../esercizi/catalogo'
 import { giornoDelPiano, leggiPiano, type GiornoPiano, type Piano } from './piano'
-import { conSettimana28, DAL_28, GIORNI_28 } from './settimana28'
+import { conDueGiorni, conSettimana28, DAL_28, GIORNI_28 } from './settimana28'
 
 const g = (tipo: GiornoPiano['tipo'], nome: string, kg?: number): GiornoPiano => ({ tipo, nome, esercizi: kg ? [{ esercizio: 'leg', serie: 3, rip: 10, recupero: 90, kg }] : [] })
 const vecchio: Piano = { giorni: [g('palestra', 'A', 80), g('riposo', 'R'), g('corsa', 'C'), g('palestra', 'B'), g('corsa', 'L'), g('riposo', 'R'), g('palestra', 'D')], cambi: { '2026-12-26': 4, '2026-12-30': 0 }, pause: { '2026-12-24': 'Pausa festività' } }
@@ -29,10 +29,22 @@ describe('settimana dal 28 dicembre', () => {
 
   it('l’alternativa di Capodanno vale solo quando la scegli', () => {
     const p = { ...conSettimana28(vecchio), giorni: GIORNI_28 }
-    expect(giornoDelPiano(p, '2027-01-01').esercizi).toHaveLength(7)
+    expect(giornoDelPiano(p, '2027-01-01').esercizi).toHaveLength(8)
     p.alternative!['2027-01-01'].attiva = true
     expect(giornoDelPiano(p, '2027-01-01').esercizi.map((x) => x.esercizio)).toEqual(['trazioni', 'dip', 'piegamenti', 'plank-laterale'])
-    expect(giornoDelPiano(p, '2027-01-08').esercizi).toHaveLength(7)
+    expect(giornoDelPiano(p, '2027-01-08').esercizi).toHaveLength(8)
+  })
+
+  it('mette i due giorni nuovi al posto dei vecchi, prima e dopo il 28, e lascia quelli cambiati da te', () => {
+    const prima = GIORNI_28.map((x, i) => (i === 1 ? { ...x, nome: 'Trazioni e dip zavorrati, gambe, braccia', esercizi: [{ esercizio: 'trazioni-zavorrate', serie: 4, rip: 4, recupero: 150, kg: 10 }] } : i === 4 ? { ...x, nome: 'Il mio venerdì', esercizi: [] } : x))
+    const cambi = { '2026-12-30': 1 }
+    const dopo = conDueGiorni({ giorni: vecchio.giorni, cambi, prossimo: { dal: DAL_28, nome: 'x', giorni: prima } })
+    expect(dopo.prossimo!.giorni[1].esercizi.map((x) => x.esercizio)).toEqual(['trazioni', 'dip', 'leg', 'panca-manubri', 'goblet-squat', 'alzate-cavo', 'curl-martello'])
+    expect(dopo.prossimo!.giorni[1].esercizi[2].kg).toBe(80)
+    expect(dopo.prossimo!.giorni[4].nome).toBe('Il mio venerdì')
+    expect(dopo.cambi).toEqual(cambi)
+    expect(conDueGiorni({ giorni: prima, prima: { al: DAL_28, giorni: vecchio.giorni } }).giorni[1].esercizi).toHaveLength(7)
+    expect(conDueGiorni(vecchio)).toBe(vecchio)
   })
 
   it('tutti gli esercizi esistono', () => {
