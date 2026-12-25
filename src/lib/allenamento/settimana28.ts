@@ -11,13 +11,13 @@ const RIPOSO: GiornoPiano = { tipo: 'riposo', nome: 'Riposo', esercizi: [] }
 const LENTA = '5 minuti di camminata, poi corri a 8:15-8:45 al km riuscendo a parlare. Alla fine altri 5 minuti di camminata.'
 
 /**
- * I due giorni di palestra per crescere, decisi con Paolo il 25 dicembre: le gambe (due esercizi) stanno
+ * I due giorni di palestra per crescere, decisi con Paolo il 25 dicembre: le gambe (leg press, goblet squat e affondi) stanno
  * nel giorno a corpo libero, prima del riposo; con gli zavorrati solo un richiamo, perché sabato c'è la corsa lunga.
  */
 const MARTEDI: GiornoPiano = {
   tipo: 'palestra',
   nome: 'Trazioni e dip a corpo libero, petto, gambe',
-  esercizi: [v('trazioni', 4, 6, 150), v('dip', 4, 8, 150), v('leg', 3, 10, 150), v('panca-manubri', 3, 8, 150), { ...v('goblet-squat', 3, 10), kg: 14 }, v('alzate-cavo', 3, 12), v('curl-martello', 3, 10)],
+  esercizi: [v('trazioni', 4, 6, 150), v('dip', 4, 8, 150), v('leg', 3, 10, 150), v('panca-manubri', 3, 8, 150), { ...v('goblet-squat', 3, 10), kg: 14 }, v('affondi', 2, 8), v('alzate-cavo', 3, 12), v('curl-martello', 3, 10)],
 }
 const VENERDI: GiornoPiano = {
   tipo: 'palestra',
@@ -72,3 +72,10 @@ export function conDueGiorni(p: Piano): Piano {
   return p.prima?.al === DAL_28 ? { ...p, giorni: metti(p.giorni) } : p
 }
 const NOMI_PRIMA = ['Trazioni e dip zavorrati, gambe, braccia', 'Trazioni e dip a corpo libero, petto, spalle']
+
+/** Domenica 27 con gli zavorrati, così non è uguale a martedì 29 (solo al posto dell'allenamento provvisorio di pianoPaolo). */
+export function domenicaZavorrati(p: Piano): Piano {
+  const metti = (giorni: GiornoPiano[]) => giorni.map((g, i) => (i === 6 && g.nome === NOMI_PRIMA[1] ? VENERDI : g))
+  if (p.prossimo?.dal === DAL_28) return { ...p, giorni: metti(p.giorni) }
+  return p.prima?.al === DAL_28 ? { ...p, prima: { ...p.prima, giorni: metti(p.prima.giorni) } } : p
+}

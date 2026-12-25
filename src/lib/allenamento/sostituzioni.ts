@@ -4,7 +4,7 @@ import { dopoStessoGruppo } from './aggiunte'
 import { PIANO_CIBO_PAOLO } from '../diario/pianoCiboPaolo'
 import { db, leggiMeta, scriviMeta } from '../../db/db'
 import type { Programma } from '../corsa/corsa'
-import { conDueGiorni, conSettimana28 } from './settimana28'
+import { conDueGiorni, conSettimana28, domenicaZavorrati } from './settimana28'
 import { cediAlBackup, CORSA_RIFERIMENTO, pianoDiEsempio, pianoDiPartenza } from './pianoPaolo'
 import { conAggiunta, conCambio, fonteDelGiorno, giorno, giornoDelPiano, RIPOSO, scambia, type GiornoPiano, type Piano, type VocePiano } from './piano'
 
@@ -46,6 +46,16 @@ const CAMBI_GIORNO: { id: string; giorno: string[]; togli: string; metti: VocePi
   { id: '2026-12-giovedi-senza-step-up', giorno: ['goblet-squat', 'step-up'], togli: 'step-up', metti: [] },
   // lunedì: gambe solo con leg press e leg curl (lo step-up via, chiesto da Paolo il 20/12)
   { id: '2026-12-lunedi-senza-step-up', giorno: ['chest', 'step-up'], togli: 'step-up', metti: [] },
+  // martedì dal 28: insieme al goblet squat anche gli affondi
+  {
+    id: '2026-12-martedi-affondi',
+    giorno: ['trazioni', 'leg', 'goblet-squat'],
+    togli: 'goblet-squat',
+    metti: [
+      { esercizio: 'goblet-squat', serie: 3, rip: 10, recupero: 90, kg: 14 },
+      { esercizio: 'affondi', serie: 2, rip: 8, recupero: 90 },
+    ],
+  },
 ]
 
 /** La corsa che cresce piano: 2 corse a settimana, mezzo km in più ogni tanto e una settimana di scarico ogni 4. */
@@ -121,6 +131,7 @@ const CIBO_NATALE = '2026-12-25-cibo-libero'
 const SETTIMANA_28 = '2026-12-28-tre-corse'
 const CIBO_28 = '2026-12-28-cibo-nuovi-giorni'
 const DUE_GIORNI = '2026-12-28-due-palestra'
+const DOMENICA_27 = '2026-12-27-zavorrati'
 const PIANO_RITROVATO = '2026-12-25-piano-ritrovato'
 const NOTA_23 = 'Punto di partenza da ricordare: 3,26 km in 27:16, passo 8:22/km. Ero stanco dai carichi alzati lunedì; primo km lento, secondo più veloce, terzo normale, poi 250 m in più per uscire dalla zona di comfort.'
 
@@ -174,7 +185,7 @@ export async function applicaSostituzioni(): Promise<void> {
     const ricostruito = !salvato || (!fatte.includes(PIANO_RITROVATO) && pianoDiEsempio(salvato))
     if (ricostruito) {
       await scriviMeta('piano', pianoDiPartenza())
-      fatte = fatte.filter((id) => id !== PAUSA_NATALE && id !== SETTIMANA_28)
+      fatte = fatte.filter((id) => id !== PAUSA_NATALE && id !== SETTIMANA_28 && id !== DOMENICA_27)
     }
     const daFare = SOSTITUZIONI.filter((s) => !fatte.includes(s.id))
     const giorniDaFare = CAMBI_GIORNO.filter((c) => !fatte.includes(c.id))
@@ -195,8 +206,9 @@ export async function applicaSostituzioni(): Promise<void> {
     const ciboNatale = !fatte.includes(CIBO_NATALE)
     const tre = !fatte.includes(SETTIMANA_28)
     const dueGiorni = !fatte.includes(DUE_GIORNI)
+    const domenica = !fatte.includes(DOMENICA_27)
     const cibo28 = !fatte.includes(CIBO_28)
-    if (!daFare.length && !giorniDaFare.length && !corsa && !adattiva && !treEMezzo && !settimana && !sabato && !cibo && !ciboGiorni && !goblet && !merenda && !pranzo22 && !gobletSu && !pasti2122 && !corsa23 && !natale && !ciboNatale && !tre && !cibo28 && !dueGiorni && fatte.includes(PIANO_RITROVATO)) return
+    if (!daFare.length && !giorniDaFare.length && !corsa && !adattiva && !treEMezzo && !settimana && !sabato && !cibo && !ciboGiorni && !goblet && !merenda && !pranzo22 && !gobletSu && !pasti2122 && !corsa23 && !natale && !ciboNatale && !tre && !cibo28 && !dueGiorni && !domenica && fatte.includes(PIANO_RITROVATO)) return
     // dicembre 2026: la prossima corsa da 3,5 km (non 4)
     if (treEMezzo) await scriviMeta('corsa-km-scelti', { data: '2026-12-18', km: 3.5 })
     // il piano alimentare di Paolo, da lunedì 21 dicembre (solo se non ne ha già messo uno)
@@ -284,9 +296,10 @@ export async function applicaSostituzioni(): Promise<void> {
       }
       // i due giorni di palestra per crescere: gambe col corpo libero, solo un richiamo con gli zavorrati
       if (dueGiorni) dopo = conDueGiorni(dopo)
+      if (domenica) dopo = domenicaZavorrati(dopo)
       await scriviMeta('piano', dopo)
     }
-    await scriviMeta('sostituzioni', [...fatte, ...daFare.map((s) => s.id), ...giorniDaFare.map((c) => c.id), ...(corsa ? [PROGRAMMA_NUOVO.id] : []), ...(adattiva ? [CORSA_ADATTIVA] : []), ...(treEMezzo ? [CORSA_3_5] : []), ...(settimana ? [SETTIMANA_14_DIC] : []), ...(sabato ? [RIPRISTINA_19_DIC] : []), ...(cibo ? [PIANO_CIBO] : []), ...(ciboGiorni ? [PIANO_CIBO_GIORNI] : []), ...(goblet ? [GOBLET_21] : []), ...(merenda ? [MERENDA_21] : []), ...(pranzo22 ? [PRANZO_22] : []), ...(gobletSu ? [GOBLET_DOPO_GAMBE] : []), ...(pasti2122 ? [PASTI_21_22] : []), ...(corsa23 ? [CORSA_23] : []), ...(natale ? [PAUSA_NATALE] : []), ...(ciboNatale ? [CIBO_NATALE] : []), ...(tre && piano ? [SETTIMANA_28] : []), ...(ciboSpostato ? [CIBO_28] : []), ...(dueGiorni && (piano || ricostruito) ? [DUE_GIORNI] : []), ...(fatte.includes(PIANO_RITROVATO) ? [] : [PIANO_RITROVATO])])
+    await scriviMeta('sostituzioni', [...fatte, ...daFare.map((s) => s.id), ...giorniDaFare.map((c) => c.id), ...(corsa ? [PROGRAMMA_NUOVO.id] : []), ...(adattiva ? [CORSA_ADATTIVA] : []), ...(treEMezzo ? [CORSA_3_5] : []), ...(settimana ? [SETTIMANA_14_DIC] : []), ...(sabato ? [RIPRISTINA_19_DIC] : []), ...(cibo ? [PIANO_CIBO] : []), ...(ciboGiorni ? [PIANO_CIBO_GIORNI] : []), ...(goblet ? [GOBLET_21] : []), ...(merenda ? [MERENDA_21] : []), ...(pranzo22 ? [PRANZO_22] : []), ...(gobletSu ? [GOBLET_DOPO_GAMBE] : []), ...(pasti2122 ? [PASTI_21_22] : []), ...(corsa23 ? [CORSA_23] : []), ...(natale ? [PAUSA_NATALE] : []), ...(ciboNatale ? [CIBO_NATALE] : []), ...(tre && piano ? [SETTIMANA_28] : []), ...(ciboSpostato ? [CIBO_28] : []), ...(dueGiorni && (piano || ricostruito) ? [DUE_GIORNI] : []), ...(domenica && piano ? [DOMENICA_27] : []), ...(fatte.includes(PIANO_RITROVATO) ? [] : [PIANO_RITROVATO])])
     if (ricostruito) await cediAlBackup()
   } catch {
     /* se non riesce ci riprova alla prossima apertura */

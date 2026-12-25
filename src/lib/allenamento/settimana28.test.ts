@@ -39,11 +39,11 @@ describe('settimana dal 28 dicembre', () => {
     const prima = GIORNI_28.map((x, i) => (i === 1 ? { ...x, nome: 'Trazioni e dip zavorrati, gambe, braccia', esercizi: [{ esercizio: 'trazioni-zavorrate', serie: 4, rip: 4, recupero: 150, kg: 10 }] } : i === 4 ? { ...x, nome: 'Il mio venerdì', esercizi: [] } : x))
     const cambi = { '2026-12-30': 1 }
     const dopo = conDueGiorni({ giorni: vecchio.giorni, cambi, prossimo: { dal: DAL_28, nome: 'x', giorni: prima } })
-    expect(dopo.prossimo!.giorni[1].esercizi.map((x) => x.esercizio)).toEqual(['trazioni', 'dip', 'leg', 'panca-manubri', 'goblet-squat', 'alzate-cavo', 'curl-martello'])
+    expect(dopo.prossimo!.giorni[1].esercizi.map((x) => x.esercizio)).toEqual(['trazioni', 'dip', 'leg', 'panca-manubri', 'goblet-squat', 'affondi', 'alzate-cavo', 'curl-martello'])
     expect(dopo.prossimo!.giorni[1].esercizi[2].kg).toBe(80)
     expect(dopo.prossimo!.giorni[4].nome).toBe('Il mio venerdì')
     expect(dopo.cambi).toEqual(cambi)
-    expect(conDueGiorni({ giorni: prima, prima: { al: DAL_28, giorni: vecchio.giorni } }).giorni[1].esercizi).toHaveLength(7)
+    expect(conDueGiorni({ giorni: prima, prima: { al: DAL_28, giorni: vecchio.giorni } }).giorni[1].esercizi).toHaveLength(8)
     expect(conDueGiorni(vecchio)).toBe(vecchio)
   })
 

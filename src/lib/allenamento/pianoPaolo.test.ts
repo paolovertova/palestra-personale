@@ -25,6 +25,9 @@ describe('app vuota (appena rimessa nella Home)', () => {
     const p = await leggiPiano()
     expect(tipi(p)).toEqual(GIUSTI)
     expect(giornoDelPiano(p, '2026-12-25').nome).toBe('Pausa festività')
+    // domenica 27 zavorrati, martedì 29 corpo libero con leg press, goblet squat e affondi
+    expect(giornoDelPiano(p, '2026-12-27').esercizi[0].esercizio).toBe('trazioni-zavorrate')
+    expect(giornoDelPiano(pianoDel(p, '2026-12-29'), '2026-12-29').esercizi.map((x) => x.esercizio)).toEqual(['trazioni', 'dip', 'leg', 'panca-manubri', 'goblet-squat', 'affondi', 'alzate-cavo', 'curl-martello'])
     expect(JSON.stringify(p)).not.toContain('"lat"')
   })
 
