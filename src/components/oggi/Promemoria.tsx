@@ -2,7 +2,8 @@ import { cassetto, ROSA } from '../../app/versione'
 import { Bell, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { giorno } from '../../lib/allenamento/piano'
-import { leggiAppuntamenti, promemoriaTra } from '../../lib/diario/calendario'
+import { leggiAppuntamenti, promemoriaTra, type Appuntamento } from '../../lib/diario/calendario'
+import { StellaAppuntamento } from '../calendario/StellaAppuntamento'
 
 const ULTIMO = cassetto('promemoria-ultimo-controllo')
 const MAX_RITARDO = 12 * 3_600_000 // all'apertura recupera i promemoria delle ultime 12 ore
@@ -28,7 +29,7 @@ async function notifica(titolo: string, corpo: string) {
 
 /** Controlla i promemoria mentre l'app è aperta: notifica del telefono se permessa, altrimenti un avviso in alto. */
 export function Promemoria() {
-  const [avvisi, setAvvisi] = useState<{ chiave: string; titolo: string; testo: string }[]>([])
+  const [avvisi, setAvvisi] = useState<{ chiave: string; titolo: string; testo: string; app: Appuntamento; data: string }[]>([])
 
   useEffect(() => {
     const controlla = async () => {
@@ -40,7 +41,7 @@ export function Promemoria() {
         const quando = `${data === giorno() ? 'Oggi' : data.split('-').reverse().join('/')}${app.ora ? ` alle ${app.ora}` : ''}`
         const testo = app.nota ? `${quando} · ${app.nota}` : quando
         const inviata = await notifica(app.titolo, testo)
-        if (!inviata || document.visibilityState === 'visible') setAvvisi((v) => (v.some((x) => x.chiave === chiave) ? v : [...v, { chiave, titolo: app.titolo, testo }]))
+        if (!inviata || document.visibilityState === 'visible') setAvvisi((v) => (v.some((x) => x.chiave === chiave) ? v : [...v, { chiave, titolo: app.titolo, testo, app, data }]))
       }
     }
     void controlla()
@@ -63,6 +64,7 @@ export function Promemoria() {
             <p className="font-semibold">{a.titolo}</p>
             <p className="text-[14px] text-mut">{a.testo}</p>
           </div>
+          {a.data <= giorno() && <StellaAppuntamento a={a.app} data={a.data} />}
           <button type="button" aria-label="Chiudi il promemoria" onClick={() => setAvvisi((v) => v.filter((x) => x.chiave !== a.chiave))} className="grid size-9 place-items-center rounded-lg text-mut hover:bg-s2">
             <X className="size-5" aria-hidden="true" />
           </button>

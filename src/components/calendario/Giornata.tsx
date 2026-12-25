@@ -114,7 +114,7 @@ export function Giornata({ x, d, oggi, impegni, onNuovo, onModifica }: { x: Gior
             <h3 className="mb-2 text-[15px] font-bold">Appuntamenti</h3>
             <ul className="grid gap-2">
               {impegni.map((a) => (
-                <RigaAppuntamento key={a.id} a={a} onModifica={() => onModifica(a)} />
+                <RigaAppuntamento key={a.id} a={a} data={x.data} onModifica={() => onModifica(a)} />
               ))}
             </ul>
           </div>

@@ -2,7 +2,7 @@ import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { attivitaDelGiorno, cambiaStella, conAttivita, EMOJI_STELLA, leggiAttivita, salvaAttivita, senzaAttivita, tutteLeStelle, type AttivitaStella } from '../../lib/diario/stelle'
+import { appuntamentiStella, attivitaDelGiorno, cambiaStella, conAttivita, EMOJI_STELLA, leggiAttivita, salvaAttivita, senzaAttivita, tutteLeStelle, type AttivitaStella } from '../../lib/diario/stelle'
 import { IconaStella, StellaOro } from '../scene/Stella'
 import { Bottone } from '../ui/Bottone'
 import { Card } from '../ui/Card'
@@ -20,7 +20,7 @@ export function TessereStella({ data }: { data: string }) {
   return (
     <>
       <div className="grid grid-cols-4 gap-2">
-        {attivitaDelGiorno(lista, fatte).map((a) => {
+        {[...attivitaDelGiorno(lista, fatte), ...appuntamentiStella(fatte)].map((a) => {
           const si = fatte.includes(a.id)
           return (
             <button
@@ -35,7 +35,7 @@ export function TessereStella({ data }: { data: string }) {
               className={clsx('relative grid min-h-24 content-center justify-items-center gap-1.5 rounded-2xl px-1 py-2.5 transition-[scale] duration-150 active:scale-94', si ? 'stella-accesa' : 'bg-s2')}
             >
               <IconaStella id={a.id} emoji={a.emoji} className="size-11" />
-              <span className={clsx('w-full text-center text-[13px] leading-tight font-semibold [overflow-wrap:anywhere]', si && 'text-[#ffe9a8]')}>{a.nome}</span>
+              <span className={clsx('w-full text-center text-[13px] leading-tight font-semibold line-clamp-3 [overflow-wrap:anywhere]', si && 'text-[#ffe9a8]')}>{a.nome}</span>
               {si && <StellaOro className={clsx('absolute -top-1.5 -right-1 size-6 drop-shadow', appena === a.id && 'stella-arriva')} />}
             </button>
           )

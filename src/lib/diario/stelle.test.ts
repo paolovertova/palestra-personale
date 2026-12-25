@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { describe, expect, it } from 'vitest'
 import { db } from '../../db/db'
-import { attivitaDelGiorno, cambiaStella, conAttivita, senzaAttivita, STELLE_INIZIALI, tutteLeStelle } from './stelle'
+import { appuntamentiStella, attivitaDelGiorno, cambiaStella, conAttivita, idStellaAppuntamento, leggiStelle, senzaAttivita, stellaDiAppuntamento, STELLE_INIZIALI, tutteLeStelle } from './stelle'
 
 describe('attività stella', () => {
   it('si mettono e si tolgono; un giorno senza stelle non lascia traccia', async () => {
@@ -21,5 +21,14 @@ describe('attività stella', () => {
     expect(torna).toHaveLength(4)
     expect(torna[3]).toEqual({ id: 'x1', nome: 'Disegnare', emoji: '🎸' })
     expect(conAttivita(l, '  ', '🎨', 'x3')).toBe(l)
+  })
+
+  it('un appuntamento fatto diventa una stella, anche se poi cambi il titolo', async () => {
+    const a = { id: 'k1', titolo: 'Dentista | ore 9' }
+    await cambiaStella('2026-12-26', idStellaAppuntamento(a))
+    const fatte = await leggiStelle('2026-12-26')
+    expect(appuntamentiStella(fatte)).toEqual([{ id: 'app:k1|Dentista | ore 9', nome: 'Dentista | ore 9', emoji: '📌' }])
+    expect(stellaDiAppuntamento(fatte, { ...a, id: 'k1' })).toBe(fatte[0])
+    expect(stellaDiAppuntamento(fatte, { id: 'k' })).toBeUndefined()
   })
 })

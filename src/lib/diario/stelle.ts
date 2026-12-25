@@ -43,6 +43,8 @@ export async function tutteLeStelle(): Promise<Record<string, string[]>> {
   return Object.fromEntries(righe.map((r) => [r.chiave.slice(7), r.valore as string[]]))
 }
 
+export const leggiStelle = (data: string) => leggiMeta<string[]>(`stelle:${data}`, [])
+
 /** Mette o toglie una stella. Restituisce quante ne ha adesso quel giorno. */
 export const cambiaStella = (data: string, id: string) =>
   db.transaction('rw', db.meta, async () => {
@@ -51,3 +53,12 @@ export const cambiaStella = (data: string, id: string) =>
     await (dopo.length ? scriviMeta(`stelle:${data}`, dopo) : db.meta.delete(`stelle:${data}`))
     return dopo.length
   })
+
+/**
+ * Anche un appuntamento del calendario, una volta fatto, diventa una stella: sta nel giorno in cui cade con l'id
+ * "app:<id>|<titolo>". Il titolo resta scritto lì, così la stella si legge anche se poi elimini l'appuntamento.
+ */
+export const stellaDiAppuntamento = (fatte: string[], a: { id: string }) => fatte.find((x) => x.startsWith(`app:${a.id}|`))
+export const idStellaAppuntamento = (a: { id: string; titolo: string }) => `app:${a.id}|${a.titolo}`
+/** Gli appuntamenti completati tra le stelle di un giorno, come attività da mostrare. */
+export const appuntamentiStella = (fatte: string[]): AttivitaStella[] => fatte.filter((x) => x.startsWith('app:')).map((id) => ({ id, nome: id.slice(id.indexOf('|') + 1), emoji: '📌' }))

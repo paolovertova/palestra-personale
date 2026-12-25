@@ -1,9 +1,11 @@
 import { Bell, BellOff, Pencil, Repeat } from 'lucide-react'
+import { giorno } from '../../lib/allenamento/piano'
 import { NOMI_RIPETI, PROMEMORIA, type Appuntamento } from '../../lib/diario/calendario'
 import { Bottone } from '../ui/Bottone'
+import { StellaAppuntamento } from './StellaAppuntamento'
 
-/** Un appuntamento nell'elenco (anche nella pagina Oggi). */
-export function RigaAppuntamento({ a, onModifica, quando }: { a: Appuntamento; onModifica?: () => void; quando?: string }) {
+/** Un appuntamento nell'elenco (anche nella pagina Oggi). Con `data`, da quel giorno in poi si può segnare come fatto. */
+export function RigaAppuntamento({ a, onModifica, quando, data }: { a: Appuntamento; onModifica?: () => void; quando?: string; data?: string }) {
   const promemoria = PROMEMORIA.find((p) => p.minuti === a.promemoria)
   return (
     <li className="flex items-start gap-3 rounded-2xl bg-s2 p-3">
@@ -24,6 +26,7 @@ export function RigaAppuntamento({ a, onModifica, quando }: { a: Appuntamento; o
           )}
         </span>
       </span>
+      {data && data <= giorno() && <StellaAppuntamento a={a} data={data} />}
       {onModifica && (
         <Bottone piccolo variante="trasparente" aria-label={`Modifica ${a.titolo}`} onClick={onModifica}>
           <Pencil aria-hidden="true" />

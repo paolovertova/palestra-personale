@@ -226,7 +226,7 @@ function Modulo({ iniziale, nuovo, onChiudi }: { iniziale: Appuntamento; nuovo: 
             </Bottone>
           )}
         </div>
-        <p className="text-[13px] text-mut">I promemoria arrivano mentre l’app è aperta. Per l’avviso anche ad app chiusa, mettilo nel calendario del telefono.</p>
+        <p className="text-[13px] text-mut">Quando l’hai fatto tocca la stella: diventa una stella di quel giorno. I promemoria arrivano mentre l’app è aperta. Per l’avviso anche ad app chiusa, mettilo nel calendario del telefono.</p>
       </form>
     </Finestra>
   )

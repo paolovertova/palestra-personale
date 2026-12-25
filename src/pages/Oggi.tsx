@@ -128,7 +128,7 @@ export default function Oggi() {
             </div>
             <ul className="grid gap-2">
               {impegni.map(([d, a]) => (
-                <RigaAppuntamento key={`${a.id}@${d}`} a={a} quando={d === oggi ? 'Oggi' : 'Domani'} />
+                <RigaAppuntamento key={`${a.id}@${d}`} a={a} data={d} quando={d === oggi ? 'Oggi' : 'Domani'} />
               ))}
             </ul>
           </Card>
