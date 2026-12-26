@@ -1,7 +1,7 @@
 import { cassetto, ROSA } from '../app/versione'
 import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowLeftRight, Bike, CalendarDays, Check, ChevronRight, Flame, Moon, PersonStanding, Pill, TriangleAlert, Plus, Undo2, Utensils, X } from 'lucide-react'
+import { ArrowLeftRight, Bike, CalendarDays, Check, ChevronRight, Flame, Moon, PersonStanding, Pill, Play, TriangleAlert, Plus, Undo2, Utensils, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Bilanciere, IconaGiorno, IconaMedicina } from '../components/scene/Icone'
@@ -22,6 +22,11 @@ import { ListaPasti } from '../components/cibo/ListaPasti'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Finestra } from '../components/ui/Finestra'
 import { Card } from '../components/ui/Card'
+import { Piega } from '../components/ui/Piega'
+import { CartolinaPronta } from '../components/cartolina/Cartolina'
+import { Rientro } from '../components/oggi/Rientro'
+import { integratoriCompleti } from '../lib/diario/obiettivi'
+import { pianoRispettato } from '../lib/diario/pianoCibo'
 import { scoppio } from '../components/ui/Festa'
 import { db, type Sensazione } from '../db/db'
 import { consiglioCarico, serieLavoro } from '../lib/allenamento/calcoli'
@@ -48,11 +53,12 @@ import {
   scambia,
   type GiornoPiano,
   type Piano,
+  type VocePiano,
 } from '../lib/allenamento/piano'
 import { fattoIl, serieDiGiorni } from '../lib/coach/analisi'
 import { caricaDati, leggiMobilita } from '../lib/coach/dati'
 import { formatoRitmo, NOMI_CORSA, ritmo } from '../lib/corsa/corsa'
-import { inScarico, leggiAlleggerito, leggiScarichiSaltati, senzaScarico } from '../lib/allenamento/scarico'
+import { leggiAlleggerito, leggiLeggeri, senzaLeggeri } from '../lib/allenamento/scarico'
 import { Invito } from '../components/obiettivi/Invito'
 import { Stelle } from '../components/oggi/Stelle'
 import { Benvenuto } from '../components/oggi/Benvenuto'
@@ -91,6 +97,10 @@ export default function Oggi() {
   const impegni = useLiveQuery(async () => prossimi(await leggiAppuntamenti(), oggi, 2), [oggi])
   const caricato = useLiveQuery(async () => ({ b: await db.benessere.get(oggi) }), [oggi])
   const malato = !!dati && eMalato(dati.d.piano, oggi)
+  const integratori = dati ? integratoriCompleti(dati.d, oggi) : { presi: 0, totale: 0 }
+  const integratoriFatti = integratori.totale > 0 && integratori.presi >= integratori.totale
+  const cibo = dati ? pianoRispettato(dati.d.pianoCibo, dati.d.ciboFatti, oggi) : null
+  const ciboFatto = !!cibo && cibo.fatti >= cibo.totale
   const ora = new Date().getHours()
   const saluto = ora < 12 ? 'Buongiorno' : ora < 18 ? 'Buon pomeriggio' : 'Buonasera'
 
@@ -117,49 +127,8 @@ export default function Oggi() {
             <PannelloBackup soloImporta />
           </Card>
         )}
-        {!ROSA && dati && <Invito d={dati.d} />}
-        {dati && <MieiProgressi d={dati.d} />}
-        {impegni && impegni.length > 0 && (
-          <Card>
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 text-lg font-bold">
-                <CalendarDays className="size-5 text-acct" aria-hidden="true" /> Oggi e domani
-              </h2>
-              <Link to="/calendario" className="text-sm font-semibold text-acct">
-                Calendario
-              </Link>
-            </div>
-            <ul className="grid gap-2">
-              {impegni.map(([d, a]) => (
-                <RigaAppuntamento key={`${a.id}@${d}`} a={a} data={d} quando={d === oggi ? 'Oggi' : 'Domani'} />
-              ))}
-            </ul>
-          </Card>
-        )}
+        {dati && <CartolinaPronta d={dati.d} />}
         {malato && dati && <Obiettivi d={dati.d} />}
-        {caricato && <CheckIn key={caricato.b ? 'salvato' : 'nuovo'} data={oggi} attuale={caricato.b} />}
-        {dati && !malato && <TastoMalato data={oggi} malato={false} className="justify-self-start" />}
-        {!malato && <Card>
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 text-lg font-bold">
-              <Pill className="size-5 text-acct" aria-hidden="true" /> Integratori di oggi
-            </h2>
-            <Link to="/integratori" className="inline-flex min-h-11 items-center text-sm font-semibold text-acct">
-              Tutti
-            </Link>
-          </div>
-          <ListaIntegratori data={oggi} compatta />
-        </Card>}
-        {!malato && <Card>
-          <h2 className="mb-3 flex items-center gap-2 text-lg font-bold">
-            <Utensils className="size-5 text-acct" aria-hidden="true" /> Piano alimentare di oggi
-          </h2>
-          <ListaPasti data={oggi} compatta />
-        </Card>}
-        <Stelle data={oggi} />
-
-        {dati && !malato && <Obiettivi d={dati.d} />}
-
         {dati && (
           <div role="group" aria-label="Giorni della settimana" className="grid grid-cols-7 gap-1.5 pt-1 pb-2">
             {settimana.map((data, i) => {
@@ -194,6 +163,42 @@ export default function Oggi() {
         )}
 
         {dati && <Giorno data={scelto} g={giornoDelPiano(dati.d.piano, scelto)} piano={dati.d.piano} settimana={settimana} />}
+        {impegni && impegni.length > 0 && (
+          <Card>
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-lg font-bold">
+                <CalendarDays className="size-5 text-acct" aria-hidden="true" /> Oggi e domani
+              </h2>
+              <Link to="/calendario" className="text-sm font-semibold text-acct">
+                Calendario
+              </Link>
+            </div>
+            <ul className="grid gap-2">
+              {impegni.map(([d, a]) => (
+                <RigaAppuntamento key={`${a.id}@${d}`} a={a} data={d} quando={d === oggi ? 'Oggi' : 'Domani'} />
+              ))}
+            </ul>
+          </Card>
+        )}
+        {caricato && <CheckIn key={caricato.b ? 'salvato' : 'nuovo'} data={oggi} attuale={caricato.b} />}
+        {dati && !malato && <TastoMalato data={oggi} malato={false} className="justify-self-start" />}
+        {dati && !malato && (
+          <Piega titolo="Integratori di oggi" icona={<Pill className="size-5 text-acct" aria-hidden="true" />} stato={integratori.totale ? (integratoriFatti ? 'Tutti presi' : `${integratori.presi} di ${integratori.totale}`) : ''} fatto={integratoriFatti}>
+            <ListaIntegratori data={oggi} compatta />
+            <Link to="/integratori" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-acct">
+              Tutti gli integratori
+            </Link>
+          </Piega>
+        )}
+        {dati && !malato && (
+          <Piega titolo="Piano alimentare" icona={<Utensils className="size-5 text-acct" aria-hidden="true" />} stato={cibo ? (ciboFatto ? 'Rispettato' : `${cibo.fatti} di ${cibo.totale}`) : ''} fatto={ciboFatto}>
+            <ListaPasti data={oggi} compatta />
+          </Piega>
+        )}
+        <Stelle data={oggi} />
+        {dati && !malato && <Obiettivi d={dati.d} />}
+        {dati && <MieiProgressi d={dati.d} />}
+        {!ROSA && dati && <Invito d={dati.d} />}
         <Scarico data={scelto} />
       </div>
     </>
@@ -237,7 +242,6 @@ function Giorno({ data, g, piano, settimana }: { data: string; g: GiornoPiano; p
         </p>
       )}
       <Annulla piano={piano} />
-      <ScambioVeloce data={data} piano={piano} settimana={settimana} />
       {cambia && <CambiaGiorno data={data} piano={piano} settimana={settimana} onChiudi={() => setCambia(false)} />}
       {g.tipo === 'palestra' && <Riserva data={data} piano={piano} />}
       {g.tipo === 'palestra' && <GiornoPalestra data={data} g={g} />}
@@ -259,6 +263,7 @@ function Giorno({ data, g, piano, settimana }: { data: string; g: GiornoPiano; p
           </div>
         </Card>
       )}
+      <ScambioVeloce data={data} piano={piano} settimana={settimana} />
     </section>
   )
 }
@@ -411,7 +416,7 @@ function ScambioVeloce({ data, piano, settimana }: { data: string; piano: Piano;
   const altri = settimana.filter((d) => d !== data && !eMalato(piano, d) && (giornoDelPiano(piano, d).tipo !== qui.tipo || giornoDelPiano(piano, d).nome !== qui.nome))
   if (!altri.length) return null
   return (
-    <div className="-mt-1 mb-3 min-w-0">
+    <div className="mt-4 min-w-0">
       <p className="mb-1.5 text-[13px] font-semibold text-mut">Scambia con un tocco:</p>
       <div className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
         {altri.map((d) => {
@@ -520,7 +525,7 @@ function Riserva({ data, piano }: { data: string; piano: Piano }) {
 
 function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
   const info = useLiveQuery(async () => {
-    const [sedute, storico, leggera, b, foto, mob, saltati] = await Promise.all([
+    const [sedute, storico, leggera, b, foto, mob, leggero] = await Promise.all([
       db.sedute.where('data').equals(data).toArray(),
       db.sedute
         .where('esercizio')
@@ -530,18 +535,23 @@ function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
       db.benessere.get(data),
       db.foto.where('tipo').equals('esercizio').toArray(),
       leggiMobilita(),
-      leggiScarichiSaltati(),
+      leggiLeggeri(),
     ])
-    return { sedute, storico: senzaScarico(storico, saltati), leggera, b, foto, mob: mob.filter((m) => m.data === data).map((m) => m.routine) }
+    return { sedute, storico: senzaLeggeri(storico, leggero), leggera, b, foto, mob: mob.filter((m) => m.data === data).map((m) => m.routine) }
   }, [data, g])
   const livello = useImpostazioni((s) => s.livelloMobilita)
   if (!info) return null
   const stretching = routinePronte().find((r) => r.id === `palestra-${livello}`)!
   const totali = g.esercizi.reduce((t, v) => t + Math.max(1, v.serie - (info.leggera ? 1 : 0)), 0)
   const fatte = info.sedute.reduce((t, s) => t + serieLavoro(s).length, 0)
+  const serieDi = (v: VocePiano) => Math.max(1, v.serie - (info.leggera ? 1 : 0))
+  // il primo esercizio non ancora finito: è lì che porta «Inizia»
+  const prossimo = g.esercizi.findIndex((v) => info.sedute.filter((s) => s.esercizio === v.esercizio).reduce((t, s) => t + serieLavoro(s).length, 0) < serieDi(v))
+  const finito = prossimo < 0 && fatte > 0
+  const minuti = Math.round(g.esercizi.reduce((t, v) => t + serieDi(v) * (40 + v.recupero), 0) / 300) * 5
 
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
       {info.leggera === 'scarico' && <p className="text-[15px] text-mut">Settimana di scarico: pesi all’85% e una serie in meno, già calcolati qui sotto.</p>}
       {info.leggera === true && (
         <Card className="flex flex-wrap items-center gap-3 border-acc py-4">
@@ -552,16 +562,28 @@ function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
           </button>
         </Card>
       )}
-      <Card className="py-4">
-        <div className="flex items-center justify-between gap-3">
-          <p className="font-semibold">
-            {fatte} di {totali} serie fatte
-          </p>
-          <p className="font-titolo text-2xl font-extrabold tabular-nums">{totali ? Math.round((Math.min(fatte, totali) / totali) * 100) : 0}%</p>
+      {info.leggera === 'rientro' && <Rientro data={data} />}
+      <Card className="overflow-hidden p-0!">
+        <Disegno scena="palestra" className="block aspect-[390/170] w-full sm:aspect-[390/110]" />
+        <div className="p-5 pt-4">
+          <div className="flex items-end justify-between gap-3">
+            <p>
+              <b className="block font-titolo text-2xl leading-tight font-extrabold">{finito ? 'Allenamento finito!' : `${g.esercizi.length} esercizi`}</b>
+              <span className="text-[15px] text-mut">
+                {fatte} di {totali} serie{!fatte && ` · circa ${minuti} min`}
+              </span>
+            </p>
+            <p className="font-titolo text-2xl font-extrabold tabular-nums">{totali ? Math.round((Math.min(fatte, totali) / totali) * 100) : 0}%</p>
+          </div>
+          <Bilanciere quota={totali ? fatte / totali : 0} className="mx-auto mt-3 block w-full max-w-sm" />
+          {!finito && prossimo >= 0 && (
+            <Link to={`/allenamento/${data}/${prossimo}`} className={clsx(classiBottone('primario'), 'mt-4 w-full')}>
+              <Play className="fill-current" aria-hidden="true" /> {fatte ? `Continua: ${trovaEsercizio(g.esercizi[prossimo].esercizio)?.nome ?? ''}` : 'Inizia'}
+            </Link>
+          )}
         </div>
-        <Bilanciere quota={totali ? fatte / totali : 0} className="mx-auto mt-3 block w-full max-w-sm" />
       </Card>
-      <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <ul aria-label="Esercizi" className="-mx-[clamp(16px,3vw,40px)] flex snap-x scroll-px-4 gap-2.5 overflow-x-auto px-[clamp(16px,3vw,40px)] pb-1 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-4 md:px-0">
         {g.esercizi.map((v, i) => {
           const e = trovaEsercizio(v.esercizio)
           if (!e) return null
@@ -575,39 +597,36 @@ function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
           )
           const foto = info.foto.filter((f) => f.rif === e.id).sort((a, b) => b.data.localeCompare(a.data))[0]
           const dolore = info.b ? avvisoDolore(e.id, info.b.dolori) : null
-          const nSerie = Math.max(1, v.serie - (info.leggera ? 1 : 0))
-          const primoSuper = v.superserie && g.esercizi.findIndex((x) => x.superserie === v.superserie) === i
+          const nSerie = serieDi(v)
           return (
-            <li key={`${v.esercizio}-${i}`} className={clsx(v.superserie && 'relative')}>
-              {primoSuper && <p className="mb-1 text-[13px] font-semibold text-acct">Superserie {v.superserie}: fai gli esercizi di fila, poi recuperi</p>}
-              <Link
-                to={`/allenamento/${data}/${i}`}
-                className={clsx('grid grid-cols-[96px_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border bg-s1 p-3 shadow-card', v.superserie ? 'border-acc/60' : 'border-line')}
-              >
-                <span className="aspect-square overflow-hidden rounded-xl">
+            <li key={`${v.esercizio}-${i}`} className="w-37 shrink-0 snap-start md:w-auto">
+              <Link to={`/allenamento/${data}/${i}`} className={clsx('relative flex h-full flex-col rounded-2xl border bg-s1 p-2.5 shadow-card', v.superserie ? 'border-acc/60' : 'border-line')}>
+                <span className="relative block aspect-square overflow-hidden rounded-xl">
                   <FotoOFigura id={e.id} foto={foto?.immagine} modello={e.modello} muscoli={e} etichetta={e.nome} />
+                  {lavoro.length >= nSerie && (
+                    <span className="absolute top-1.5 right-1.5 grid size-7 place-items-center rounded-full bg-[var(--g-costanza)] text-white" aria-hidden="true">
+                      <Check className="size-4" strokeWidth={4} />
+                    </span>
+                  )}
                 </span>
-                <span className="min-w-0">
-                  <span className="text-[13px] text-mut">{e.gruppo}</span>
-                  <span className="block font-titolo text-lg leading-tight font-bold">{e.nome}</span>
-                  <span className="mt-0.5 block text-[15px] text-mut">
-                    {nSerie} × {c.rip}
-                    {e.aTempo ? ' s' : ''}
-                    {c.kg ? (
-                      <>
-                        {' '}
-                        · <b className="text-ink">{numero(lavoro.length ? Math.max(...lavoro.map((x) => x.kg)) : c.kg)} kg</b>
-                      </>
-                    ) : null}
-                  </span>
-                  <span className="mt-1.5 flex gap-1" aria-label={`${lavoro.length} serie su ${nSerie} fatte`}>
-                    {Array.from({ length: nSerie }, (_, k) => (
-                      <span key={k} className={clsx('h-1.5 w-6 rounded-full', k < lavoro.length ? 'bg-acc' : 'bg-s3')} />
-                    ))}
-                  </span>
-                  {dolore && <span className="mt-1 block text-[13px] text-rosso">{dolore}</span>}
+                <span className="mt-2 block font-titolo text-[16px] leading-tight font-bold">{e.nome}</span>
+                <span className="mt-0.5 mb-2 block text-[14px] text-mut">
+                  {nSerie} × {c.rip}
+                  {e.aTempo ? ' s' : ''}
+                  {c.kg ? (
+                    <>
+                      {' '}
+                      · <b className="text-ink">{numero(lavoro.length ? Math.max(...lavoro.map((x) => x.kg)) : c.kg)} kg</b>
+                    </>
+                  ) : null}
+                  {v.superserie && <span className="block text-[13px] font-semibold text-acct">Superserie {v.superserie}</span>}
+                  {dolore && <span className="block text-[13px] text-rosso">{dolore}</span>}
                 </span>
-                <ChevronRight className="size-5 text-mut" aria-hidden="true" />
+                <span className="mt-auto flex gap-1" role="img" aria-label={`${lavoro.length} serie su ${nSerie} fatte`}>
+                  {Array.from({ length: nSerie }, (_, k) => (
+                    <span key={k} className={clsx('h-1.5 flex-1 rounded-full', k < lavoro.length ? 'bg-acc' : 'bg-s3')} />
+                  ))}
+                </span>
               </Link>
             </li>
           )
@@ -658,19 +677,19 @@ function Cyclette({ data }: { data: string }) {
 function GiornoCorsa({ data, g }: { data: string; g: GiornoPiano }) {
   const livello = useImpostazioni((s) => s.livelloMobilita)
   const info = useLiveQuery(async () => {
-    const [corse, piano, prog, mob, tutte, scelta, saltati] = await Promise.all([
+    const [corse, piano, prog, mob, tutte, scelta, leggero] = await Promise.all([
       db.corse.where('data').equals(data).toArray(),
       leggiPiano(),
       leggiProgramma(),
       leggiMobilita(),
       db.corse.where('data').below(data).toArray(),
       leggiKmScelti(),
-      leggiScarichiSaltati(),
+      leggiLeggeri(),
     ])
     return {
       corse,
-      adatta: kmDiOggi(g.corsa?.tipo ?? 'facile', data, tutte, g.corsa?.km ?? 3, scelta, g.corsa?.dal, (x) => inScarico(x, saltati)),
-      scarico: inScarico(data, saltati),
+      adatta: kmDiOggi(g.corsa?.tipo ?? 'facile', data, tutte, g.corsa?.km ?? 3, scelta, g.corsa?.dal, leggero),
+      scarico: leggero(data),
       prog: corsaDelProgramma(piano, data, prog),
       mob: mob.filter((m) => m.data === data).map((m) => m.routine),
     }
@@ -682,6 +701,11 @@ function GiornoCorsa({ data, g }: { data: string; g: GiornoPiano }) {
   const dopo = routinePronte().find((r) => r.id === `statico-${livello}`)!
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+      {info.scarico === 'rientro' && !fatta && (
+        <div className="md:col-span-2">
+          <Rientro data={data} corsa />
+        </div>
+      )}
       <Card className="overflow-hidden border-corsa/40 p-0!">
         <Disegno scena="corsa" className="block aspect-[390/170] w-full" />
         <div className="p-5">
@@ -698,7 +722,7 @@ function GiornoCorsa({ data, g }: { data: string; g: GiornoPiano }) {
               <>
                 <p className="text-[13px] text-mut">Ripetute · {numero(info.scarico ? info.adatta.km : g.corsa.km)} km in tutto</p>
                 <p className="font-titolo text-lg font-bold">{g.corsa.testo}</p>
-                {info.scarico && <p className="mt-1 text-[15px] text-mut">Settimana di scarico: fai solo metà delle ripetute, senza tirare.</p>}
+                {info.scarico && <p className="mt-1 text-[15px] text-mut">{info.scarico === 'rientro' ? 'Rientro dopo la malattia' : 'Settimana di scarico'}: fai solo metà delle ripetute, senza tirare.</p>}
               </>
             ) : (
               <>

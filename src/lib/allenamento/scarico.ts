@@ -1,5 +1,6 @@
-import { leggiMeta, scriviMeta } from '../../db/db'
-import { daGiorno, giorno, lunediDi } from './piano'
+import { db, leggiMeta, scriviMeta, type Seduta } from '../../db/db'
+import { serieLavoro } from './calcoli'
+import { daGiorno, eMalato, giorno, leggiPiano, lunediDi, piuGiorni, type Piano } from './piano'
 import { leggiLeggera } from './oggi'
 
 /**
@@ -26,10 +27,36 @@ export async function saltaScarico(data: string, salta: boolean) {
 }
 
 /** Allenamento alleggerito quel giorno: per lo scarico, perché sei stanco (true) o no. */
-export async function leggiAlleggerito(data: string): Promise<boolean | 'scarico'> {
-  if (inScarico(data, await leggiScarichiSaltati())) return 'scarico'
-  return leggiLeggera(data)
+export async function leggiAlleggerito(data: string): Promise<boolean | 'scarico' | 'rientro'> {
+  return (await leggiLeggeri())(data) || leggiLeggera(data)
 }
 
-/** Lo storico senza le settimane di scarico: i carichi leggeri non devono fermare i progressi. */
-export const senzaScarico = <T extends { data: string }>(storico: T[], saltati: string[]): T[] => storico.filter((s) => !inScarico(s.data, saltati))
+/** Oltre questi giorni dalla malattia non serve più ripartire piano. */
+const GIORNI_RIENTRO = 10
+/**
+ * Il rientro: dopo un giorno di malattia il primo allenamento è leggero, dopo tre o più di fila i primi due.
+ * `allenati`: i giorni con un allenamento fatto. `saltati`: i giorni in cui hai scelto i carichi di sempre.
+ */
+export function inRientro(data: string, piano: Pick<Piano, 'malato'>, allenati: string[], saltati: string[] = []): boolean {
+  const ultimo = (piano.malato ?? []).filter((x) => x < data).sort().pop()
+  if (!ultimo || saltati.includes(data) || data > giorno(piuGiorni(daGiorno(ultimo), GIORNI_RIENTRO))) return false
+  const primaAncora = (n: number) => eMalato(piano as Piano, giorno(piuGiorni(daGiorno(ultimo), -n)))
+  const leggeri = primaAncora(1) && primaAncora(2) ? 2 : 1
+  return new Set(allenati.filter((x) => x > ultimo && x < data)).size < leggeri
+}
+export const leggiRientriSaltati = () => leggiMeta<string[]>('rientro-saltati', [])
+export const saltaRientro = async (data: string) => scriviMeta('rientro-saltati', [...(await leggiRientriSaltati()), data])
+
+/** Perché un giorno è più leggero del solito: lo scarico, il rientro dalla malattia, o niente. */
+export type Leggero = (data: string) => false | 'scarico' | 'rientro'
+export const leggeroIl =
+  (piano: Pick<Piano, 'malato'>, allenati: string[], scarichiSaltati: string[] = [], rientriSaltati: string[] = []): Leggero =>
+  (data) => (inScarico(data, scarichiSaltati) ? 'scarico' : inRientro(data, piano, allenati, rientriSaltati) && 'rientro')
+export async function leggiLeggeri(): Promise<Leggero> {
+  const [piano, sedute, corse, scarichi, rientri] = await Promise.all([leggiPiano(), db.sedute.toArray(), db.corse.toArray(), leggiScarichiSaltati(), leggiRientriSaltati()])
+  return leggeroIl(piano, giorniAllenati(sedute, corse), scarichi, rientri)
+}
+export const giorniAllenati = (sedute: Seduta[], corse: { data: string }[]) => [...sedute.filter((s) => serieLavoro(s).length), ...corse].map((x) => x.data)
+
+/** Lo storico senza scarico e rientri: i carichi leggeri non devono fermare i progressi. */
+export const senzaLeggeri = <T extends { data: string }>(storico: T[], leggero: Leggero): T[] => storico.filter((s) => !leggero(s.data))

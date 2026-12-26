@@ -59,7 +59,7 @@ const GIORNO_RIPOSO: GiornoPiano = {
 }
 
 export const GIORNO_MALATO = 'Giorno di malattia'
-/** Quel giorno stavi male? Allora non conta: né allenamento, né passi, né cibo, né integratori. */
+/** Quel giorno stavi male? Allora non conta: né allenamento, né cibo, né integratori. */
 export const eMalato = (piano: Piano, data: string): boolean => piano.malato?.includes(data) ?? false
 export const conMalato = (piano: Piano, data: string, si: boolean): Piano => ({ ...piano, malato: [...(piano.malato ?? []).filter((x) => x !== data), ...(si ? [data] : [])] })
 export const segnaMalato = async (data: string, si: boolean) => salvaPiano(conMalato(await leggiPiano(), data, si))

@@ -12,7 +12,7 @@ import { scoppio } from '../components/ui/Festa'
 import { db, type Sensazione, type Serie } from '../db/db'
 import { aumentoPeso, bravoAumento, ripConPiuPeso, consiglioCarico, dischi, massimale, record, serieLavoro, serieProposte } from '../lib/allenamento/calcoli'
 import { avvisoDolore } from '../lib/allenamento/oggi'
-import { leggiAlleggerito, leggiScarichiSaltati, senzaScarico } from '../lib/allenamento/scarico'
+import { leggiAlleggerito, leggiLeggeri, senzaLeggeri } from '../lib/allenamento/scarico'
 import { dataBreve, giorno, giornoDelPiano, leggiPiano, numero } from '../lib/allenamento/piano'
 import { trovaEsercizio } from '../lib/esercizi/catalogo'
 import { comprimiFoto } from '../lib/strumenti/foto'
@@ -38,19 +38,19 @@ export default function Allenamento() {
     const g = giornoDelPiano(piano, data)
     const voce = g.esercizi[i]
     if (!voce) return { g, voce: undefined }
-    const [storico, seduta, leggera, b, foto, saltati] = await Promise.all([
+    const [storico, seduta, leggera, b, foto, leggero] = await Promise.all([
       db.sedute.where('esercizio').equals(voce.esercizio).toArray(),
       db.sedute.get(`${data}|${voce.esercizio}`),
       leggiAlleggerito(data),
       db.benessere.get(data),
       db.foto.where('rif').equals(voce.esercizio).toArray(),
-      leggiScarichiSaltati(),
+      leggiLeggeri(),
     ])
-    return { g, voce, saltati, storico: storico.filter((s) => s.data < data).sort((a, b) => b.data.localeCompare(a.data)), seduta, leggera, b, foto: foto.filter((f) => f.tipo === 'esercizio').sort((a, b) => b.data.localeCompare(a.data))[0] }
+    return { g, voce, leggero, storico: storico.filter((s) => s.data < data).sort((a, b) => b.data.localeCompare(a.data)), seduta, leggera, b, foto: foto.filter((f) => f.tipo === 'esercizio').sort((a, b) => b.data.localeCompare(a.data))[0] }
   }, [data, i])
 
   const e = info?.voce ? trovaEsercizio(info.voce.esercizio) : undefined
-  const consiglio = e && info?.voce ? consiglioCarico(e, info.voce, senzaScarico(info.storico ?? [], info.saltati ?? []), info.leggera) : undefined
+  const consiglio = e && info?.voce ? consiglioCarico(e, info.voce, senzaLeggeri(info.storico ?? [], info.leggero ?? (() => false)), info.leggera) : undefined
   const [serie, setSerie] = useState<Serie[] | null>(null)
   const [note, setNote] = useState('')
   const [sens, setSens] = useState<Sensazione | undefined>()
@@ -89,8 +89,9 @@ export default function Allenamento() {
     salva(serie, note, nuova)
     if (!nuova) return setAvviso('')
     if (info.leggera === 'scarico') return setAvviso(`Segnato: ${nuova}. È la settimana di scarico: la prossima riparti dai tuoi carichi normali.`)
+    if (info.leggera === 'rientro') return setAvviso(`Segnato: ${nuova}. Era il rientro: la prossima riparti dai tuoi carichi normali.`)
     // com'è andata: se hai alzato il peso te lo dico, e ti dico già cosa fare la prossima volta
-    const veri = senzaScarico(info.storico ?? [], info.saltati ?? [])
+    const veri = senzaLeggeri(info.storico ?? [], info.leggero ?? (() => false))
     const su = aumentoPeso(serie, veri, voce.kg)
     const prossima = consiglioCarico(e, voce, [...veri, { id: `${data}|${e.id}`, data, esercizio: e.id, serie, sensazione: nuova }])
     const oggiKg = Math.max(0, ...serie.filter((x) => !x.riscaldamento).map((x) => x.kg))
@@ -152,7 +153,7 @@ export default function Allenamento() {
     }
   }
 
-  const su = aumentoPeso(serie, senzaScarico(info.storico ?? [], info.saltati ?? []), voce.kg)
+  const su = aumentoPeso(serie, senzaLeggeri(info.storico ?? [], info.leggero ?? (() => false)), voce.kg)
   const lavoro = serieLavoro({ id: '', data, esercizio: e.id, serie })
   const rmOggi = Math.max(0, ...lavoro.map((s) => massimale(s.kg, s.rip)))
   const rec = record(info.storico ?? [])

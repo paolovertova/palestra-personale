@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Award, Flame, Ruler, Volume2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { CartolinaSettimana } from '../components/cartolina/Cartolina'
 import { Andamento } from '../components/grafici/Andamento'
 import { Colonne } from '../components/grafici/Colonne'
 import { GraficoLinea } from '../components/grafici/Linea'
@@ -86,6 +87,9 @@ export default function Progressi() {
       {vista === 'andamento' && <Andamento d={d} correzioni={correzioni ?? {}} />}
       {vista === 'settimana' && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div className="lg:col-span-2">
+            <CartolinaSettimana d={d} />
+          </div>
           <Card>
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-lg font-bold">Resoconto della settimana</h2>

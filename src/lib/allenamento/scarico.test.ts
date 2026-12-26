@@ -3,7 +3,7 @@ import type { Corsa, Seduta } from '../../db/db'
 import { trovaEsercizio } from '../esercizi/catalogo'
 import { kmDiOggi } from '../corsa/adattiva'
 import { consiglioCarico, serieProposte } from './calcoli'
-import { inScarico, senzaScarico, settimanaCiclo } from './scarico'
+import { inScarico, leggeroIl, senzaLeggeri, settimanaCiclo } from './scarico'
 
 const corsa = (data: string, km: number): Corsa => ({ id: data, data, km, minuti: km * 8, tipo: 'lunga', fonte: 'manuale' })
 const seduta = (data: string, kg: number): Seduta => ({ id: data, data, esercizio: 'panca-manubri', serie: [1, 2, 3].map(() => ({ kg, rip: 10, fatta: true })) })
@@ -36,6 +36,6 @@ describe('settimana di scarico', () => {
     expect(leggero.kg).toBeLessThan(pieno.kg)
     expect(leggero.testo).toContain('scarico')
     expect(serieProposte(e, voce, leggero, false, 'scarico')).toHaveLength(2)
-    expect(consiglioCarico(e, voce, senzaScarico([...storico, seduta('2027-01-26', leggero.kg)], []))).toEqual(pieno)
+    expect(consiglioCarico(e, voce, senzaLeggeri([...storico, seduta('2027-01-26', leggero.kg)], leggeroIl({}, [], [])))).toEqual(pieno)
   })
 })

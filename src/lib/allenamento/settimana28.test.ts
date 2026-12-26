@@ -1,9 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { db, scriviMeta, type Corsa } from '../../db/db'
-import type { Dati } from '../coach/analisi'
 import { kmDiOggi } from '../corsa/adattiva'
-import { obiettiviDelGiorno } from '../diario/obiettivi'
-import { leggiNumeroPassi } from '../diario/passi'
 import { trovaEsercizio } from '../esercizi/catalogo'
 import { giornoDelPiano, leggiPiano, type GiornoPiano, type Piano } from './piano'
 import { conDueGiorni, conSettimana28, DAL_28, GIORNI_28 } from './settimana28'
@@ -59,15 +56,5 @@ describe('settimana dal 28 dicembre', () => {
     expect(kmDiOggi('lunga', '2027-01-02', dopo, 3.5, scelta, DAL_28).km).toBe(3.5)
     expect(kmDiOggi('facile', '2027-01-04', dopo, 2, scelta, DAL_28).km).toBe(2.25)
     expect(kmDiOggi('lunga', '2027-01-09', [...dopo, c('2027-01-02', 3.5, 'lunga')], 3.5, scelta, DAL_28).km).toBe(3.75)
-  })
-})
-
-describe('passi', () => {
-  it('l’obiettivo si completa arrivando ai passi del giorno', () => {
-    const d = { sedute: [], corse: [], misure: [], benessere: [], mobilita: [], piano: vecchio, oggi: new Date(2026, 11, 22), obiettivoPassi: 8000 } as unknown as Dati
-    const passi = (x: Dati) => obiettiviDelGiorno(x).find((o) => o.id === 'passi')
-    expect(passi({ ...d, passi: { '2026-12-22': 6500 } })).toMatchObject({ fatto: false, dettaglio: '6.500' })
-    expect(passi({ ...d, passi: { '2026-12-22': 8000 } })?.fatto).toBe(true)
-    expect([leggiNumeroPassi('8.450'), leggiNumeroPassi('ciao')]).toEqual([8450, null])
   })
 })

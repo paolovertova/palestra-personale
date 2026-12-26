@@ -21,11 +21,10 @@ export interface Dati {
   pasti?: [string, Pasti][]
   integratori?: Integratore[]
   presi?: Record<string, string[]>
-  /** I passi segnati (data → passi) e quanti farne al giorno. */
-  passi?: Record<string, number>
-  obiettivoPassi?: number
   /** I lunedì delle settimane di scarico che hai saltato. */
   scarichiSaltati?: string[]
+  /** I giorni di rientro dalla malattia fatti coi carichi di sempre. */
+  rientriSaltati?: string[]
   /** Il piano alimentare (se c'è). */
   pianoCibo?: PianoCibo | null
   /** I pasti del piano spuntati, per data. */

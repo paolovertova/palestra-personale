@@ -1,21 +1,19 @@
 import { cassetto } from '../../app/versione'
 import clsx from 'clsx'
 import { Check, Trophy } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { eMalato, giorno } from '../../lib/allenamento/piano'
 import type { Dati } from '../../lib/coach/analisi'
 import { obiettiviDelGiorno, obiettiviDellaSettimana } from '../../lib/diario/obiettivi'
 import { GiornataMalato } from './Malato'
-import { FinestraPassi } from './Passi'
 import { Anello } from '../scene/Icone'
-import { Card } from '../ui/Card'
+import { Piega } from '../ui/Piega'
 import { festeggia } from '../ui/Festa'
 
 const FESTA = cassetto('festa-giornata')
 
 /** Gli obiettivi di oggi e della settimana, con la festa quando li completi tutti. */
 export function Obiettivi({ d }: { d: Dati }) {
-  const [passi, setPassi] = useState(false)
   const oggi = giorno(d.oggi)
   const lista = obiettiviDelGiorno(d, oggi)
   const sett = obiettiviDellaSettimana(d)
@@ -32,15 +30,8 @@ export function Obiettivi({ d }: { d: Dati }) {
 
   if (malato) return <GiornataMalato data={oggi} oggi />
   return (
-    <Card className={clsx('grid gap-3 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-x-8 sm:[&>:not(svg,ul)]:col-span-2', tutti && 'border-acc')}>
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-lg font-bold">
-          <Trophy className={clsx('size-5', tutti ? 'text-[#facc15]' : 'text-acct')} aria-hidden="true" /> Obiettivi di oggi
-        </h2>
-        <span className="sr-only">
-          {fatti} su {lista.length}
-        </span>
-      </div>
+    <Piega titolo="Obiettivi di oggi" icona={<Trophy className={clsx('size-5', tutti ? 'text-[#facc15]' : 'text-acct')} aria-hidden="true" />} stato={tutti ? 'Tutti fatti' : `${fatti} di ${lista.length}`} fatto={tutti}>
+      <div className="grid gap-3 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-x-8 sm:[&>p]:col-span-2">
       <Anello fatti={lista.map((o) => o.fatto)} className="mx-auto w-40 sm:mx-0" />
       <ul className="grid gap-2">
         {lista.map((o) => (
@@ -50,11 +41,6 @@ export function Obiettivi({ d }: { d: Dati }) {
             </span>
             <span className={clsx('min-w-0 flex-1', o.fatto && 'text-mut line-through decoration-1')}>{o.testo}</span>
             {!o.fatto && o.dettaglio && <span className="text-[13px] text-mut tabular-nums">{o.dettaglio}</span>}
-            {o.id === 'passi' && (
-              <button type="button" onClick={() => setPassi(true)} className="-my-2 min-h-11 px-1 text-sm font-semibold text-acct">
-                {d.passi?.[oggi] ? 'Modifica' : 'Segna'}<span className="sr-only"> i passi</span>
-              </button>
-            )}
             <span className="sr-only">{o.fatto ? 'fatto' : 'da fare'}</span>
           </li>
         ))}
@@ -74,7 +60,7 @@ export function Obiettivi({ d }: { d: Dati }) {
           </>
         )}
       </p>
-      {passi && <FinestraPassi data={oggi} passi={d.passi?.[oggi] ?? 0} obiettivo={d.obiettivoPassi ?? 0} onChiudi={() => setPassi(false)} />}
-    </Card>
+      </div>
+    </Piega>
   )
 }

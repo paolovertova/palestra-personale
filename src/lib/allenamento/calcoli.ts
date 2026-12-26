@@ -58,7 +58,7 @@ export interface Consiglio {
  * Il carico per oggi (doppia progressione): se l'ultima volta hai fatto tutte le ripetizioni
  * in tutte le serie, sali; altrimenti resta. Se sei fermo da 3 sedute, cambia schema.
  */
-export function consiglioCarico(e: Esercizio, voce: VocePiano, storico: Seduta[], leggera: boolean | 'scarico' = false): Consiglio {
+export function consiglioCarico(e: Esercizio, voce: VocePiano, storico: Seduta[], leggera: boolean | 'scarico' | 'rientro' = false): Consiglio {
   const fatte = storico.filter((s) => serieLavoro(s).length).sort((a, b) => a.data.localeCompare(b.data))
   const ultima = fatte[fatte.length - 1]
   const unita = e.aTempo ? 'secondi' : 'ripetizioni'
@@ -92,7 +92,7 @@ export function consiglioCarico(e: Esercizio, voce: VocePiano, storico: Seduta[]
   if (ultima?.sensazione) c = secondoTe(e, voce, c, ultima.sensazione, unita)
   if (leggera && c.kg > 0) {
     const kg = arrotonda(c.kg * 0.85)
-    return { kg, rip: c.rip, tipo: 'leggera', testo: leggera === 'scarico' ? `Settimana di scarico: ${fmt(kg)} kg e una serie in meno. Recuperi, e la prossima settimana riparti dai tuoi carichi.` : `Oggi sei ${ROSA ? 'stanca' : 'stanco'}: allenamento leggero a ${fmt(kg)} kg, una serie in meno. Conta più esserci che spingere.` }
+    return { kg, rip: c.rip, tipo: 'leggera', testo: leggera === 'scarico' ? `Settimana di scarico: ${fmt(kg)} kg e una serie in meno. Recuperi, e la prossima settimana riparti dai tuoi carichi.` : leggera === 'rientro' ? `Rientro dopo la malattia: ${fmt(kg)} kg e una serie in meno. Poi torni ai tuoi carichi.` : `Oggi sei ${ROSA ? 'stanca' : 'stanco'}: allenamento leggero a ${fmt(kg)} kg, una serie in meno. Conta più esserci che spingere.` }
   }
   return c
 }
@@ -121,7 +121,7 @@ function secondoTe(e: Esercizio, voce: VocePiano, c: Consiglio, sens: Sensazione
 const fmt = (n: number) => (Math.round(n * 100) / 100).toLocaleString('it-IT')
 
 /** Le serie da mostrare oggi per un esercizio, già compilate col consiglio. */
-export function serieProposte(e: Esercizio, voce: VocePiano, c: Consiglio, conRiscaldamento: boolean, leggera: boolean | 'scarico' = false): Serie[] {
+export function serieProposte(e: Esercizio, voce: VocePiano, c: Consiglio, conRiscaldamento: boolean, leggera: boolean | 'scarico' | 'rientro' = false): Serie[] {
   const n = Math.max(1, voce.serie - (leggera ? 1 : 0) + (c.tipo === 'fermo' ? 1 : 0))
   const lavoro = Array.from({ length: n }, () => ({ kg: c.kg, rip: c.rip, fatta: false }))
   return [...(conRiscaldamento && e.attrezzo !== 'corpo libero' ? riscaldamento(c.kg) : []), ...lavoro]

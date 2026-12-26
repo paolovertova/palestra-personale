@@ -427,3 +427,8 @@ h3 {
 .rosa .sotto-scena [class*='bg-white/'], .rosa .sotto-scena [class*='bg-black/'], .rosa .sotto-scena .flex-wrap > :not(.bg-acc) { background: rgb(255 255 255 / 0.6); color: var(--ink); border-color: transparent; }
 .rosa .sotto-scena .flex-wrap { background: none; }
 .rosa .sotto-scena [class*='bg-[#178a62]'] { color: #fff; }
+
+/* La cartolina della settimana: numeri, giorni e record salgono uno dopo l'altro */
+@keyframes carta-su { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+.carta-su { animation: carta-su .5s cubic-bezier(.2,.9,.3,1.2) backwards; }
+@media (prefers-reduced-motion: reduce) { .carta-su { animation: none; } }

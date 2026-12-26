@@ -21,7 +21,7 @@ export function GiornataMalato({ data, oggi = false }: { data: string; oggi?: bo
       <IconaMedicina className="h-16 shrink-0" />
       <div className="min-w-0 flex-1 basis-48">
         <h2 className="text-lg font-bold">{oggi ? 'Oggi non conta' : 'Questo giorno non conta'}</h2>
-        <p className="mt-1 text-[15px] text-mut">Allenamento, passi, cibo e integratori restano fuori dai conteggi e i giorni di fila non si azzerano.{oggi && ' Riposa e bevi.'}</p>
+        <p className="mt-1 text-[15px] text-mut">Allenamento, cibo e integratori restano fuori dai conteggi e i giorni di fila non si azzerano.{oggi && ' Riposa e bevi.'}</p>
       </div>
       <TastoMalato data={data} malato className="w-full" />
     </Card>
