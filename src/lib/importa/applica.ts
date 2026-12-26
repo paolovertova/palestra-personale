@@ -265,7 +265,7 @@ export async function importa(imp: Importazione, s: Scelte): Promise<Risultato> 
         prossimo = { dal: pross.dal, nome: `Fase ${pross.fase}`, giorni: dopo }
       }
       // i giorni già spostati restano, più quelli scritti nella scheda
-      await salvaPiano(conCambio({ giorni: nuovo, ...(prossimo ? { prossimo } : {}), ...(attuale.cambi ? { cambi: attuale.cambi } : {}), ...(attuale.pause ? { pause: attuale.pause } : {}) }, imp.cambi ?? {}))
+      await salvaPiano(conCambio({ giorni: nuovo, ...(prossimo ? { prossimo } : {}), ...(attuale.cambi ? { cambi: attuale.cambi } : {}), ...(attuale.pause ? { pause: attuale.pause } : {}), ...(attuale.malato ? { malato: attuale.malato } : {}) }, imp.cambi ?? {}))
     }
 
     if (s.storico) {

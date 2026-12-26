@@ -1,6 +1,6 @@
 import { pianoRispettato } from './pianoCibo'
 import { passiTesto } from './passi'
-import { giorno, giornoDelPiano, pausaDi } from '../allenamento/piano'
+import { eMalato, giorno, giornoDelPiano, pausaDi } from '../allenamento/piano'
 import { settimanaDi } from '../allenamento/scambi'
 import { fattoIl, type Dati } from '../coach/analisi'
 
@@ -19,9 +19,10 @@ export function integratoriCompleti(d: Dati, data: string): { presi: number; tot
   return { presi, totale: lista.length }
 }
 
-/** Gli obiettivi di un giorno: integratori, allenamento, come stai e il piano alimentare. */
+/** Gli obiettivi di un giorno: integratori, allenamento, come stai e il piano alimentare. Nessuno se stavi male. */
 export function obiettiviDelGiorno(d: Dati, data = giorno(d.oggi)): Obiettivo[] {
   const r: Obiettivo[] = []
+  if (eMalato(d.piano, data)) return r
   const int = integratoriCompleti(d, data)
   if (int.totale) r.push({ id: 'integratori', testo: 'Prendi tutti gli integratori', fatto: int.presi >= int.totale, dettaglio: `${int.presi} di ${int.totale}` })
   const g = giornoDelPiano(d.piano, data)
@@ -50,7 +51,7 @@ export function obiettiviDellaSettimana(d: Dati): { allenamenti: { fatti: number
   const previsti = giorni.filter((x) => giornoDelPiano(d.piano, x).tipo !== 'riposo').length
   // conta i giorni in cui hai fatto qualcosa, anche se non era quello del piano
   const fatti = giorni.filter((x) => x <= oggi && fattoIl(d, x).fatto).length
-  const passati = giorni.filter((x) => x <= oggi)
+  const passati = giorni.filter((x) => x <= oggi && !eMalato(d.piano, x))
   const tot = (d.integratori ?? []).length
   return {
     allenamenti: { fatti: Math.min(fatti, previsti), previsti },

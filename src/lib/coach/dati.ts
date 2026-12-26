@@ -4,7 +4,7 @@ import { CICLO, inScarico, leggiScarichiSaltati, settimanaCiclo } from '../allen
 import { db } from '../../db/db'
 import { leggiIntegratori, PASTI, UMORI, tuttiIPasti, tuttiIPresi } from '../diario/diario'
 import { kgMassimo, record } from '../allenamento/calcoli'
-import { giorno, leggiPiano, NOMI_GIORNI, NOMI_TIPO_GIORNO, numero, piuGiorni } from '../allenamento/piano'
+import { eMalato, giorno, leggiPiano, NOMI_GIORNI, NOMI_TIPO_GIORNO, numero, piuGiorni } from '../allenamento/piano'
 import { formatoRitmo, NOMI_CORSA, ritmo } from '../corsa/corsa'
 import { trovaEsercizio } from '../esercizi/catalogo'
 import { puntiForti, serieDiGiorni, settimana, type Dati } from './analisi'
@@ -99,6 +99,7 @@ export function profiloTesto(d: Dati, nome: string, eta?: number): string {
   }
   r.push(...pianoCiboTesto(d.pianoCibo ?? null, giorno(d.oggi)))
   const rispetto = Array.from({ length: 7 }, (_, i) => giorno(piuGiorni(d.oggi, -i)))
+    .filter((g) => !eMalato(d.piano, g))
     .map((g) => [g, pianoRispettato(d.pianoCibo, d.ciboFatti, g)] as const)
     .filter(([, x]) => x)
   if (rispetto.length) {
@@ -107,11 +108,14 @@ export function profiloTesto(d: Dati, nome: string, eta?: number): string {
   }
   if (d.integratori?.length) {
     r.push('Integratori che prende:')
+    const giorni = Array.from({ length: 7 }, (_, i) => giorno(piuGiorni(d.oggi, -i))).filter((g) => !eMalato(d.piano, g))
     for (const x of d.integratori) {
-      const n = Array.from({ length: 7 }, (_, i) => giorno(piuGiorni(d.oggi, -i))).filter((g) => d.presi?.[g]?.includes(x.id)).length
-      r.push(`- ${x.nome}, ${x.quando.toLowerCase()}: preso ${n} giorni su 7${d.presi?.[giorno(d.oggi)]?.includes(x.id) ? ' (oggi sì)' : ' (oggi non ancora)'}.`)
+      const n = giorni.filter((g) => d.presi?.[g]?.includes(x.id)).length
+      r.push(`- ${x.nome}, ${x.quando.toLowerCase()}: preso ${n} giorni su ${giorni.length}${d.presi?.[giorno(d.oggi)]?.includes(x.id) ? ' (oggi sì)' : ' (oggi non ancora)'}.`)
     }
   }
+  const malato = (d.piano.malato ?? []).filter((g) => g >= giorno(piuGiorni(d.oggi, -28)))
+  if (malato.length) r.push(`Giorni in cui stava male (non contano, non vanno considerati saltati): ${malato.join(', ')}.`)
   const passi = Object.entries(d.passi ?? {}).filter(([g]) => g >= giorno(piuGiorni(d.oggi, -6))).sort()
   if (passi.length) r.push(`Passi (obiettivo ${passiTesto(d.obiettivoPassi ?? 0)} al giorno): ${passi.map(([g, n]) => `${g}: ${passiTesto(n)}`).join(', ')}.`)
   const ciclo = settimanaCiclo(giorno(d.oggi))

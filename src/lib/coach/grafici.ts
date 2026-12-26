@@ -1,7 +1,7 @@
 import type { Barra } from '../../components/grafici/Barre'
 import type { Punto } from '../../components/grafici/Linea'
 import { kgMassimo, serieLavoro } from '../allenamento/calcoli'
-import { dataBreve, daGiorno, giorno, numero, piuGiorni } from '../allenamento/piano'
+import { eMalato, dataBreve, daGiorno, giorno, numero, piuGiorni } from '../allenamento/piano'
 import { formatoRitmo, ritmo } from '../corsa/corsa'
 import { trovaEsercizio } from '../esercizi/catalogo'
 import { UMORI } from '../diario/diario'
@@ -67,16 +67,16 @@ export function calcolaGrafico(d: Dati, id: string): Grafico | null {
     case 'integratori': {
       const lista = d.integratori ?? []
       if (!lista.length) return null
-      const giorni = Array.from({ length: 7 }, (_, i) => giorno(piuGiorni(d.oggi, -i)))
+      const giorni = Array.from({ length: 7 }, (_, i) => giorno(piuGiorni(d.oggi, -i))).filter((g) => !eMalato(d.piano, g))
       return {
         titolo: GRAFICI.integratori,
         tipo: 'barre',
-        massimo: 7,
+        massimo: Math.max(1, giorni.length),
         barre: lista.map((x) => {
           const n = giorni.filter((g) => d.presi?.[g]?.includes(x.id)).length
           // con due voci uguali (la creatina mattina e sera) si aggiunge l'ultima parola di «quando»
           const doppio = lista.filter((y) => y.nome === x.nome).length > 1
-          return { chiave: x.id, etichetta: doppio ? `${x.nome} ${x.quando.split(/\s+/).pop()!.toLowerCase()}` : x.nome, valore: n, testo: `${n}/7`, dettaglio: x.quando }
+          return { chiave: x.id, etichetta: doppio ? `${x.nome} ${x.quando.split(/\s+/).pop()!.toLowerCase()}` : x.nome, valore: n, testo: `${n}/${giorni.length}`, dettaglio: x.quando }
         }),
       }
     }

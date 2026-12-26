@@ -153,6 +153,22 @@ export function IconaGiorno({ tipo, viva = false, className }: { tipo: GiornoPia
   )
 }
 
+/** La boccetta di medicina con la pastiglia: il giorno in cui stavi male. */
+export const IconaMedicina = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 36 34" className={className} aria-hidden="true">
+    <rect x="7" y="1" width="15" height="6.5" rx="2" fill="#fff" stroke="#c9d2ea" strokeWidth="1" />
+    <path d="M11,2.5 v3.5 M14.5,2.5 v3.5 M18,2.5 v3.5" stroke="#c9d2ea" strokeWidth="1.2" strokeLinecap="round" />
+    <path d="M7.5,7.5 h14 q3.5,2.5 3.5,6 v15.5 q0,3.5 -3.5,3.5 h-14 q-3.5,0 -3.5,-3.5 v-15.5 q0,-3.5 3.5,-6Z" fill="#f2694f" />
+    <path d="M7.5,11 q-1.2,1.4 -1.2,3.5 v12" stroke="#ffb3a1" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+    <rect x="8.5" y="14" width="13" height="13" rx="2.5" fill="#fff" />
+    <path d="M15,16.5 v8 M11,20.5 h8" stroke="#e23c4e" strokeWidth="3" strokeLinecap="round" />
+    <g transform="rotate(-35 28 27)">
+      <rect x="21" y="23.5" width="14" height="7" rx="3.5" fill="#fff" stroke="#c9d2ea" strokeWidth=".8" />
+      <path d="M28,23.5 h3.5 a3.5,3.5 0 0 1 0,7 h-3.500Z" fill="#4fb7f0" />
+    </g>
+  </svg>
+)
+
 /** Il bilanciere si carica di dischi man mano che spunti le serie. */
 export function Bilanciere({ quota, className }: { quota: number; className?: string }) {
   const id = useId().replace(/:/g, '')

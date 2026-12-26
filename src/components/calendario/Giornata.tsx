@@ -12,8 +12,9 @@ import type { GiornoMese } from '../../lib/diario/mese'
 import { leggiPianoCibo, pastiDelPiano } from '../../lib/diario/pianoCibo'
 import { trovaEsercizio } from '../../lib/esercizi/catalogo'
 import { Figura } from '../figure/Figura'
+import { TastoMalato } from '../oggi/Malato'
 import { TessereStella } from '../oggi/Stelle'
-import { IconaPasto } from '../scene/Icone'
+import { IconaMedicina, IconaPasto } from '../scene/Icone'
 import { Disegno, FONDO, momentoDi, type Scena } from '../scene/Scene'
 import { Bottone, classiBottone } from '../ui/Bottone'
 import { Card } from '../ui/Card'
@@ -45,7 +46,11 @@ export function Giornata({ x, d, oggi, impegni, onNuovo, onModifica }: { x: Gior
             {dataLunga(x.data)}
             {festa && ` · ${festa.nome}`}
           </p>
-          <h2 className="font-titolo text-[28px] leading-tight font-extrabold">{titolo}</h2>
+          <h2 className="flex items-center gap-2.5 font-titolo text-[28px] leading-tight font-extrabold">
+            {x.malato && <IconaMedicina className="h-9 shrink-0" />}
+            {titolo}
+          </h2>
+          {x.malato && <p className="mt-1 text-[15px] text-white/80">Non conta: resta fuori da tutti i conteggi.</p>}
           {x.fatto && (
             <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#178a62] px-3 py-1 text-[14px] font-semibold">
               <Check className="size-4" strokeWidth={3} aria-hidden="true" /> Fatto
@@ -90,7 +95,7 @@ export function Giornata({ x, d, oggi, impegni, onNuovo, onModifica }: { x: Gior
             })}
           </ul>
         )}
-        {conPasti.length > 0 && (
+        {!x.malato && conPasti.length > 0 && (
           <div>
             <h3 className="mb-2 text-[15px] font-bold">Cosa mangi</h3>
             <ul className="grid gap-2">
@@ -128,6 +133,7 @@ export function Giornata({ x, d, oggi, impegni, onNuovo, onModifica }: { x: Gior
           <Bottone onClick={onNuovo}>
             <Plus aria-hidden="true" /> Appuntamento
           </Bottone>
+          {x.data <= oggi && <TastoMalato data={x.data} malato={x.malato} passato={x.data < oggi} />}
         </div>
       </div>
     </Card>

@@ -5,7 +5,7 @@ import { useRef } from 'react'
 import { daGiorno, dataLunga, NOMI_GIORNI, type TipoGiorno } from '../../lib/allenamento/piano'
 import { festaDi } from '../../lib/diario/feste'
 import type { GiornoMese } from '../../lib/diario/mese'
-import { IconaGiorno } from '../scene/Icone'
+import { IconaGiorno, IconaMedicina } from '../scene/Icone'
 import { StellaOro } from '../scene/Stella'
 
 /** Il colore di ogni tipo di giorno: riempie la casella quando l'hai fatto. */
@@ -73,7 +73,9 @@ function Casella({ x, colonna, oggi, scelto, impegni, stelle, onScegli }: { x: G
       style={{ gridColumnStart: colonna, background: x.fatto ? `linear-gradient(160deg, ${a}, ${b})` : undefined }}
     >
       <span className={clsx('font-titolo text-[15px] leading-none font-bold tabular-nums', x.fatto ? 'text-white' : x.data === oggi ? 'text-acct' : passato && 'text-mut')}>{daGiorno(x.data).getDate()}</span>
-      {festa ? (
+      {x.malato ? (
+        <IconaMedicina className="h-7 sm:h-8" />
+      ) : festa ? (
         <span className="text-[22px] leading-none" aria-hidden="true">
           {festa.emoji}
         </span>

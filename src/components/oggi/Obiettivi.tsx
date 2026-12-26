@@ -2,9 +2,10 @@ import { cassetto } from '../../app/versione'
 import clsx from 'clsx'
 import { Check, Trophy } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { giorno } from '../../lib/allenamento/piano'
+import { eMalato, giorno } from '../../lib/allenamento/piano'
 import type { Dati } from '../../lib/coach/analisi'
 import { obiettiviDelGiorno, obiettiviDellaSettimana } from '../../lib/diario/obiettivi'
+import { GiornataMalato } from './Malato'
 import { FinestraPassi } from './Passi'
 import { Anello } from '../scene/Icone'
 import { Card } from '../ui/Card'
@@ -19,7 +20,8 @@ export function Obiettivi({ d }: { d: Dati }) {
   const lista = obiettiviDelGiorno(d, oggi)
   const sett = obiettiviDellaSettimana(d)
   const fatti = lista.filter((o) => o.fatto).length
-  const tutti = fatti === lista.length
+  const malato = eMalato(d.piano, oggi)
+  const tutti = !malato && fatti === lista.length
 
   // la festa una volta sola al giorno, quando l'ultimo obiettivo si completa
   useEffect(() => {
@@ -28,6 +30,7 @@ export function Obiettivi({ d }: { d: Dati }) {
     festeggia('Giornata perfetta! 🏆')
   }, [tutti, oggi])
 
+  if (malato) return <GiornataMalato data={oggi} oggi />
   return (
     <Card className={clsx('grid gap-3 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-x-8 sm:[&>:not(svg,ul)]:col-span-2', tutti && 'border-acc')}>
       <div className="flex items-center justify-between gap-3">

@@ -4,11 +4,12 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowLeftRight, Bike, CalendarDays, Check, ChevronRight, Flame, Moon, PersonStanding, Pill, TriangleAlert, Plus, Undo2, Utensils, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Bilanciere, IconaGiorno } from '../components/scene/Icone'
+import { Bilanciere, IconaGiorno, IconaMedicina } from '../components/scene/Icone'
 import { Disegno, momentoDi } from '../components/scene/Scene'
 import { Testata } from '../components/scene/Testata'
 import { FotoOFigura } from '../components/figure/Figura'
 import { CheckIn } from '../components/oggi/CheckIn'
+import { GiornataMalato, TastoMalato } from '../components/oggi/Malato'
 import { Obiettivi } from '../components/oggi/Obiettivi'
 import { leggiAppuntamenti, prossimi } from '../lib/diario/calendario'
 import { festaDi } from '../lib/diario/feste'
@@ -29,6 +30,7 @@ import {
   conAggiunta,
   conCambio,
   daGiorno,
+  eMalato,
   dataLunga,
   fonteDelGiorno,
   giorno,
@@ -88,6 +90,7 @@ export default function Oggi() {
   }, [])
   const impegni = useLiveQuery(async () => prossimi(await leggiAppuntamenti(), oggi, 2), [oggi])
   const caricato = useLiveQuery(async () => ({ b: await db.benessere.get(oggi) }), [oggi])
+  const malato = !!dati && eMalato(dati.d.piano, oggi)
   const ora = new Date().getHours()
   const saluto = ora < 12 ? 'Buongiorno' : ora < 18 ? 'Buon pomeriggio' : 'Buonasera'
 
@@ -133,8 +136,10 @@ export default function Oggi() {
             </ul>
           </Card>
         )}
+        {malato && dati && <Obiettivi d={dati.d} />}
         {caricato && <CheckIn key={caricato.b ? 'salvato' : 'nuovo'} data={oggi} attuale={caricato.b} />}
-        <Card>
+        {dati && !malato && <TastoMalato data={oggi} malato={false} className="justify-self-start" />}
+        {!malato && <Card>
           <div className="mb-3 flex items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-lg font-bold">
               <Pill className="size-5 text-acct" aria-hidden="true" /> Integratori di oggi
@@ -144,16 +149,16 @@ export default function Oggi() {
             </Link>
           </div>
           <ListaIntegratori data={oggi} compatta />
-        </Card>
-        <Card>
+        </Card>}
+        {!malato && <Card>
           <h2 className="mb-3 flex items-center gap-2 text-lg font-bold">
             <Utensils className="size-5 text-acct" aria-hidden="true" /> Piano alimentare di oggi
           </h2>
           <ListaPasti data={oggi} compatta />
-        </Card>
+        </Card>}
         <Stelle data={oggi} />
 
-        {dati && <Obiettivi d={dati.d} />}
+        {dati && !malato && <Obiettivi d={dati.d} />}
 
         {dati && (
           <div role="group" aria-label="Giorni della settimana" className="grid grid-cols-7 gap-1.5 pt-1 pb-2">
@@ -176,7 +181,7 @@ export default function Oggi() {
                   {festa && <span className="absolute -top-2 -right-1 text-base leading-none" aria-hidden="true">{festa.emoji}</span>}
                   <span className={data === oggi ? 'font-bold text-acct' : 'text-mut'}>{data === oggi ? 'oggi' : NOMI_GIORNI[i].slice(0, 3)}</span>
                   <b className="font-titolo text-lg leading-none">{daGiorno(data).getDate()}</b>
-                  <IconaGiorno tipo={g.tipo} viva={data === oggi} className="mt-1 h-5" />
+                  {eMalato(dati.d.piano, data) ? <IconaMedicina className="mt-1 h-5" /> : <IconaGiorno tipo={g.tipo} viva={data === oggi} className="mt-1 h-5" />}
                   {f.fatto && g.tipo !== 'riposo' && (
                     <span className="absolute -bottom-1.5 grid size-4.5 place-items-center rounded-full bg-[var(--g-costanza)] text-white ring-2 ring-bg" aria-hidden="true">
                       <Check className="size-3" strokeWidth={4} />
@@ -202,6 +207,15 @@ function Giorno({ data, g, piano, settimana }: { data: string; g: GiornoPiano; p
   const pausa = pausaDi(piano, data)
   const festa = festaDi(data)
   const spostato = fonte !== giornoSettimana(daGiorno(data))
+  if (eMalato(piano, data))
+    return (
+      <section aria-labelledby="titolo-giorno" className="min-w-0">
+        <h2 id="titolo-giorno" className={clsx('text-2xl font-bold', data === giorno() ? 'sr-only' : 'mb-3')}>
+          {titolo}: {g.nome}
+        </h2>
+        {data !== giorno() && <GiornataMalato data={data} />}
+      </section>
+    )
   return (
     <section aria-labelledby="titolo-giorno" className="min-w-0">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
@@ -394,7 +408,7 @@ function Annulla({ piano }: { piano: Piano }) {
 /** Scambio con un tocco: «oggi faccio quello di sabato». L'altro giorno prende quello di oggi. */
 function ScambioVeloce({ data, piano, settimana }: { data: string; piano: Piano; settimana: string[] }) {
   const qui = giornoDelPiano(piano, data)
-  const altri = settimana.filter((d) => d !== data && (giornoDelPiano(piano, d).tipo !== qui.tipo || giornoDelPiano(piano, d).nome !== qui.nome))
+  const altri = settimana.filter((d) => d !== data && !eMalato(piano, d) && (giornoDelPiano(piano, d).tipo !== qui.tipo || giornoDelPiano(piano, d).nome !== qui.nome))
   if (!altri.length) return null
   return (
     <div className="-mt-1 mb-3 min-w-0">
@@ -447,7 +461,7 @@ function CambiaGiorno({ data, piano, settimana, onChiudi }: { data: string; pian
       <h3 className="mb-2 font-semibold">Scambia con un altro giorno</h3>
       <ul className="grid grid-cols-1 gap-2">
         {settimana
-          .filter((d) => d !== data)
+          .filter((d) => d !== data && !eMalato(piano, d))
           .map((d) => {
             const g = giornoDelPiano(piano, d)
             return (

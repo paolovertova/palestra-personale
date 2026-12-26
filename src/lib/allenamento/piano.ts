@@ -40,6 +40,8 @@ export interface Piano {
   aggiunte?: Record<string, Aggiunta[]>
   /** Il nome della pausa nei giorni messi a riposo per un motivo (es. «Pausa festività»): data → nome. */
   pause?: Record<string, string>
+  /** I giorni in cui stavi male: non contano da nessuna parte. */
+  malato?: string[]
   /** La settimana tipo di prima: vale ancora per guardare i giorni prima di «al». */
   prima?: { al: string; giorni: GiornoPiano[] }
   /** Un allenamento di riserva per una data (es. palestra chiusa): vale quando è attivo. */
@@ -56,8 +58,14 @@ const GIORNO_RIPOSO: GiornoPiano = {
   esercizi: [],
 }
 
+export const GIORNO_MALATO = 'Giorno di malattia'
+/** Quel giorno stavi male? Allora non conta: né allenamento, né passi, né cibo, né integratori. */
+export const eMalato = (piano: Piano, data: string): boolean => piano.malato?.includes(data) ?? false
+export const conMalato = (piano: Piano, data: string, si: boolean): Piano => ({ ...piano, malato: [...(piano.malato ?? []).filter((x) => x !== data), ...(si ? [data] : [])] })
+export const segnaMalato = async (data: string, si: boolean) => salvaPiano(conMalato(await leggiPiano(), data, si))
+
 /** Quale giorno del piano si fa in una data (7 = riposo), tenendo conto dei cambi. */
-export const fonteDelGiorno = (piano: Piano, data: string): number => piano.cambi?.[data] ?? giornoSettimana(daGiorno(data))
+export const fonteDelGiorno = (piano: Piano, data: string): number => (eMalato(piano, data) ? RIPOSO : (piano.cambi?.[data] ?? giornoSettimana(daGiorno(data))))
 
 /** Il piano che varrà in una data: dopo il cambio di fase è già quello nuovo (serve a guardare avanti). */
 export const pianoDel = (p: Piano, data: string): Piano => (p.prossimo && data >= p.prossimo.dal ? { ...p, giorni: p.prossimo.giorni } : p)
@@ -66,7 +74,7 @@ export const pianoDel = (p: Piano, data: string): Piano => (p.prossimo && data >
 export const giorniDi = (piano: Piano, data: string): GiornoPiano[] => (piano.prima && data < piano.prima.al ? piano.prima.giorni : piano.giorni)
 
 /** Il nome della pausa di una data (es. «Pausa festività»), solo se quel giorno è ancora a riposo. */
-export const pausaDi = (piano: Piano, data: string): string | undefined => (fonteDelGiorno(piano, data) === RIPOSO ? piano.pause?.[data] : undefined)
+export const pausaDi = (piano: Piano, data: string): string | undefined => (eMalato(piano, data) ? GIORNO_MALATO : fonteDelGiorno(piano, data) === RIPOSO ? piano.pause?.[data] : undefined)
 
 /** L'allenamento di una data: quello del suo giorno della settimana, o quello scelto al suo posto. */
 export function giornoDelPiano(piano: Piano, data: string): GiornoPiano {

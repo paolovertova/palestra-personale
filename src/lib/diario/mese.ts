@@ -1,6 +1,6 @@
 import type { Dati } from '../coach/analisi'
 import { fattoIl } from '../coach/analisi'
-import { giorno, giornoDelPiano, giornoSettimana, pausaDi, pianoDel, type GiornoPiano, type TipoGiorno } from '../allenamento/piano'
+import { eMalato, giorno, giornoDelPiano, giornoSettimana, pausaDi, pianoDel, type GiornoPiano, type TipoGiorno } from '../allenamento/piano'
 import { serieLavoro } from '../allenamento/calcoli'
 
 export interface GiornoMese {
@@ -10,6 +10,8 @@ export interface GiornoMese {
   tipo: TipoGiorno
   fatto: boolean
   pausa?: string
+  /** Stavi male: il giorno non conta. */
+  malato: boolean
   gara: boolean
 }
 
@@ -29,7 +31,7 @@ export function giornoMese(d: Dati, data: string): GiornoMese {
   const mobilita = d.mobilita.some((m) => m.data === data)
   const veri = { palestra, corsa, mobilita, riposo: false }
   const altro: TipoGiorno | undefined = palestra ? 'palestra' : corsa ? 'corsa' : mobilita ? 'mobilita' : undefined
-  return { data, g, tipo: veri[g.tipo] ? g.tipo : fatto && altro ? altro : g.tipo, fatto, pausa: pausaDi(piano, data), gara: g.tipo === 'corsa' && g.corsa?.tipo === 'gara' }
+  return { data, g, tipo: veri[g.tipo] ? g.tipo : fatto && altro ? altro : g.tipo, fatto, pausa: pausaDi(piano, data), malato: eMalato(piano, data), gara: g.tipo === 'corsa' && g.corsa?.tipo === 'gara' }
 }
 
 /** Il giorno del primo allenamento segnato (o oggi, se non ce ne sono ancora). */

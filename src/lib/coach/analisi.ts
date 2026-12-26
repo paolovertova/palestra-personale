@@ -2,7 +2,7 @@ import type { IdPasto } from '../diario/diario'
 import type { PianoCibo } from '../diario/pianoCibo'
 import type { Benessere, Corsa, Misure, Seduta } from '../../db/db'
 import { kgMassimo, record, serieLavoro, volumeSeduta } from '../allenamento/calcoli'
-import { daGiorno, giorno, giornoDelPiano, giornoSettimana, lunediDi, NOMI_GIORNI, numero, piuGiorni, type Piano, type VocePiano } from '../allenamento/piano'
+import { daGiorno, eMalato, giorno, giornoDelPiano, giornoSettimana, lunediDi, NOMI_GIORNI, numero, piuGiorni, type Piano, type VocePiano } from '../allenamento/piano'
 import { formatoRitmo, ritmo } from '../corsa/corsa'
 import { trovaEsercizio } from '../esercizi/catalogo'
 import type { Integratore, Pasti } from '../diario/diario'
@@ -51,6 +51,11 @@ export function serieDiGiorni(d: Dati): number {
   const primo = [...d.sedute.map((s) => s.data), ...d.corse.map((c) => c.data), ...d.mobilita.map((m) => m.data)].sort()[0]
   if (!primo) return 0
   while (giorno(x) >= primo) {
+    // i giorni di malattia non contano: né in più né in meno
+    if (eMalato(d.piano, giorno(x))) {
+      x = piuGiorni(x, -1)
+      continue
+    }
     const f = fattoIl(d, giorno(x))
     if (f.previsto && !f.fatto) break
     n++
