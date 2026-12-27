@@ -67,7 +67,7 @@ export function calcolaGrafico(d: Dati, id: string): Grafico | null {
     case 'integratori': {
       const lista = d.integratori ?? []
       if (!lista.length) return null
-      const giorni = Array.from({ length: 7 }, (_, i) => giorno(piuGiorni(d.oggi, -i))).filter((g) => !eMalato(d.piano, g))
+      const giorni = Array.from({ length: 7 }, (_, i) => giorno(piuGiorni(d.oggi, -i))).filter((g) => !eMalato(d.piano, g) || d.presi?.[g]?.length)
       return {
         titolo: GRAFICI.integratori,
         tipo: 'barre',

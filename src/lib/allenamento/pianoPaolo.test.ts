@@ -8,7 +8,7 @@ import { GIORNI_PAOLO, togliCorsaDoppia } from './pianoPaolo'
 import { applicaSostituzioni } from './sostituzioni'
 
 const tipi = (p: Piano) => ['21', '22', '23', '24', '25', '26', '27', '28', '29', '30', '31'].map((d) => giornoDelPiano(pianoDel(p, `2026-12-${d}`), `2026-12-${d}`).tipo)
-const GIUSTI = ['palestra', 'riposo', 'corsa', 'riposo', 'riposo', 'corsa', 'palestra', 'corsa', 'palestra', 'riposo', 'corsa']
+const GIUSTI = ['palestra', 'riposo', 'corsa', 'riposo', 'riposo', 'corsa', 'palestra', 'mobilita', 'palestra', 'riposo', 'corsa']
 const vuota = async () => {
   for (const t of db.tables) await t.clear()
 }
@@ -41,6 +41,7 @@ describe('app vuota (appena rimessa nella Home)', () => {
       else await db.meta.delete('piano')
       await applicaSostituzioni()
       expect(tipi(await leggiPiano())).toEqual(GIUSTI)
+      expect(giornoDelPiano(await leggiPiano(), '2026-12-27').esercizi[0].esercizio).toBe('trazioni-zavorrate')
     }
   })
 

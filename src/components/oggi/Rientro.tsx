@@ -18,7 +18,7 @@ export function Rientro({ data, corsa = false }: { data: string; corsa?: boolean
       </svg>
       <div className="min-w-0 flex-1 basis-48">
         <h3 className="text-lg font-bold">Rientro leggero</h3>
-        <p className="mt-0.5 text-[15px] text-mut">{corsa ? 'Dopo la malattia si riparte piano: corsa più corta e tranquilla.' : 'Dopo la malattia si riparte piano: un po’ meno peso e una serie in meno.'} Poi torni ai numeri di prima. Se non stai ancora bene, riposa.</p>
+        <p className="mt-0.5 text-[15px] text-mut">{corsa ? 'Si riparte piano: corsa più corta e tranquilla.' : 'Si riparte piano: un po’ meno peso e una serie in meno.'} Poi torni ai numeri di prima. Se non stai ancora bene, riposa.</p>
       </div>
       <Bottone piccolo onClick={() => void saltaRientro(data)}>
         Sto bene, fai come sempre

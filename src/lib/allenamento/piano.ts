@@ -40,7 +40,11 @@ export interface Piano {
   aggiunte?: Record<string, Aggiunta[]>
   /** Il nome della pausa nei giorni messi a riposo per un motivo (es. «Pausa festività»): data → nome. */
   pause?: Record<string, string>
-  /** I giorni in cui stavi male: non contano da nessuna parte. */
+  /** Una data con un allenamento tutto suo (es. una camminata al posto della corsa): un cambio di giorno lo toglie. */
+  speciali?: Record<string, GiornoPiano>
+  /** I lunedì delle settimane leggere: palestra e corse come nel rientro. */
+  leggere?: string[]
+  /** I giorni in cui stavi male: allenamento, cibo e integratori non fatti non pesano. */
   malato?: string[]
   /** La settimana tipo di prima: vale ancora per guardare i giorni prima di «al». */
   prima?: { al: string; giorni: GiornoPiano[] }
@@ -59,7 +63,7 @@ const GIORNO_RIPOSO: GiornoPiano = {
 }
 
 export const GIORNO_MALATO = 'Giorno di malattia'
-/** Quel giorno stavi male? Allora non conta: né allenamento, né cibo, né integratori. */
+/** Quel giorno stavi male? Allora quello che non hai fatto non pesa; cibo e integratori, se li hai rispettati, contano. */
 export const eMalato = (piano: Piano, data: string): boolean => piano.malato?.includes(data) ?? false
 export const conMalato = (piano: Piano, data: string, si: boolean): Piano => ({ ...piano, malato: [...(piano.malato ?? []).filter((x) => x !== data), ...(si ? [data] : [])] })
 export const segnaMalato = async (data: string, si: boolean) => salvaPiano(conMalato(await leggiPiano(), data, si))
@@ -80,7 +84,7 @@ export const pausaDi = (piano: Piano, data: string): string | undefined => (eMal
 export function giornoDelPiano(piano: Piano, data: string): GiornoPiano {
   const f = fonteDelGiorno(piano, data)
   const pausa = pausaDi(piano, data)
-  const g = f === RIPOSO ? (pausa ? { ...GIORNO_RIPOSO, nome: pausa } : GIORNO_RIPOSO) : giorniDi(piano, data)[f]
+  const g = f === RIPOSO ? (pausa ? { ...GIORNO_RIPOSO, nome: pausa } : GIORNO_RIPOSO) : ((piano.cambi?.[data] === undefined && piano.speciali?.[data]) || giorniDi(piano, data)[f])
   const riserva = piano.alternative?.[data]
   if (riserva?.attiva && g.tipo === 'palestra') return { ...g, nome: riserva.nome, esercizi: riserva.esercizi }
   const extra = piano.aggiunte?.[data]
@@ -117,7 +121,8 @@ export function conCambio(piano: Piano, cambi: Record<string, number | null>): P
     if (f === null || f === undefined || d < limite || f === giornoSettimana(daGiorno(d))) continue
     tutti[d] = f
   }
-  return { ...piano, cambi: tutti }
+  const speciali = Object.fromEntries(Object.entries(piano.speciali ?? {}).filter(([d]) => !(d in cambi)))
+  return { ...piano, cambi: tutti, ...(piano.speciali ? { speciali } : {}) }
 }
 
 /** Scambia gli allenamenti di due date (es. palestra di giovedì ↔ corsa di venerdì). */

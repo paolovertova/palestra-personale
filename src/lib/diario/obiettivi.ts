@@ -46,13 +46,16 @@ export function obiettiviDellaSettimana(d: Dati): { allenamenti: { fatti: number
   const previsti = giorni.filter((x) => giornoDelPiano(d.piano, x).tipo !== 'riposo').length
   // conta i giorni in cui hai fatto qualcosa, anche se non era quello del piano
   const fatti = giorni.filter((x) => x <= oggi && fattoIl(d, x).fatto).length
-  const passati = giorni.filter((x) => x <= oggi && !eMalato(d.piano, x))
   const tot = (d.integratori ?? []).length
+  const passati = giorni.filter((x) => x <= oggi)
+  // un giorno di malattia conta solo se l'hai rispettato tutto: se no non pesa
+  const vale = (x: string, completo: boolean) => completo || !eMalato(d.piano, x)
+  const interi = (x: string) => integratoriCompleti(d, x).presi >= tot
   return {
     allenamenti: { fatti: Math.min(fatti, previsti), previsti },
-    integratori: { giorni: tot ? passati.filter((x) => integratoriCompleti(d, x).presi >= tot).length : 0, passati: passati.length },
+    integratori: { giorni: tot ? passati.filter(interi).length : 0, passati: passati.filter((x) => vale(x, tot > 0 && interi(x))).length },
     cibo: (() => {
-      const conPiano = passati.map((x) => pianoRispettato(d.pianoCibo, d.ciboFatti, x)).filter((x) => x !== null)
+      const conPiano = passati.map((x) => ({ x, r: pianoRispettato(d.pianoCibo, d.ciboFatti, x) })).flatMap(({ x, r }) => (r && vale(x, r.fatti >= r.totale) ? [r] : []))
       return { giorni: conPiano.filter((x) => x.fatti >= x.totale).length, passati: conPiano.length }
     })(),
   }

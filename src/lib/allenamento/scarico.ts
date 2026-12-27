@@ -35,9 +35,11 @@ export async function leggiAlleggerito(data: string): Promise<boolean | 'scarico
 const GIORNI_RIENTRO = 10
 /**
  * Il rientro: dopo un giorno di malattia il primo allenamento è leggero, dopo tre o più di fila i primi due.
+ * Nelle settimane leggere (`piano.leggere`) lo sono tutti.
  * `allenati`: i giorni con un allenamento fatto. `saltati`: i giorni in cui hai scelto i carichi di sempre.
  */
-export function inRientro(data: string, piano: Pick<Piano, 'malato'>, allenati: string[], saltati: string[] = []): boolean {
+export function inRientro(data: string, piano: Pick<Piano, 'malato' | 'leggere'>, allenati: string[], saltati: string[] = []): boolean {
+  if (piano.leggere?.includes(lunediDellaData(data)) && !saltati.includes(data)) return true
   const ultimo = (piano.malato ?? []).filter((x) => x < data).sort().pop()
   if (!ultimo || saltati.includes(data) || data > giorno(piuGiorni(daGiorno(ultimo), GIORNI_RIENTRO))) return false
   const primaAncora = (n: number) => eMalato(piano as Piano, giorno(piuGiorni(daGiorno(ultimo), -n)))
@@ -50,7 +52,7 @@ export const saltaRientro = async (data: string) => scriviMeta('rientro-saltati'
 /** Perché un giorno è più leggero del solito: lo scarico, il rientro dalla malattia, o niente. */
 export type Leggero = (data: string) => false | 'scarico' | 'rientro'
 export const leggeroIl =
-  (piano: Pick<Piano, 'malato'>, allenati: string[], scarichiSaltati: string[] = [], rientriSaltati: string[] = []): Leggero =>
+  (piano: Pick<Piano, 'malato' | 'leggere'>, allenati: string[], scarichiSaltati: string[] = [], rientriSaltati: string[] = []): Leggero =>
   (data) => (inScarico(data, scarichiSaltati) ? 'scarico' : inRientro(data, piano, allenati, rientriSaltati) && 'rientro')
 export async function leggiLeggeri(): Promise<Leggero> {
   const [piano, sedute, corse, scarichi, rientri] = await Promise.all([leggiPiano(), db.sedute.toArray(), db.corse.toArray(), leggiScarichiSaltati(), leggiRientriSaltati()])

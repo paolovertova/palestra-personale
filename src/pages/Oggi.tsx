@@ -182,7 +182,7 @@ export default function Oggi() {
         )}
         {caricato && <CheckIn key={caricato.b ? 'salvato' : 'nuovo'} data={oggi} attuale={caricato.b} />}
         {dati && !malato && <TastoMalato data={oggi} malato={false} className="justify-self-start" />}
-        {dati && !malato && (
+        {dati && (
           <Piega titolo="Integratori di oggi" icona={<Pill className="size-5 text-acct" aria-hidden="true" />} stato={integratori.totale ? (integratoriFatti ? 'Tutti presi' : `${integratori.presi} di ${integratori.totale}`) : ''} fatto={integratoriFatti}>
             <ListaIntegratori data={oggi} compatta />
             <Link to="/integratori" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-acct">
@@ -190,7 +190,7 @@ export default function Oggi() {
             </Link>
           </Piega>
         )}
-        {dati && !malato && (
+        {dati && (
           <Piega titolo="Piano alimentare" icona={<Utensils className="size-5 text-acct" aria-hidden="true" />} stato={cibo ? (ciboFatto ? 'Rispettato' : `${cibo.fatti} di ${cibo.totale}`) : ''} fatto={ciboFatto}>
             <ListaPasti data={oggi} compatta />
           </Piega>
@@ -380,28 +380,28 @@ function AggiuntaDelGiorno({ data, piano }: { data: string; piano: Piano }) {
 /** Prima di ogni cambio di giorno si tiene da parte com'era, così un tocco sbagliato si annulla. */
 const CHIAVE_ANNULLA = cassetto('annulla-cambio-giorno')
 async function salvaConAnnulla(prima: Piano, dopo: Piano) {
-  localStorage.setItem(CHIAVE_ANNULLA, JSON.stringify({ quando: giorno(), cambi: prima.cambi ?? {} }))
+  localStorage.setItem(CHIAVE_ANNULLA, JSON.stringify({ quando: giorno(), cambi: prima.cambi ?? {}, speciali: prima.speciali }))
   await salvaPiano(dopo)
 }
 
 /** «Annulla l'ultimo cambio»: rimette i giorni com'erano prima dell'ultimo tocco (vale per la giornata). */
 function Annulla({ piano }: { piano: Piano }) {
   const [, aggiorna] = useState(0)
-  let salvato: { quando: string; cambi: Record<string, number> } | null = null
+  let salvato: { quando: string; cambi: Record<string, number>; speciali?: Piano['speciali'] } | null = null
   try {
     salvato = JSON.parse(localStorage.getItem(CHIAVE_ANNULLA) ?? 'null')
   } catch {
     salvato = null
   }
-  if (!salvato || salvato.quando !== giorno() || JSON.stringify(salvato.cambi) === JSON.stringify(piano.cambi ?? {})) return null
-  const cambi = salvato.cambi
+  if (!salvato || salvato.quando !== giorno() || (JSON.stringify(salvato.cambi) === JSON.stringify(piano.cambi ?? {}) && JSON.stringify(salvato.speciali ?? {}) === JSON.stringify(piano.speciali ?? {}))) return null
+  const { cambi, speciali } = salvato
   return (
     <button
       type="button"
       onClick={() => {
         localStorage.removeItem(CHIAVE_ANNULLA)
         aggiorna((n) => n + 1)
-        void salvaPiano({ ...piano, cambi })
+        void salvaPiano({ ...piano, cambi, ...(speciali ? { speciali } : {}) })
       }}
       className="-mt-1 mb-3 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-s1 px-3 text-sm font-semibold text-acct hover:bg-s2"
     >
@@ -454,6 +454,7 @@ function ScambioVeloce({ data, piano, settimana }: { data: string; piano: Piano;
 /** Cambiare un giorno solo per questa volta: scambiarlo con un altro della settimana, o scegliere cosa fare. */
 function CambiaGiorno({ data, piano, settimana, onChiudi }: { data: string; piano: Piano; settimana: string[]; onChiudi: () => void }) {
   const fonte = fonteDelGiorno(piano, data)
+  const speciale = !!piano.speciali?.[data]
   const salva = async (p: Piano) => {
     await salvaConAnnulla(piano, p)
     onChiudi()
@@ -490,7 +491,7 @@ function CambiaGiorno({ data, piano, settimana, onChiudi }: { data: string; pian
           },
         ].map(({ g, i }) => (
           <li key={i}>
-            <button type="button" aria-pressed={fonte === i} className={clsx(riga, fonte === i && 'ring-2 ring-acc')} onClick={() => void salva(conCambio(piano, { [data]: i }))}>
+            <button type="button" aria-pressed={fonte === i && !speciale} className={clsx(riga, fonte === i && !speciale && 'ring-2 ring-acc')} onClick={() => void salva(conCambio(piano, { [data]: i }))}>
               <span className={clsx('size-2.5 shrink-0 rounded-full', COLORE_TIPO[g.tipo])} aria-hidden="true" />
               <span className="min-w-0 flex-1 truncate">{g.nome}</span>
               {i !== RIPOSO && <span className="shrink-0 text-sm text-mut">del {NOMI_GIORNI[i].toLowerCase()}</span>}
@@ -722,7 +723,7 @@ function GiornoCorsa({ data, g }: { data: string; g: GiornoPiano }) {
               <>
                 <p className="text-[13px] text-mut">Ripetute · {numero(info.scarico ? info.adatta.km : g.corsa.km)} km in tutto</p>
                 <p className="font-titolo text-lg font-bold">{g.corsa.testo}</p>
-                {info.scarico && <p className="mt-1 text-[15px] text-mut">{info.scarico === 'rientro' ? 'Rientro dopo la malattia' : 'Settimana di scarico'}: fai solo metà delle ripetute, senza tirare.</p>}
+                {info.scarico && <p className="mt-1 text-[15px] text-mut">{info.scarico === 'rientro' ? 'Rientro leggero' : 'Settimana di scarico'}: fai solo metà delle ripetute, senza tirare.</p>}
               </>
             ) : (
               <>

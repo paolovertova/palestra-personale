@@ -50,7 +50,7 @@ export function Giornata({ x, d, oggi, impegni, onNuovo, onModifica }: { x: Gior
             {x.malato && <IconaMedicina className="h-9 shrink-0" />}
             {titolo}
           </h2>
-          {x.malato && <p className="mt-1 text-[15px] text-white/80">Non conta: resta fuori da tutti i conteggi.</p>}
+          {x.malato && <p className="mt-1 text-[15px] text-white/80">Quello che non hai fatto non pesa.</p>}
           {x.fatto && (
             <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#178a62] px-3 py-1 text-[14px] font-semibold">
               <Check className="size-4" strokeWidth={3} aria-hidden="true" /> Fatto
@@ -95,7 +95,7 @@ export function Giornata({ x, d, oggi, impegni, onNuovo, onModifica }: { x: Gior
             })}
           </ul>
         )}
-        {!x.malato && conPasti.length > 0 && (
+        {conPasti.length > 0 && (
           <div>
             <h3 className="mb-2 text-[15px] font-bold">Cosa mangi</h3>
             <ul className="grid gap-2">

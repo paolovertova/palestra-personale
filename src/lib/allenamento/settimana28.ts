@@ -79,3 +79,16 @@ export function domenicaZavorrati(p: Piano): Piano {
   if (p.prossimo?.dal === DAL_28) return { ...p, giorni: metti(p.giorni) }
   return p.prima?.al === DAL_28 ? { ...p, prima: { ...p.prima, giorni: metti(p.prima.giorni) } } : p
 }
+
+/**
+ * La prima settimana dal 28 dicembre si fa leggera (deciso con Paolo il 27): lunedì camminata e mobilità al posto della corsa,
+ * giovedì 2 km lenti al posto delle ripetute, palestra e corsa lunga alleggerite. Le corse piene partono il 4 gennaio.
+ * I giorni che hai già spostato a mano restano come li hai messi.
+ */
+export function conInizioLeggero(p: Piano): Piano {
+  const speciali: Record<string, GiornoPiano> = {
+    '2026-12-28': { tipo: 'mobilita', nome: 'Camminata di 20-30 minuti e mobilità', esercizi: [] },
+    '2026-12-31': { tipo: 'corsa', nome: 'Corsa facile', esercizi: [], corsa: { tipo: 'facile', km: 2, dal: DAL_28, testo: `Al posto delle ripetute, solo se ti senti bene: se no, una camminata. ${LENTA}` } },
+  }
+  return { ...p, leggere: [...(p.leggere ?? []).filter((x) => x !== DAL_28), DAL_28], speciali: { ...speciali, ...p.speciali } }
+}

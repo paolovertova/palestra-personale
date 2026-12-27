@@ -97,7 +97,7 @@ export function profiloTesto(d: Dati, nome: string, eta?: number): string {
   }
   r.push(...pianoCiboTesto(d.pianoCibo ?? null, giorno(d.oggi)))
   const rispetto = Array.from({ length: 7 }, (_, i) => giorno(piuGiorni(d.oggi, -i)))
-    .filter((g) => !eMalato(d.piano, g))
+    .filter((g) => !eMalato(d.piano, g) || d.ciboFatti?.[g]?.length)
     .map((g) => [g, pianoRispettato(d.pianoCibo, d.ciboFatti, g)] as const)
     .filter(([, x]) => x)
   if (rispetto.length) {
@@ -106,7 +106,7 @@ export function profiloTesto(d: Dati, nome: string, eta?: number): string {
   }
   if (d.integratori?.length) {
     r.push('Integratori che prende:')
-    const giorni = Array.from({ length: 7 }, (_, i) => giorno(piuGiorni(d.oggi, -i))).filter((g) => !eMalato(d.piano, g))
+    const giorni = Array.from({ length: 7 }, (_, i) => giorno(piuGiorni(d.oggi, -i))).filter((g) => !eMalato(d.piano, g) || d.presi?.[g]?.length)
     for (const x of d.integratori) {
       const n = giorni.filter((g) => d.presi?.[g]?.includes(x.id)).length
       r.push(`- ${x.nome}, ${x.quando.toLowerCase()}: preso ${n} giorni su ${giorni.length}${d.presi?.[giorno(d.oggi)]?.includes(x.id) ? ' (oggi sì)' : ' (oggi non ancora)'}.`)

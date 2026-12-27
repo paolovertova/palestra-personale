@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fattoIl, serieDiGiorni, type Dati } from '../coach/analisi'
 import { obiettiviDelGiorno, obiettiviDellaSettimana } from '../diario/obiettivi'
 import { conCambio, conMalato, giornoDelPiano, scambia, type GiornoPiano, type Piano } from './piano'
+import { conInizioLeggero } from './settimana28'
 import { inRientro } from './scarico'
 import { pausaNatale } from './sostituzioni'
 
@@ -44,6 +45,9 @@ describe('giorno di malattia', () => {
     const dopo = obiettiviDellaSettimana(d(malato))
     expect(dopo.allenamenti.previsti).toBe(prima.allenamenti.previsti - 1)
     expect(dopo.integratori.passati).toBe(prima.integratori.passati - 1)
+    // se li hai presi lo stesso, il giorno conta
+    const presi = obiettiviDellaSettimana({ ...d(malato), presi: { '2026-12-25': ['x'], '2026-12-26': ['x'] } })
+    expect(presi.integratori).toEqual({ giorni: prima.integratori.giorni + 1, passati: prima.integratori.passati })
     expect(giornoDelPiano(conMalato(malato, '2026-12-26', false), '2026-12-26').nome).toBe('A')
   })
 })
@@ -61,5 +65,20 @@ describe('rientro dalla malattia', () => {
     const p = { malato: ['2026-12-24', '2026-12-25', '2026-12-26'] }
     expect(inRientro('2026-12-29', p, ['2026-12-27'])).toBe(true)
     expect(inRientro('2026-12-30', p, ['2026-12-27', '2026-12-29'])).toBe(false)
+  })
+})
+
+describe('inizio leggero dal 28 dicembre', () => {
+  const p = conInizioLeggero(piano)
+  it('lunedì camminata, giovedì corsa facile, tutta la settimana leggera e poi normale', () => {
+    expect(giornoDelPiano(p, '2026-12-28').tipo).toBe('mobilita')
+    expect(giornoDelPiano(p, '2026-12-31').corsa).toMatchObject({ tipo: 'facile', km: 2 })
+    expect(giornoDelPiano(p, '2027-01-04').nome).toBe('A')
+    expect(['2026-12-29', '2027-01-02', '2027-01-04'].map((x) => inRientro(x, p, ['2026-12-28']))).toEqual([true, true, false])
+    expect(inRientro('2026-12-29', p, [], ['2026-12-29'])).toBe(false)
+  })
+  it('un cambio di giorno toglie quello speciale', () => {
+    expect(giornoDelPiano(conCambio(p, { '2026-12-28': 0 }), '2026-12-28').nome).toBe('A')
+    expect(giornoDelPiano(conCambio(p, { '2026-12-28': 2 }), '2026-12-28').nome).toBe('Corsa facile')
   })
 })

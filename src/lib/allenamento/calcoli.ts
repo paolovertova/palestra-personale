@@ -92,7 +92,7 @@ export function consiglioCarico(e: Esercizio, voce: VocePiano, storico: Seduta[]
   if (ultima?.sensazione) c = secondoTe(e, voce, c, ultima.sensazione, unita)
   if (leggera && c.kg > 0) {
     const kg = arrotonda(c.kg * 0.85)
-    return { kg, rip: c.rip, tipo: 'leggera', testo: leggera === 'scarico' ? `Settimana di scarico: ${fmt(kg)} kg e una serie in meno. Recuperi, e la prossima settimana riparti dai tuoi carichi.` : leggera === 'rientro' ? `Rientro dopo la malattia: ${fmt(kg)} kg e una serie in meno. Poi torni ai tuoi carichi.` : `Oggi sei ${ROSA ? 'stanca' : 'stanco'}: allenamento leggero a ${fmt(kg)} kg, una serie in meno. Conta più esserci che spingere.` }
+    return { kg, rip: c.rip, tipo: 'leggera', testo: leggera === 'scarico' ? `Settimana di scarico: ${fmt(kg)} kg e una serie in meno. Recuperi, e la prossima settimana riparti dai tuoi carichi.` : leggera === 'rientro' ? `Rientro leggero: ${fmt(kg)} kg e una serie in meno. Poi torni ai tuoi carichi.` : `Oggi sei ${ROSA ? 'stanca' : 'stanco'}: allenamento leggero a ${fmt(kg)} kg, una serie in meno. Conta più esserci che spingere.` }
   }
   return c
 }

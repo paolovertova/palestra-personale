@@ -36,7 +36,7 @@ export function kmDiOggi(tipo: TipoCorsa, data: string, corse: Corsa[], dalPiano
   const leggera = scarico(data)
   if (leggera && tipo !== 'gara') {
     const pieni = kmDiOggi(tipo, data, corse.filter((c) => !scarico(c.data)), dalPiano, null, dal).km
-    return { km: Math.max(MINIMO, quarto(pieni * 0.7)), perche: leggera === 'rientro' ? 'Rientro dopo la malattia: più corta e tranquilla.' : 'Settimana di scarico: più corta, per recuperare.' }
+    return { km: Math.max(MINIMO, quarto(pieni * 0.7)), perche: leggera === 'rientro' ? 'Rientro leggero: più corta e tranquilla.' : 'Settimana di scarico: più corta, per recuperare.' }
   }
   const stesse = corse.filter((c) => !scarico(c.data) && c.data >= dal && c.data < data && (c.tipo === tipo || (![tipo, c.tipo].includes('lunga') && ![tipo, c.tipo].includes('ripetute')))).sort((a, b) => b.data.localeCompare(a.data))
   const ultima = stesse[0]
