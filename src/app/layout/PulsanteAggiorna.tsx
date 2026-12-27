@@ -17,7 +17,7 @@ export function PulsanteAggiorna({ conTesto = false }: { conTesto?: boolean }) {
       title="Aggiorna l’app"
       aria-label="Aggiorna l’app all’ultima versione"
       className={clsx(
-        'flex min-h-11 items-center justify-center gap-3 rounded-xl text-mut hover:bg-s2 hover:text-ink disabled:opacity-70',
+        'flex min-h-11 items-center justify-center gap-3 rounded-xl text-ink/85 hover:bg-s2 hover:text-ink disabled:opacity-70',
         conTesto ? 'px-3 py-2.5 font-medium xl:justify-start' : 'size-11',
       )}
     >

@@ -15,7 +15,7 @@ export function classiBottone(variante: Variante = 'normale', piccolo = false) {
     'transition-[transform,background-color,filter] duration-150 active:scale-[.97] disabled:opacity-45 disabled:pointer-events-none',
     '[&_svg]:size-[18px] [&_svg]:shrink-0',
     piccolo ? 'min-h-9 px-3 text-sm' : 'min-h-11 px-[18px] text-[15px]',
-    variante === 'primario' && 'bg-acc text-acc-ink hover:brightness-105',
+    variante === 'primario' && 'bottone-vivo bg-acc text-acc-ink hover:brightness-105',
     variante === 'normale' && 'border border-line bg-s2 text-ink hover:bg-s3',
     variante === 'trasparente' && 'text-ink hover:bg-s2',
   )

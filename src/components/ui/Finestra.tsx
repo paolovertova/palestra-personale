@@ -40,8 +40,9 @@ export function Finestra({ titolo, onChiudi, children }: { titolo: string; onChi
         role="dialog"
         aria-modal="true"
         aria-label={titolo}
-        className="foglio max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl border border-line bg-s1 p-5 pb-[max(20px,env(safe-area-inset-bottom))] shadow-card sm:max-w-xl sm:rounded-3xl"
+        className="foglio max-h-[92dvh] w-full overflow-y-auto finestra-cielo rounded-t-[30px] border bg-s1 p-5 pb-[max(20px,env(safe-area-inset-bottom))] shadow-card sm:max-w-xl sm:rounded-3xl"
       >
+        <span aria-hidden="true" className="mx-auto -mt-2 mb-3 block h-1.5 w-11 rounded-full bg-ink/20 sm:hidden" />
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="text-[22px] font-bold">{titolo}</h2>
           <button type="button" aria-label="Chiudi" onClick={onChiudi} className="grid size-11 place-items-center rounded-xl text-mut hover:bg-s2 hover:text-ink">

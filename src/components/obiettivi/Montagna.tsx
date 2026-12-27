@@ -31,14 +31,14 @@ const STELLE: [number, number, number][] = [[30, 40, 1.1], [62, 92, 0.8], [88, 2
 const ABETI: [number, number, number][] = [[14, 446, 1.15], [34, 458, 0.9], [66, 466, 1.1], [292, 440, 0.8], [314, 446, 1.15], [338, 438, 0.95], [358, 450, 1.3], [382, 440, 1], [272, 456, 1], [98, 470, 0.8]]
 
 /** La montagna della corsa: si sale dai primi 5 km fino alla mezza maratona. Notte e alba anche col tema chiaro. */
-export function Montagna({ km, mini = false }: { km: number; mini?: boolean }) {
+export function Montagna({ km }: { km: number }) {
   const id = useId().replace(/:/g, '')
   const q = quotaSentiero(km)
   const [mx, my] = puntoA(q)
   const fatto = CURVA.slice(0, (q <= 0 ? 0 : indiceA(q)) + 1)
   const u = (n: string) => `url(#${id}${n})`
   return (
-    <svg viewBox={mini ? '0 52 390 390' : '0 0 390 480'} className="block h-auto w-full" role="img" aria-label={`La salita della corsa: sei a ${km.toLocaleString('it-IT')} km, le bandiere sono a 5, 10 e 21 km`}>
+    <svg viewBox="0 0 390 480" className="block h-auto w-full" role="img" aria-label={`La salita della corsa: sei a ${km.toLocaleString('it-IT')} km, le bandiere sono a 5, 10 e 21 km`}>
       <defs>
         <linearGradient id={`${id}cielo`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#0a1030" />
@@ -119,7 +119,7 @@ export function Montagna({ km, mini = false }: { km: number; mini?: boolean }) {
             <ellipse cx={x} cy={y + 1} rx="6" ry="2.4" fill="#0a1030" opacity=".5" />
             <path d={`M${x},${y} V${y - 34}`} stroke="#f4f5ff" strokeWidth="2.2" strokeLinecap="round" />
             <path d={`M${x},${y - 34} q8,-4 13,0 t12,0 v13 q-6,4 -12,0 t-13,0Z`} fill={presa ? '#ffb070' : '#f4f5ff'} className="bandiera" style={{ transformOrigin: `${x}px ${y - 28}px` }} />
-            {!mini && <g transform={`translate(${destra ? lx : lx - 78},${y - 38})`}>
+            <g transform={`translate(${destra ? lx : lx - 78},${y - 38})`}>
               <rect width="78" height="36" rx="11" fill="#0a1030" fillOpacity=".72" />
               <text x="11" y="15.5" fontSize="13.5" fontWeight="800" fill="#fff" fontFamily="var(--font-titolo)">
                 {t.nome}
@@ -127,7 +127,7 @@ export function Montagna({ km, mini = false }: { km: number; mini?: boolean }) {
               <text x="11" y="28.5" fontSize="10" fill="#d5d9f5">
                 {presa ? 'fatto ✓' : t.entro}
               </text>
-            </g>}
+            </g>
           </g>
         )
       })}

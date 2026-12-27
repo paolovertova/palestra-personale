@@ -63,7 +63,7 @@ import { fattoIl, serieDiGiorni } from '../lib/coach/analisi'
 import { caricaDati, leggiMobilita } from '../lib/coach/dati'
 import { formatoRitmo, NOMI_CORSA, ritmo } from '../lib/corsa/corsa'
 import { leggiAlleggerito, leggiLeggeri, senzaLeggeri } from '../lib/allenamento/scarico'
-import { Invito } from '../components/obiettivi/Invito'
+import { InvitoMontagna } from '../components/obiettivi/InvitoMontagna'
 import { Stelle } from '../components/oggi/Stelle'
 import { Benvenuto } from '../components/oggi/Benvenuto'
 import { Scarico } from '../components/oggi/Scarico'
@@ -184,6 +184,7 @@ export default function Oggi() {
             </ul>
           </Card>
         )}
+        {!ROSA && dati && <InvitoMontagna d={dati.d} />}
         {caricato && <CheckIn key={caricato.b ? 'salvato' : 'nuovo'} data={oggi} attuale={caricato.b} />}
         <div className="flex flex-wrap gap-2">
           <TastoCamminata data={oggi} />
@@ -205,7 +206,6 @@ export default function Oggi() {
         <Stelle data={oggi} />
         {dati && !malato && <Obiettivi d={dati.d} />}
         {dati && <MieiProgressi d={dati.d} />}
-        {!ROSA && dati && <Invito d={dati.d} />}
         <Scarico data={scelto} />
       </div>
     </>

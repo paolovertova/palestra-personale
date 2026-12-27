@@ -28,8 +28,8 @@ export default function Obiettivi2027() {
   const prossima = TAPPE.find((t) => s.km < t.km)
   return (
     <>
-      <Link to="/" className="mb-3 inline-flex min-h-11 items-center gap-1 font-semibold text-acct">
-        <ChevronLeft className="size-5" aria-hidden="true" /> Oggi
+      <Link to="/montagna" className="mb-3 inline-flex min-h-11 items-center gap-1 font-semibold text-acct">
+        <ChevronLeft className="size-5" aria-hidden="true" /> La tua montagna
       </Link>
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,440px)_minmax(0,1fr)]">
         <section className="relative -mx-1 overflow-hidden rounded-[28px] shadow-card lg:sticky lg:top-6 lg:mx-0">

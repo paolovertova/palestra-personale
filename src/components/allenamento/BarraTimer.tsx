@@ -18,7 +18,7 @@ export function BarraTimer() {
     <div
       role="timer"
       aria-live="off"
-      className="fixed inset-x-3 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 mx-auto max-w-xl overflow-hidden rounded-2xl bg-ink text-bg shadow-card lg:bottom-5"
+      className="fixed inset-x-3 bottom-[calc(82px+env(safe-area-inset-bottom))] z-30 mx-auto max-w-xl overflow-hidden rounded-2xl bg-ink text-bg shadow-card lg:bottom-5"
     >
       <span className="absolute inset-y-0 left-0 bg-acc/25 transition-[width] duration-200" style={{ width: `${quota * 100}%` }} aria-hidden="true" />
       <div className="relative flex items-center gap-3 px-4 py-2.5">

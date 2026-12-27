@@ -1,13 +1,13 @@
 import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Award, Flame, Ruler, Volume2 } from 'lucide-react'
+import { Ruler, Volume2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { CartolinaSettimana } from '../components/cartolina/Cartolina'
 import { Andamento } from '../components/grafici/Andamento'
 import { Colonne } from '../components/grafici/Colonne'
 import { GraficoLinea } from '../components/grafici/Linea'
-import { Medaglione } from '../components/scene/Icone'
+import { Anello, Fiamma, IconaGiorno, Medaglione } from '../components/scene/Icone'
 import { Conta } from '../components/ui/Conta'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
@@ -64,10 +64,10 @@ export default function Progressi() {
         }
       />
       <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Numero titolo="Giorni di fila" valore={String(serie)} icona={<Flame className="size-5 text-corsa" aria-hidden="true" />} />
-        <Numero titolo="Piano della settimana" valore={`${ora.fatti}/${ora.previsti}`} />
-        <Numero titolo="Km questa settimana" valore={numero(ora.km)} confronto={ora.km - prima.km} unita="km" />
-        <Numero titolo="Medaglie" valore={`${med.filter((m) => m.presa).length}/${med.length}`} icona={<Award className="size-5 text-acct" aria-hidden="true" />} />
+        <Numero titolo="Giorni di fila" valore={String(serie)} icona={<Fiamma spenta={!serie} className="size-11" />} />
+        <Numero titolo="Piano della settimana" valore={`${ora.fatti}/${ora.previsti}`} icona={<Anello fatti={Array.from({ length: Math.max(1, ora.previsti) }, (_, i) => i < ora.fatti)} className="size-11 [&_text]:hidden" />} />
+        <Numero titolo="Km questa settimana" valore={numero(ora.km)} confronto={ora.km - prima.km} unita="km" icona={<IconaGiorno tipo="corsa" className="size-11" />} />
+        <Numero titolo="Medaglie" valore={`${med.filter((m) => m.presa).length}/${med.length}`} icona={<Medaglione presa={med.some((m) => m.presa)} i={0} testo="" className="h-12 w-11" />} />
       </div>
       <div className="-mx-4 mb-4 overflow-x-auto px-4 [scrollbar-width:none] [&>div]:flex-nowrap [&_button]:shrink-0">
         <Segmentato
@@ -229,11 +229,11 @@ export default function Progressi() {
 function Numero({ titolo, valore, icona, confronto, unita }: { titolo: string; valore: string; icona?: React.ReactNode; confronto?: number; unita?: string }) {
   return (
     <Card className="p-4">
-      <p className="flex items-center gap-1.5 text-[13px] text-mut">
+      <div className="flex items-center justify-between gap-2">
+        <p className="font-titolo text-[34px] leading-none font-extrabold tracking-tight tabular-nums"><Conta testo={valore} /></p>
         {icona}
-        {titolo}
-      </p>
-      <p className="mt-1 font-titolo text-3xl font-extrabold tabular-nums"><Conta testo={valore} /></p>
+      </div>
+      <p className="mt-2 text-[14px] leading-tight text-mut">{titolo}</p>
       {confronto !== undefined && confronto !== 0 && (
         <p className="text-[13px] text-mut">
           {confronto > 0 ? '+' : '−'}

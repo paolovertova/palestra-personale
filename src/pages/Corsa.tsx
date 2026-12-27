@@ -230,11 +230,23 @@ const Apri = ({ titolo, children }: { titolo: string; children: ReactNode }) => 
   </details>
 )
 
+/** Il paesaggio di una corsa senza foto: più il voto è alto, più il sole è su. */
+const CieloCorsa = ({ voto = 5 }: { voto?: number }) => (
+  <svg viewBox="0 0 390 144" preserveAspectRatio="xMaxYMid slice" className="absolute inset-0 size-full" aria-hidden="true">
+    <circle cx="236" cy={112 - voto * 8} r="46" fill="#ffd9a0" opacity=".16" />
+    <circle cx="236" cy={112 - voto * 8} r="25" fill="#ffe2b0" opacity=".9" />
+    <path d="M90,118 L150,66 184,92 232,48 282,96 326,62 390,104 V144 H90Z" fill="#4a2358" opacity=".75" />
+    <path d="M40,132 L120,100 180,120 250,88 310,118 390,92 V144 H40Z" fill="#2c1440" />
+    <path d="M150,144 Q250,128 268,117 T300,106" fill="none" stroke="#ffc58a" strokeWidth="3" strokeLinecap="round" strokeDasharray="1 7" opacity=".8" />
+  </svg>
+)
+
 /** Una corsa fatta: la tua foto (o il cielo del suo voto) a tutta scheda, coi numeri sopra. */
 function CartaCorsa({ c, foto, onApri }: { c: TCorsa; foto?: string; onApri: () => void }) {
   return (
     <li>
       <button type="button" onClick={onApri} className="relative block h-36 w-full overflow-hidden rounded-3xl text-left shadow-card transition-transform active:scale-[.98]" style={{ background: `linear-gradient(120deg, #2a1440, #6b2f63 55%, ${c.voto ? coloreVoto(c.voto) : '#d9704a'})` }}>
+        {!foto && <CieloCorsa voto={c.voto} />}
         {foto && <img src={foto} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />}
         <span className="absolute inset-0" style={{ background: 'linear-gradient(75deg, rgb(12 8 26 / .82), rgb(12 8 26 / .3) 62%, rgb(12 8 26 / .05))' }} />
         <span className="absolute inset-0 flex items-end gap-3 p-4" style={{ color: '#fff' }}>

@@ -92,7 +92,7 @@ export function AlbumUscite() {
 }
 
 /** Una foto in grande, con una riga per scrivere dov'eri. */
-function Guarda({ id, onChiudi }: { id: string; onChiudi: () => void }) {
+export function Guarda({ id, onChiudi }: { id: string; onChiudi: () => void }) {
   const r = useLiveQuery(async () => (await tutti()).find((x) => x.foto.id === id), [id])
   if (!r) return null
   return (

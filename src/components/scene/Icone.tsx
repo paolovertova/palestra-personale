@@ -322,3 +322,20 @@ export function Medaglione({ presa, i, testo, className }: { presa: boolean; i: 
     </svg>
   )
 }
+
+/** La fiamma dei giorni di fila: grigia finché non ne hai uno. */
+export function Fiamma({ spenta = false, className }: { spenta?: boolean; className?: string }) {
+  const id = useId().replace(/:/g, '')
+  return (
+    <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={spenta ? 'var(--s3)' : '#ffb13d'} />
+          <stop offset="1" stopColor={spenta ? 'var(--s2)' : '#ff4f3a'} />
+        </linearGradient>
+      </defs>
+      <path d="M25,3 C27,12 39,17 39,30 A15,15 0 0 1 9,30 C9,23 13,19 15,13 C18,15 19,18 19,21 C23,17 25,11 25,3Z" fill={`url(#${id})`} />
+      <path d="M25,20 C26,26 32,28 32,35 A8,8 0 0 1 16,35 C16,30 19,29 20,26 C22,27 22,29 22,30 C24,28 25,24 25,20Z" fill={spenta ? 'var(--s3)' : '#ffe08a'} className={spenta ? undefined : 'impulso-lieve'} />
+    </svg>
+  )
+}

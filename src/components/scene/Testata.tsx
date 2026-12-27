@@ -6,8 +6,9 @@ import { Disegno, FONDO, type Momento, type Scena } from './Scene'
 export function Testata({ scena, titolo, sottotitolo, azioni, momento, mese, children }: { scena: Scena; titolo: string; sottotitolo?: string; azioni?: ReactNode; momento?: Momento; mese?: number; children?: ReactNode }) {
   const fondo = FONDO[scena]
   return (
-    <header className="sotto-scena relative -mx-[clamp(16px,3vw,40px)] -mt-5 mb-5 overflow-hidden rounded-b-[28px] text-white lg:mx-0 lg:mt-0 lg:rounded-[28px]" style={{ background: fondo }}>
-      <div className="relative aspect-[390/205] sm:absolute sm:inset-y-0 sm:right-0 sm:aspect-[390/230] sm:h-full overflow-hidden [mask-image:linear-gradient(0deg,transparent_1px,#000_44px)] sm:[mask-image:linear-gradient(90deg,transparent_1px,#000_34%)]">
+    <header className="sotto-scena relative -mx-[clamp(16px,3vw,40px)] -mt-[calc(20px+var(--barra))] mb-5 overflow-hidden rounded-b-[28px] text-white lg:mx-0 lg:mt-0 lg:rounded-[28px]" style={{ background: fondo }}>
+      <span aria-hidden="true" className="testata-velo absolute inset-x-0 top-0 z-1 h-[calc(var(--barra)+26px)] lg:hidden" />
+      <div className="relative aspect-[390/248] sm:absolute sm:inset-y-0 sm:right-0 sm:aspect-[390/230] sm:h-full overflow-hidden [mask-image:linear-gradient(0deg,transparent_1px,#000_44px)] sm:[mask-image:linear-gradient(90deg,transparent_1px,#000_34%)]">
         <Disegno scena={scena} momento={momento} mese={mese} className="parallasse block size-full" />
       </div>
       <div className="testata-testo relative flex flex-col justify-end gap-3 px-[clamp(16px,3vw,40px)] pt-1.5 pb-5 sm:min-h-[280px] sm:max-w-[60%] sm:p-8">

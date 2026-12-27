@@ -1,7 +1,7 @@
 import { cassetto, ROSA } from '../app/versione'
 import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { KeyRound, Send, Trash2, Volume2, VolumeX } from 'lucide-react'
+import { ClipboardList, Dumbbell, Footprints, KeyRound, Moon, PersonStanding, Pill, Scale, Send, Trash2, Volume2, VolumeX } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
@@ -22,6 +22,17 @@ const leggiChat = (): Messaggio[] => {
   } catch {
     return []
   }
+}
+
+/** Icona e colore di ogni domanda pronta. */
+const TINTE: Record<IdDomanda, [typeof Send, string]> = {
+  resoconto: [ClipboardList, '#5cc4ff'],
+  km: [Footprints, '#ff935c'],
+  peso: [Scale, '#b394ff'],
+  sonno: [Moon, '#ffd36a'],
+  integratori: [Pill, '#3fdcae'],
+  carichi: [Dumbbell, '#5c8bff'],
+  stretching: [PersonStanding, '#ff86b4'],
 }
 
 export default function Coach() {
@@ -127,7 +138,20 @@ export default function Coach() {
 
         <Card className="flex min-h-[50dvh] flex-col p-0!">
           <div className="flex-1 overflow-y-auto p-4" aria-live="polite">
-            {chat.length === 0 && <p className="py-6 text-center text-mut">Fai una domanda o tocca una di quelle pronte.</p>}
+            {chat.length === 0 && (
+              <div className="grid grid-cols-2 gap-2.5">
+                <p className="col-span-2 mb-1 font-titolo text-xl font-bold">Cosa vuoi sapere?</p>
+                {(Object.keys(DOMANDE) as IdDomanda[]).map((id) => {
+                  const [Icona, colore] = TINTE[id]
+                  return (
+                    <button key={id} type="button" disabled={attesa} onClick={() => void chiedi(DOMANDE[id], id)} className="grid min-h-26 content-between last:col-span-2 last:min-h-0 gap-3 rounded-2xl border border-white/10 p-3.5 text-left text-[15px] leading-snug font-semibold transition-transform active:scale-[.97]" style={{ background: `linear-gradient(150deg, color-mix(in srgb, ${colore} 34%, var(--s1)), color-mix(in srgb, ${colore} 9%, var(--s1)))` }}>
+                      <Icona className="size-6" style={{ color: colore }} aria-hidden="true" />
+                      {DOMANDE[id]}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
             <ul className="grid gap-3">
               {chat.map((m, i) => (
                 <li key={i} className={clsx('max-w-[88%] rounded-2xl px-4 py-2.5 text-[15px] whitespace-pre-line', m.da === 'io' ? 'justify-self-end bg-acc text-acc-ink' : 'justify-self-start bg-s2', m.grafici?.length && 'w-full max-w-full')}>
@@ -150,7 +174,7 @@ export default function Coach() {
             <div ref={fondo} />
           </div>
           <div className="border-t border-line p-3">
-            <div className="mb-2 flex gap-1.5 overflow-x-auto pb-1">
+            <div className={clsx('senza-barra mb-2 flex gap-1.5 overflow-x-auto pb-1', chat.length === 0 && 'hidden')}>
               {(Object.keys(DOMANDE) as IdDomanda[]).map((id) => (
                 <button key={id} type="button" disabled={attesa} onClick={() => void chiedi(DOMANDE[id], id)} className="min-h-10 shrink-0 rounded-full border border-line bg-s1 px-3.5 text-sm font-medium disabled:opacity-50">
                   {DOMANDE[id]}
