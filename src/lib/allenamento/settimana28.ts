@@ -93,8 +93,9 @@ export function conInizioLeggero(p: Piano): Piano {
   return { ...p, leggere: [...(p.leggere ?? []).filter((x) => x !== DAL_28), DAL_28], speciali: { ...speciali, ...p.speciali } }
 }
 
-/** Lunedì 28 torna normale (deciso con Paolo il 27 sera): la corsa facile del piano al posto della camminata. */
-export function conLunediNormale(p: Piano): Piano {
-  const speciali = Object.fromEntries(Object.entries(p.speciali ?? {}).filter(([d]) => d !== DAL_28))
-  return { ...p, speciali }
+/** Tutta la settimana dal 28 torna normale (deciso con Paolo il 27 sera): via camminata, corsa facile e carichi leggeri. */
+export const GIORNI_NORMALI = ['28', '29', '30', '31'].map((d) => `2026-12-${d}`).concat('2027-01-01', '2027-01-02', '2027-01-03')
+export function conSettimanaNormale(p: Piano): Piano {
+  const speciali = Object.fromEntries(Object.entries(p.speciali ?? {}).filter(([d]) => !GIORNI_NORMALI.includes(d)))
+  return { ...p, speciali, leggere: (p.leggere ?? []).filter((x) => x !== DAL_28) }
 }

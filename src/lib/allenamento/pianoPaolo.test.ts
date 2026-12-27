@@ -1,3 +1,4 @@
+import { inRientro, leggiRientriSaltati } from './scarico'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db, leggiMeta, scriviMeta } from '../../db/db'
 import { creaBackup, ripristinaBackup } from '../backup'
@@ -29,6 +30,9 @@ describe('app vuota (appena rimessa nella Home)', () => {
     expect(giornoDelPiano(p, '2026-12-27').esercizi[0].esercizio).toBe('trazioni-zavorrate')
     expect(giornoDelPiano(pianoDel(p, '2026-12-29'), '2026-12-29').esercizi.map((x) => x.esercizio)).toEqual(['trazioni', 'dip', 'leg', 'panca-manubri', 'goblet-squat', 'affondi', 'alzate-cavo', 'curl-martello'])
     expect(JSON.stringify(p)).not.toContain('"lat"')
+    // la settimana dal 28 è quella normale, con le ripetute il giovedì e niente di alleggerito
+    expect(giornoDelPiano(pianoDel(p, '2026-12-31'), '2026-12-31').corsa?.tipo).toBe('ripetute')
+    expect(inRientro('2026-12-29', { ...p, malato: ['2026-12-26', '2026-12-27'] }, [], await leggiRientriSaltati())).toBe(false)
   })
 
   it('si ripara anche se era già stata aperta con la versione di prima', async () => {
