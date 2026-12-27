@@ -13,7 +13,9 @@ import { rifCorsa } from '../../lib/diario/ricordi'
 import { leggiPianoCibo, pastiDelPiano } from '../../lib/diario/pianoCibo'
 import { trovaEsercizio } from '../../lib/esercizi/catalogo'
 import { Figura } from '../figure/Figura'
+import { ListaPasti } from '../cibo/ListaPasti'
 import { TastoCamminata } from '../oggi/Camminata'
+import { ListaIntegratori } from '../oggi/ListaIntegratori'
 import { TastoMalato } from '../oggi/Malato'
 import { FotoUscita } from '../oggi/Ricordi'
 import { TastoVoto } from '../oggi/VotoCorsa'
@@ -103,7 +105,19 @@ export function Giornata({ x, d, oggi, impegni, onNuovo, onModifica }: { x: Gior
             })}
           </ul>
         )}
-        {conPasti.length > 0 && (
+        {x.data < oggi && conPasti.length > 0 && (
+          <div>
+            <h3 className="mb-2 text-[15px] font-bold">Cosa hai mangiato</h3>
+            <ListaPasti data={x.data} compatta />
+          </div>
+        )}
+        {x.data < oggi && !!d.integratori?.length && (
+          <div>
+            <h3 className="mb-2 text-[15px] font-bold">Integratori presi</h3>
+            <ListaIntegratori data={x.data} compatta />
+          </div>
+        )}
+        {x.data >= oggi && conPasti.length > 0 && (
           <div>
             <h3 className="mb-2 text-[15px] font-bold">Cosa mangi</h3>
             <ul className="grid gap-2">
