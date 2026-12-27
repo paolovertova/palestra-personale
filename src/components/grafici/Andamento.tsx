@@ -1,16 +1,15 @@
 import { ROSA } from '../../app/versione'
-import { ChevronRight, TrendingDown, TrendingUp } from 'lucide-react'
-import { useLiveQuery } from 'dexie-react-hooks'
+import { TrendingDown, TrendingUp } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { Dati } from '../../lib/coach/analisi'
-import { leggiCorrezioni, type Correzioni } from '../../lib/obiettivi/anno'
+import type { Correzioni } from '../../lib/obiettivi/anno'
 import { classiBottone } from '../ui/Bottone'
 import { Card } from '../ui/Card'
 import { Segmentato } from '../ui/Segmentato'
 import { GraficoArea } from './Area'
 import { ComeStai } from './ComeStai'
-import { serieAndamento, type IdSerie, type Serie } from './serie'
+import { serieAndamento, type Serie } from './serie'
 
 /** I grafici che dicono se stai migliorando: distanza, ritmo di corsa, zavorra, peso. */
 export function Andamento({ d, correzioni }: { d: Dati; correzioni: Correzioni }) {
@@ -38,28 +37,6 @@ export function Andamento({ d, correzioni }: { d: Dati; correzioni: Correzioni }
       />}
       <Riquadro s={s.peso} />
     </div>
-  )
-}
-
-/** In Oggi: gli stessi grafici, uno alla volta. */
-export function MieiProgressi({ d }: { d: Dati }) {
-  const [quale, setQuale] = useState<IdSerie>('distanza')
-  const c = useLiveQuery(leggiCorrezioni, [])
-  if (!c) return null
-  const s = serieAndamento(d, c)
-  return (
-    <Card>
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="text-lg font-bold">I tuoi progressi</h2>
-        <Link to="/progressi" className="inline-flex min-h-11 items-center gap-0.5 text-sm font-semibold text-acct">
-          Vedi tutto <ChevronRight className="size-4" aria-hidden="true" />
-        </Link>
-      </div>
-      <div className="-mx-5 mb-4 overflow-x-auto px-5 [scrollbar-width:none] [&>div]:flex-nowrap [&_button]:shrink-0 [&_button]:px-2! sm:[&_button]:px-4!">
-        <Segmentato etichetta="Cosa guardare" valore={quale} onCambia={setQuale} opzioni={Object.values(s).filter((x) => !ROSA || !x.id.endsWith('-kg')).map((x) => ({ valore: x.id, etichetta: x.breve }))} />
-      </div>
-      <Contenuto key={quale} s={s[quale]} />
-    </Card>
   )
 }
 

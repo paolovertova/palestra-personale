@@ -25,10 +25,11 @@ export function Finestra({ titolo, onChiudi, children }: { titolo: string; onChi
       }
     }
     document.addEventListener('keydown', tasto)
+    const scorre = document.body.style.overflow // se è aperta sopra un'altra finestra, sotto resta fermo
     document.body.style.overflow = 'hidden'
     return () => {
       document.removeEventListener('keydown', tasto)
-      document.body.style.overflow = ''
+      document.body.style.overflow = scorre
       prima?.focus?.()
     }
   }, [onChiudi])

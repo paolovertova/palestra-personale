@@ -1,5 +1,6 @@
 import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { Scarico } from '../components/oggi/Scarico'
 import { Ruler, Volume2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -89,6 +90,9 @@ export default function Progressi() {
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div className="lg:col-span-2">
             <CartolinaSettimana d={d} />
+          </div>
+          <div className="lg:col-span-2">
+            <Scarico data={giorno()} />
           </div>
           <Card>
             <div className="flex items-center justify-between gap-2">

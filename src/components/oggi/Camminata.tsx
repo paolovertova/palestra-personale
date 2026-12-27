@@ -20,7 +20,7 @@ export function TastoCamminata({ data }: { data: string }) {
     <>
       <Bottone onClick={() => setApri(true)}>
         <IconaCamminata className="h-5! w-6!" />
-        {km ? `Camminata: ${numero(km)} km` : 'Segna una camminata'}
+        {km ? `Camminata: ${numero(km)} km` : 'Camminata'}
       </Bottone>
       {!!km && <FotoUscita rif={rifCamminata(data)} data={data} />}
       {apri && <Scrivi data={data} km={km} onChiudi={() => setApri(false)} />}

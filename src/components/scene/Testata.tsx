@@ -3,7 +3,7 @@ import { Conta } from '../ui/Conta'
 import { Disegno, FONDO, type Momento, type Scena } from './Scene'
 
 /** L'apertura di ogni sezione: il suo paesaggio a tutta larghezza, col titolo sopra. */
-export function Testata({ scena, titolo, sottotitolo, azioni, momento, mese, children }: { scena: Scena; titolo: string; sottotitolo?: string; azioni?: ReactNode; momento?: Momento; mese?: number; children?: ReactNode }) {
+export function Testata({ scena, titolo, sottotitolo, azioni, momento, mese, children }: { scena: Scena; titolo: string; sottotitolo?: ReactNode; azioni?: ReactNode; momento?: Momento; mese?: number; children?: ReactNode }) {
   const fondo = FONDO[scena]
   return (
     <header className="sotto-scena relative -mx-[clamp(16px,3vw,40px)] -mt-[calc(20px+var(--barra))] mb-5 overflow-hidden rounded-b-[28px] text-white lg:mx-0 lg:mt-0 lg:rounded-[28px]" style={{ background: fondo }}>

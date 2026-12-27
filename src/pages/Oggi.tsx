@@ -1,36 +1,28 @@
 import { cassetto, ROSA } from '../app/versione'
 import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowLeftRight, Bike, CalendarDays, Check, ChevronRight, Flame, Moon, PersonStanding, Pill, Play, TriangleAlert, Plus, Undo2, Utensils, X } from 'lucide-react'
+import { ArrowLeftRight, Bike, CalendarDays, Check, ChevronRight, Moon, PersonStanding, Play, TriangleAlert, Plus, Undo2, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Bilanciere, IconaGiorno, IconaMedicina } from '../components/scene/Icone'
+import { Bilanciere, Fiamma, IconaGiorno, IconaMedicina } from '../components/scene/Icone'
 import { Disegno, momentoDi } from '../components/scene/Scene'
 import { Testata } from '../components/scene/Testata'
 import { FotoOFigura } from '../components/figure/Figura'
-import { CheckIn } from '../components/oggi/CheckIn'
 import { TastoCamminata } from '../components/oggi/Camminata'
 import { TastoVoto } from '../components/oggi/VotoCorsa'
 import { FotoUscita } from '../components/oggi/Ricordi'
 import { rifCorsa } from '../lib/diario/ricordi'
 import { GiornataMalato, TastoMalato } from '../components/oggi/Malato'
-import { Obiettivi } from '../components/oggi/Obiettivi'
 import { leggiAppuntamenti, prossimi } from '../lib/diario/calendario'
 import { festaDi } from '../lib/diario/feste'
 import { fraseDelGiorno } from '../lib/diario/frasi'
 import { RigaAppuntamento } from '../components/calendario/RigaAppuntamento'
 import { PannelloBackup } from '../components/cloud/PannelloBackup'
-import { MieiProgressi } from '../components/grafici/Andamento'
-import { ListaIntegratori } from '../components/oggi/ListaIntegratori'
-import { ListaPasti } from '../components/cibo/ListaPasti'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Finestra } from '../components/ui/Finestra'
 import { Card } from '../components/ui/Card'
-import { Piega } from '../components/ui/Piega'
 import { CartolinaPronta } from '../components/cartolina/Cartolina'
 import { Rientro } from '../components/oggi/Rientro'
-import { integratoriCompleti } from '../lib/diario/obiettivi'
-import { pianoRispettato } from '../lib/diario/pianoCibo'
 import { scoppio } from '../components/ui/Festa'
 import { db } from '../db/db'
 import { consiglioCarico, serieLavoro } from '../lib/allenamento/calcoli'
@@ -62,9 +54,9 @@ import {
 import { fattoIl, serieDiGiorni } from '../lib/coach/analisi'
 import { caricaDati, leggiMobilita } from '../lib/coach/dati'
 import { formatoRitmo, NOMI_CORSA, ritmo } from '../lib/corsa/corsa'
-import { leggiAlleggerito, leggiLeggeri, senzaLeggeri } from '../lib/allenamento/scarico'
+import { CICLO, leggiAlleggerito, leggiLeggeri, senzaLeggeri, settimanaCiclo } from '../lib/allenamento/scarico'
 import { InvitoMontagna } from '../components/obiettivi/InvitoMontagna'
-import { Stelle } from '../components/oggi/Stelle'
+import { LaGiornata } from '../components/oggi/LaGiornata'
 import { Benvenuto } from '../components/oggi/Benvenuto'
 import { Scarico } from '../components/oggi/Scarico'
 import { kmDiOggi, leggiKmScelti, MINIMO, PASSO, salvaKmScelti } from '../lib/corsa/adattiva'
@@ -99,25 +91,25 @@ export default function Oggi() {
     }
   }, [])
   const impegni = useLiveQuery(async () => prossimi(await leggiAppuntamenti(), oggi, 2), [oggi])
-  const caricato = useLiveQuery(async () => ({ b: await db.benessere.get(oggi) }), [oggi])
   const malato = !!dati && eMalato(dati.d.piano, oggi)
-  const integratori = dati ? integratoriCompleti(dati.d, oggi) : { presi: 0, totale: 0 }
-  const integratoriFatti = integratori.totale > 0 && integratori.presi >= integratori.totale
-  const cibo = dati ? pianoRispettato(dati.d.pianoCibo, dati.d.ciboFatti, oggi) : null
-  const ciboFatto = !!cibo && cibo.fatti >= cibo.totale
   const ora = new Date().getHours()
   const saluto = ora < 12 ? 'Buongiorno' : ora < 18 ? 'Buon pomeriggio' : 'Buonasera'
 
   return (
     <>
-      <Testata scena="cielo" momento={momentoDi(ora)} mese={new Date().getMonth()} titolo={`${saluto}${nome || !ROSA ? `, ${nome || 'atleta'}` : ''}`} sottotitolo={maiuscola(dataLunga(oggi))}>
-        <p className="max-w-xl text-[16px] font-medium">«{fraseDelGiorno(oggi)}»</p>
-        {!!dati?.serie && (
-          <p className="inline-flex min-h-10 items-center gap-2 self-start rounded-full bg-white/12 px-3.5 font-semibold">
-            <Flame className="size-5 fill-[#ff8a4c] text-[#ffb070]" aria-hidden="true" />
-            {dati.serie} {dati.serie === 1 ? 'giorno' : 'giorni'} di fila
-          </p>
-        )}
+      <Testata scena="cielo" momento={momentoDi(ora)} mese={new Date().getMonth()} titolo={`${saluto}${nome || !ROSA ? `, ${nome || 'atleta'}` : ''}`} sottotitolo={
+          <span className="flex flex-wrap items-center gap-x-3">
+            {maiuscola(dataLunga(oggi))}
+            {!!dati?.serie && (
+              <span className="inline-flex items-center gap-1 font-semibold">
+                <Fiamma className="size-5" />
+                {dati.serie} {dati.serie === 1 ? 'giorno' : 'giorni'} di fila
+              </span>
+            )}
+          </span>
+        }
+      >
+        <p className="max-w-xl text-[15px] leading-snug font-medium">«{fraseDelGiorno(oggi)}»</p>
       </Testata>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
@@ -132,7 +124,7 @@ export default function Oggi() {
           </Card>
         )}
         {dati && <CartolinaPronta d={dati.d} />}
-        {malato && dati && <Obiettivi d={dati.d} />}
+        {malato && <GiornataMalato data={oggi} oggi />}
         {dati && (
           <div role="group" aria-label="Giorni della settimana" className="grid grid-cols-7 gap-1.5 pt-1 pb-2">
             {settimana.map((data, i) => {
@@ -184,29 +176,19 @@ export default function Oggi() {
             </ul>
           </Card>
         )}
-        {!ROSA && dati && <InvitoMontagna d={dati.d} />}
-        {caricato && <CheckIn key={caricato.b ? 'salvato' : 'nuovo'} data={oggi} attuale={caricato.b} />}
-        <div className="flex flex-wrap gap-2">
+        {dati && <LaGiornata
+          d={dati.d}
+          onAllenamento={() => {
+            setScelto(oggi)
+            document.getElementById('titolo-giorno')?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+          }}
+        />}
+        <div className="flex flex-wrap gap-2 [&>button]:flex-1">
           <TastoCamminata data={oggi} />
           {dati && !malato && <TastoMalato data={oggi} malato={false} />}
         </div>
-        {dati && (
-          <Piega titolo="Integratori di oggi" icona={<Pill className="size-5 text-acct" aria-hidden="true" />} stato={integratori.totale ? (integratoriFatti ? 'Tutti presi' : `${integratori.presi} di ${integratori.totale}`) : ''} fatto={integratoriFatti}>
-            <ListaIntegratori data={oggi} compatta />
-            <Link to="/integratori" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-acct">
-              Tutti gli integratori
-            </Link>
-          </Piega>
-        )}
-        {dati && (
-          <Piega titolo="Piano alimentare" icona={<Utensils className="size-5 text-acct" aria-hidden="true" />} stato={cibo ? (ciboFatto ? 'Rispettato' : `${cibo.fatti} di ${cibo.totale}`) : ''} fatto={ciboFatto}>
-            <ListaPasti data={oggi} compatta />
-          </Piega>
-        )}
-        <Stelle data={oggi} />
-        {dati && !malato && <Obiettivi d={dati.d} />}
-        {dati && <MieiProgressi d={dati.d} />}
-        <Scarico data={scelto} />
+        {!ROSA && dati && <InvitoMontagna d={dati.d} />}
+        {settimanaCiclo(scelto) === CICLO && <Scarico data={scelto} />}
       </div>
     </>
   )
@@ -270,7 +252,6 @@ function Giorno({ data, g, piano, settimana }: { data: string; g: GiornoPiano; p
           </div>
         </Card>
       )}
-      <ScambioVeloce data={data} piano={piano} settimana={settimana} />
     </section>
   )
 }
@@ -417,47 +398,6 @@ function Annulla({ piano }: { piano: Piano }) {
   )
 }
 
-/** Scambio con un tocco: «oggi faccio quello di sabato». L'altro giorno prende quello di oggi. */
-function ScambioVeloce({ data, piano, settimana }: { data: string; piano: Piano; settimana: string[] }) {
-  const qui = giornoDelPiano(piano, data)
-  const altri = settimana.filter((d) => d !== data && !eMalato(piano, d) && (giornoDelPiano(piano, d).tipo !== qui.tipo || giornoDelPiano(piano, d).nome !== qui.nome))
-  if (!altri.length) return null
-  return (
-    <div className="mt-4 min-w-0">
-      <p className="mb-1.5 text-[13px] font-semibold text-mut">Scambia con un tocco:</p>
-      <div className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
-        {altri.map((d) => {
-          const g = giornoDelPiano(piano, d)
-          return (
-            <button
-              key={d}
-              type="button"
-              onClick={() => void salvaConAnnulla(piano, scambia(piano, data, d))}
-              aria-label={`Scambia con ${NOMI_GIORNI[giornoSettimana(daGiorno(d))]}: ${g.nome}`}
-              className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-s1 px-3 text-sm hover:bg-s2"
-            >
-              <span className={clsx('size-2 rounded-full', COLORE_TIPO[g.tipo])} aria-hidden="true" />
-              <b className="font-semibold">{NOMI_GIORNI[giornoSettimana(daGiorno(d))].slice(0, 3)}</b>
-              <span className="max-w-36 truncate text-mut">{g.nome}</span>
-            </button>
-          )
-        })}
-        {qui.tipo !== 'riposo' && (
-          <button
-            type="button"
-            onClick={() => void salvaConAnnulla(piano, conCambio(piano, { [data]: RIPOSO }))}
-            className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-s1 px-3 text-sm hover:bg-s2"
-          >
-            <span className="size-2 rounded-full bg-s3" aria-hidden="true" />
-            <b className="font-semibold">Salto</b>
-            <span className="text-mut">oggi riposo</span>
-          </button>
-        )}
-      </div>
-    </div>
-  )
-}
-
 /** Cambiare un giorno solo per questa volta: scambiarlo con un altro della settimana, o scegliere cosa fare. */
 function CambiaGiorno({ data, piano, settimana, onChiudi }: { data: string; piano: Piano; settimana: string[]; onChiudi: () => void }) {
   const fonte = fonteDelGiorno(piano, data)
@@ -572,7 +512,7 @@ function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
       )}
       {info.leggera === 'rientro' && <Rientro data={data} />}
       <Card className="overflow-hidden p-0!">
-        <Disegno scena="palestra" className="block aspect-[390/170] w-full sm:aspect-[390/110]" />
+        {!finito && <Disegno scena="palestra" className="block aspect-[390/145] w-full sm:aspect-[390/110]" />}
         <div className="p-5 pt-4">
           <div className="flex items-end justify-between gap-3">
             <p>
@@ -663,9 +603,8 @@ function Cyclette({ data }: { data: string }) {
     <Card className="flex items-center gap-3 py-4">
       <Bike className="size-6 shrink-0 text-corsa" aria-hidden="true" />
       <span className="min-w-0 flex-1">
-        <span className="block text-[13px] text-mut">Dopo i pesi · per il fiato</span>
+        <span className="block text-[13px] text-mut">Dopo i pesi, tranquilla</span>
         <span className="block font-semibold">Cyclette {minuti} min</span>
-        <span className="block text-[13px] text-mut">Tranquilla: devi riuscire a parlare. Ogni volta 1 minuto in più, fino a 20.</span>
       </span>
       <button
         type="button"
@@ -714,7 +653,7 @@ function GiornoCorsa({ data, g }: { data: string; g: GiornoPiano }) {
         </div>
       )}
       <Card className="overflow-hidden border-corsa/40 p-0!">
-        <Disegno scena="corsa" className="block aspect-[390/170] w-full" />
+        {!fatta && <Disegno scena="corsa" className="block aspect-[390/145] w-full" />}
         <div className="p-5">
         <div className="flex items-start gap-3">
           <div className="min-w-0">
@@ -747,8 +686,15 @@ function GiornoCorsa({ data, g }: { data: string; g: GiornoPiano }) {
                     </Bottone>
                   )}
                 </div>
-                <p className="mt-1 text-[15px] text-mut">{info.adatta.perche}</p>
-                <p className="mt-1 text-[15px] text-mut">{g.corsa?.testo ?? 'Ritmo in cui riesci a parlare: se hai il fiatone, rallenta.'}</p>
+                {!fatta && (
+                  <>
+                    <p className="mt-1 text-[15px] text-mut">{g.corsa?.testo ?? 'Ritmo in cui riesci a parlare: se hai il fiatone, rallenta.'}</p>
+                    <details className="text-[14px] text-mut">
+                      <summary className="inline-flex min-h-9 cursor-pointer items-center font-semibold text-acct">Perché questi km?</summary>
+                      <p>{info.adatta.perche}</p>
+                    </details>
+                  </>
+                )}
               </>
             )}
           </div>
@@ -768,18 +714,17 @@ function GiornoCorsa({ data, g }: { data: string; g: GiornoPiano }) {
         )}
         </div>
       </Card>
-      <div className="grid gap-3">
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-1 md:content-start">
         {[
-          { r: prima, quando: 'Prima di correre' },
-          { r: dopo, quando: 'Dopo la corsa' },
+          { r: prima, quando: 'Prima' },
+          { r: dopo, quando: 'Dopo' },
         ].map(({ r, quando }) => (
-          <Link key={r.id} to={`/mobilita/${r.id}`} className="flex items-center gap-3 rounded-2xl border border-line bg-s1 p-4 shadow-card">
-            <PersonStanding className="size-6 shrink-0 text-acct" aria-hidden="true" />
+          <Link key={r.id} to={`/mobilita/${r.id}`} className="flex min-h-14 items-center gap-2.5 rounded-2xl border border-line bg-s1 px-3 py-2 shadow-card">
+            {info.mob.includes(r.id) ? <Check className="size-6 shrink-0 text-acct" strokeWidth={3} aria-label="Fatto" /> : <PersonStanding className="size-6 shrink-0 text-acct" aria-hidden="true" />}
             <span className="min-w-0 flex-1">
               <span className="block text-[13px] text-mut">{quando}</span>
-              <span className="block font-semibold">{r.tipo === 'dinamico' ? 'Riscaldamento dinamico' : 'Stretching'}</span>
+              <span className="block text-[15px] leading-tight font-semibold">{r.tipo === 'dinamico' ? 'Riscaldamento' : 'Stretching'}</span>
             </span>
-            {info.mob.includes(r.id) ? <span className="text-sm font-semibold text-acct">Fatto ✓</span> : <ChevronRight className="size-5 text-mut" aria-hidden="true" />}
           </Link>
         ))}
       </div>

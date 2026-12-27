@@ -5,7 +5,6 @@ import { useState } from 'react'
 import { appuntamentiStella, attivitaDelGiorno, cambiaStella, conAttivita, EMOJI_STELLA, leggiAttivita, salvaAttivita, senzaAttivita, tutteLeStelle, type AttivitaStella } from '../../lib/diario/stelle'
 import { IconaStella, StellaOro } from '../scene/Stella'
 import { Bottone } from '../ui/Bottone'
-import { Card } from '../ui/Card'
 import { scoppioStella } from '../ui/Festa'
 import { Finestra } from '../ui/Finestra'
 
@@ -88,18 +87,5 @@ function LeTueAttivita({ lista, onChiudi }: { lista: AttivitaStella[]; onChiudi:
       </ul>
       <p className="mt-3 text-sm text-mut">Se ne togli una, le stelle già prese restano nel calendario.</p>
     </Finestra>
-  )
-}
-
-/** La card in Oggi. */
-export function Stelle({ data }: { data: string }) {
-  return (
-    <Card>
-      <h2 className="flex items-center gap-2 text-lg font-bold">
-        <StellaOro className="size-6" /> Stelle bonus
-      </h2>
-      <p className="mt-0.5 mb-3 text-[14px] text-mut">Solo se ti va.</p>
-      <TessereStella data={data} />
-    </Card>
   )
 }
