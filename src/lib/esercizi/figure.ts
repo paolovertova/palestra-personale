@@ -1,3 +1,5 @@
+import { corpoInDuePose, haCorpo } from './corpo'
+
 /**
  * Le figure degli esercizi: una persona stilizzata di lato, con l'attrezzo,
  * nella posizione di partenza (A) e in quella finale (B). I muscoli che lavorano
@@ -44,7 +46,6 @@ const Cr = (p: Punto, r: number, c: string) => `<circle cx="${p[0]}" cy="${p[1]}
 const manubrio = (w: Punto) => `<g transform="translate(${w[0]} ${w[1]})">${Rt(-10, -2, 20, 4, FOL, 2)}${Rt(-13, -7, 6, 14, MAC, 2)}${Rt(7, -7, 6, 14, MAC, 2)}</g>`
 const maniglia = (w: Punto) => Cr(w, 5, MAC)
 const disco = (w: Punto) => Cr(w, 15, MAC) + Cr(w, 4, FOL)
-const muro = (x: number) => Rt(x, 10, 10, 146, 'var(--fig-muro)', 2)
 const cavo = (da: Punto, a: Punto) => Cr(da, 5, MAC) + Ln(da, a, 2, MAC)
 
 /** Le posture si scrivono con meno ripetizioni: si parte da una base e si cambia solo il necessario. */
@@ -193,11 +194,6 @@ export const MODELLI: Record<string, Modello> = {
     A: { h: [106, 46], s: [104, 66], e: [106, 44], w: [108, 22], hp: [102, 110], k: [104, 134], a: [102, 150] },
     B: { h: [100, 46], s: [100, 66], e: [104, 44], w: [108, 22], hp: [100, 110], k: [126, 106], a: [150, 104], pd: 2, pdy: -10 },
   },
-  clamshell: {
-    attrezzo: (q) => (q.k2 ? Ln([q.k[0] - 6, q.k[1] + 2], [q.k2[0] - 6, q.k2[1]], 3, PAD) : ''),
-    A: { h: [36, 134], s: [56, 140], e: [44, 152], w: [30, 140], hp: [100, 142], k: [124, 140], a: [102, 146], k2: [126, 150], a2: [102, 153], pd: -10, pdy: 2 },
-    B: { h: [36, 134], s: [56, 140], e: [44, 152], w: [30, 140], hp: [100, 142], k: [120, 116], a: [102, 144], k2: [126, 150], a2: [102, 153], pd: -10, pdy: 2 },
-  },
   camminataLaterale: {
     attrezzo: (q) => (q.k2 ? Ln([q.k2[0], q.k2[1] + 6], [q.k[0], q.k[1] + 6], 3, PAD) : ''),
     A: { h: [100, 42], s: [100, 64], e: [112, 86], w: [116, 102], e2: [88, 86], w2: [84, 102], hp: [100, 108], k: [108, 130], a: [110, 154], k2: [92, 130], a2: [90, 154], pd: 8, pdy: 0 },
@@ -225,51 +221,6 @@ export const MODELLI: Record<string, Modello> = {
     A: { h: [97, 50], s: [96, 72], e: [110, 32], w: [80, 36], hp: [96, 118], k: [126, 118], a: [130, 154] },
     B: { h: [97, 50], s: [96, 72], e: [102, 44], w: [106, 16], hp: [96, 118], k: [126, 118], a: [130, 154] },
   },
-
-  /* ---------- riscaldamento, stretching e mobilità ---------- */
-  appeso: {
-    attrezzo: () => Ln([50, 20], [170, 20], 6, MAC) + Ln([50, 20], [50, 156], 6, MAC) + Ln([170, 20], [170, 156], 6, MAC),
-    A: { h: [106, 46], s: [104, 66], e: [106, 44], w: [108, 22], hp: [102, 112], k: [104, 136], a: [102, 152], pd: 4, pdy: 4 },
-  },
-  pettoMuro: { attrezzo: () => muro(150), A: con(in_piedi, { h: [96, 36], s: [98, 58], e: [122, 58], w: [146, 56] }) },
-  spallaIncrociata: { A: con(in_piedi, { e: [116, 66], w: [86, 62], e2: [112, 84], w2: [112, 66] }) },
-  tricipiteTesta: { A: con(in_piedi, { e: [106, 16], w: [90, 44], e2: [118, 34], w2: [108, 18] }) },
-  laterale: { A: { h: [116, 40], s: [110, 60], e: [128, 30], w: [144, 14], e2: [96, 82], w2: [92, 102], hp: [98, 104], k: [104, 130], a: [92, 154], k2: [94, 130], a2: [108, 154] } },
-  ginocchiaPetto: { A: con(in_piedi, { k: [120, 84], a: [112, 112], e: [112, 72], w: [120, 86], k2: [100, 130], a2: [100, 154] }) },
-  calciata: { A: con(in_piedi, { k: [102, 128], a: [78, 108], pd: -2, pdy: 10, e: [112, 74], w: [122, 62], e2: [88, 80], w2: [80, 96], k2: [100, 130], a2: [100, 154] }) },
-  slanci: {
-    attrezzo: () => muro(52),
-    A: con(in_piedi, { e: [80, 66], w: [64, 70], k: [124, 120], a: [148, 134], k2: [98, 130], a2: [98, 154] }),
-  },
-  affondoCamminato: { A: { h: [98, 44], s: [96, 66], e: [110, 88], w: [100, 106], hp: [96, 112], k: [126, 112], a: [126, 154], k2: [82, 140], a2: [60, 154], pd: 12 } },
-  skip: { A: con(in_piedi, { k: [122, 86], a: [118, 116], e: [86, 74], w: [80, 54], e2: [114, 80], w2: [126, 66], k2: [100, 130], a2: [100, 152] }) },
-  cerchiAnche: { A: con(in_piedi, { hp: [94, 104], k: [98, 130], e: [114, 82], w: [100, 100] }) },
-  braccia: { A: con(in_piedi, { e: [104, 36], w: [108, 14], e2: [86, 80], w2: [76, 98] }) },
-  puntePiedi: { A: { ...sposta(in_piedi, -10), pd: 10, pdy: 8 } },
-  quadricipite: { A: con(in_piedi, { k: [100, 128], a: [84, 104], pd: -2, pdy: -10, e: [92, 84], w: [84, 104], e2: [118, 66], w2: [136, 60], k2: [100, 130], a2: [100, 154] }) },
-  polpaccioMuro: {
-    attrezzo: () => muro(158),
-    A: { h: [132, 48], s: [120, 64], e: [140, 62], w: [156, 58], hp: [96, 104], k: [128, 126], a: [132, 154], k2: [76, 130], a2: [58, 154] },
-  },
-  femoraliSeduto: { A: { h: [124, 112], s: [104, 118], e: [124, 132], w: [142, 144], hp: [70, 146], k: [110, 148], a: [146, 150], pd: 0, pdy: -10 } },
-  flessori: { A: { h: [98, 50], s: [96, 72], e: [108, 98], w: [124, 114], hp: [96, 118], k: [128, 120], a: [128, 154], k2: [80, 152], a2: [50, 152], pd: 12 } },
-  figura4: { A: { h: [36, 140], s: [56, 146], e: [90, 130], w: [118, 120], hp: [100, 148], k: [130, 108], a: [126, 124], k2: [126, 124], a2: [146, 152], pd: 0, pdy: -10 } },
-  farfalla: { A: { h: [92, 74], s: [90, 96], e: [96, 120], w: [106, 144], hp: [90, 142], k: [126, 128], a: [106, 148] } },
-  bambino: { A: { h: [126, 136], s: [110, 128], e: [136, 146], w: [160, 150], hp: [66, 134], k: [100, 150], a: [62, 152], pd: -8 } },
-  gattoMucca: { A: { h: [142, 98], s: [126, 104], e: [126, 128], w: [128, 152], hp: [76, 104], k: [78, 150], a: [50, 152], pd: -8 } },
-  cavigliaMuro: {
-    attrezzo: () => muro(158),
-    A: { h: [112, 52], s: [108, 72], e: [134, 72], w: [154, 70], hp: [106, 118], k: [144, 118], a: [128, 154], k2: [92, 152], a2: [64, 152], pd: 12 },
-  },
-  toraciche: { A: { h: [44, 138], s: [64, 142], e: [66, 116], w: [60, 92], e2: [86, 148], w2: [108, 150], hp: [104, 146], k: [126, 128], a: [110, 150] } },
-  caneGiu: { A: { h: [134, 122], s: [128, 108], e: [140, 130], w: [152, 152], hp: [96, 64], k: [78, 108], a: [62, 150] } },
-  squatProfondo: { A: { h: [108, 74], s: [100, 94], e: [122, 116], w: [116, 102], hp: [86, 138], k: [118, 122], a: [102, 154] } },
-  ponte: { A: { h: [36, 146], s: [54, 148], e: [70, 152], w: [92, 152], hp: [96, 116], k: [128, 108], a: [132, 154] } },
-  ponteUnaGamba: { A: { h: [36, 146], s: [54, 148], e: [70, 152], w: [92, 152], hp: [96, 116], k: [128, 108], a: [132, 154], k2: [126, 96], a2: [158, 86], pd: 10 } },
-  grandeAllungamento: {
-    A: { h: [134, 66], s: [120, 80], e: [122, 56], w: [124, 30], e2: [126, 116], w2: [128, 150], hp: [100, 120], k: [132, 118], a: [134, 154], k2: [74, 138], a2: [46, 154] },
-  },
-  piccione: { A: { h: [100, 70], s: [98, 92], e: [106, 116], w: [112, 142], hp: [96, 136], k: [126, 146], a: [100, 152], k2: [64, 148], a2: [30, 152], pd: -6 } },
 }
 
 /** Quali parti del corpo si colorano per ogni muscolo. */
@@ -324,7 +275,7 @@ export function svgFigura(modello: string | undefined, posizione: 'A' | 'B', mus
   return `<svg viewBox="0 0 200 170" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(etichetta)}"><rect width="200" height="170" fill="${sfondo}"/>${pav}${m.attrezzo?.(q) ?? ''}${persona(q, muscoli)}</svg>`
 }
 
-export const haDuePosizioni = (modello: string | undefined) => !!(modello && MODELLI[modello]?.B)
+export const haDuePosizioni = (modello: string | undefined) => corpoInDuePose(modello) || (!haCorpo(modello) && !!(modello && MODELLI[modello]?.B))
 
 /* ---------- mappa dei muscoli: davanti e dietro ---------- */
 const MUSC: Record<string, [number, number, number, number][]> = {

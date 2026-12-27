@@ -1,5 +1,6 @@
 import clsx from 'clsx'
 import { svgFigura, svgMappa, type MuscoliFigura } from '../../lib/esercizi/figure'
+import { haCorpo, svgCorpo } from '../../lib/esercizi/corpo'
 import { haDisegno, urlDisegno } from '../../lib/esercizi/disegni'
 
 /** La figura disegnata di un esercizio (posizione di partenza A o finale B). */
@@ -29,7 +30,8 @@ export function Figura({
       </span>
     )
   }
-  // SVG generato dal codice dell'app: le uniche parti variabili (le etichette) sono già protette
+  // SVG generati dal codice dell'app: le uniche parti variabili (le etichette) sono già protette
+  if (haCorpo(modello)) return <span className={clsx('figura figura-sfondo corpo block size-full overflow-hidden', className)} dangerouslySetInnerHTML={{ __html: svgCorpo(modello, posizione, muscoli, etichetta) }} />
   return <span className={clsx('figura block overflow-hidden', className)} dangerouslySetInnerHTML={{ __html: svgFigura(modello, posizione, muscoli, etichetta, sfondo) }} />
 }
 

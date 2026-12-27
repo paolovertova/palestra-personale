@@ -485,3 +485,7 @@ h3 {
 .biglietto-icona { animation: biglietto-icona .5s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes biglietto-icona { from { opacity: 0; transform: scale(.4) rotate(-18deg); } }
 @media (prefers-reduced-motion: reduce) { .biglietto-icona { animation: none; } }
+
+/* Il corpo disegnato a tratto (lib/esercizi/corpo.ts) */
+.corpo { --tratto: #f3f5ff; --pelle: #2c3772; --pelle-2: #222b5c; --stoffa: #46549c; --stoffa-2: #353f7a; --terra: rgb(255 255 255 / 0.07); --muro: rgb(255 255 255 / 0.1); --tappeto: #8b6cff; --giro: #ffd36a; }
+.rosa .corpo { --tratto: #fff4f9; --pelle: #a8447f; --pelle-2: #8a3268; --stoffa: #d267a6; --stoffa-2: #b04f8a; --tappeto: #ff9cc8; --giro: #ffe08a; }

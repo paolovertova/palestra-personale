@@ -2,6 +2,7 @@ import clsx from 'clsx'
 import { useState } from 'react'
 import { db, type EsercizioPersonale } from '../../db/db'
 import { ESERCIZI, GRUPPI } from '../../lib/esercizi/catalogo'
+import { SCENE } from '../../lib/esercizi/corpo'
 import { MODELLI, MUSCOLI } from '../../lib/esercizi/figure'
 import { MOVIMENTI, NOMI_TIPO } from '../../lib/mobilita/movimenti'
 import { Figura } from '../figure/Figura'
@@ -54,7 +55,7 @@ export function NuovoEsercizio({ categoria, attuale, onChiudi }: { categoria: 'p
   }
 
   // Le figure adatte: di palestra per gli esercizi, di mobilità per i movimenti
-  const modelli = Object.keys(MODELLI).filter((m) => (categoria === 'palestra' ? ESERCIZI.some((e) => e.modello === m) : MOVIMENTI.some((x) => x.modello === m)))
+  const modelli = [...Object.keys(MODELLI), ...Object.keys(SCENE)].filter((m) => (categoria === 'palestra' ? ESERCIZI.some((e) => e.modello === m) : MOVIMENTI.some((x) => x.modello === m)))
 
   return (
     <Finestra titolo={attuale ? 'Modifica' : categoria === 'palestra' ? 'Nuovo esercizio' : 'Nuovo movimento'} onChiudi={onChiudi}>

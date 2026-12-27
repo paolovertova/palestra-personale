@@ -74,7 +74,7 @@ const TUTTI: Movimento[] = [
     passi: ['Porta un braccio teso davanti al petto, verso la spalla opposta.', 'Con l’altra mano tiralo piano sopra il gomito.'], attenzione: 'Spalle basse, lontane dalle orecchie.' },
   { id: 'tricipite', nome: 'Tricipite dietro la testa', tipo: 'palestra', livello: 1, zona: 'Tricipiti', principali: ['tricipiti'], modello: 'tricipiteTesta', secondi: 30, perLato: true,
     passi: ['Alza un braccio e piega il gomito: la mano scende dietro la nuca.', 'Con l’altra mano spingi piano il gomito verso la testa.'], attenzione: 'Schiena dritta, non inarcarla.' },
-  { id: 'bicipiti-muro', nome: 'Bicipiti al muro', tipo: 'palestra', livello: 2, zona: 'Bicipiti e avambracci', principali: ['bicipiti', 'avambracci'], modello: 'pettoMuro', secondi: 30, perLato: true,
+  { id: 'bicipiti-muro', nome: 'Bicipiti al muro', tipo: 'palestra', livello: 2, zona: 'Bicipiti e avambracci', principali: ['bicipiti', 'avambracci'], modello: 'bicipitiMuro', secondi: 30, perLato: true,
     passi: ['Di fianco al muro, braccio teso indietro a metà altezza, pollice in giù e palmo contro il muro.', 'Ruota il busto dalla parte opposta finché senti tirare il bicipite.'], attenzione: 'Gomito teso ma non bloccato.' },
   { id: 'dorsali-laterale', nome: 'Allungamento laterale', tipo: 'palestra', livello: 3, zona: 'Dorsali e fianchi', principali: ['dorsali'], modello: 'laterale', secondi: 30, perLato: true,
     passi: ['In piedi, gambe incrociate, un braccio sopra la testa.', 'Piegati di lato dalla parte opposta, allungando il braccio in alto e in fuori.'], attenzione: 'Il bacino resta fermo, non ruotare il busto.' },

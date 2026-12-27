@@ -68,7 +68,7 @@ export default function Mobilita() {
                   const m = trovaMovimento(id)
                   return m ? (
                     <li key={id} className="flex items-center gap-2 text-[15px]">
-                      <span className="size-10 shrink-0 overflow-hidden rounded-lg bg-fig-sfondo">
+                      <span className="size-12 shrink-0 overflow-hidden rounded-xl bg-fig-sfondo">
                         <Figura modello={m.modello} muscoli={{ principali: m.principali, secondari: [] }} etichetta={m.nome} />
                       </span>
                       <span className="min-w-0 flex-1 truncate">{m.nome}</span>
