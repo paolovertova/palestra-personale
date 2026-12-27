@@ -1,4 +1,5 @@
 import { leggiPianoCibo, pianoCiboTesto, pianoRispettato, tuttiIFatti } from '../diario/pianoCibo'
+import { tutteLeCamminate } from '../diario/camminate'
 import { CICLO, inScarico, leggiRientriSaltati, leggiScarichiSaltati, settimanaCiclo } from '../allenamento/scarico'
 import { db } from '../../db/db'
 import { leggiIntegratori, PASTI, UMORI, tuttiIPasti, tuttiIPresi } from '../diario/diario'
@@ -21,7 +22,7 @@ export async function segnaMobilita(routine: string, data = giorno()) {
 }
 
 export async function caricaDati(oggi = new Date()): Promise<Dati> {
-  const [sedute, corse, misure, benessere, piano, mobilita, pasti, integratori, presi, pianoCibo, ciboFatti, scarichiSaltati, rientriSaltati] = await Promise.all([
+  const [sedute, corse, misure, benessere, piano, mobilita, pasti, integratori, presi, pianoCibo, ciboFatti, scarichiSaltati, rientriSaltati, camminate] = await Promise.all([
     db.sedute.toArray(),
     db.corse.toArray(),
     db.misure.toArray(),
@@ -35,8 +36,9 @@ export async function caricaDati(oggi = new Date()): Promise<Dati> {
     tuttiIFatti(),
     leggiScarichiSaltati(),
     leggiRientriSaltati(),
+    tutteLeCamminate(),
   ])
-  return { sedute, corse, misure, benessere, piano, mobilita, oggi, pasti, integratori, presi, pianoCibo, ciboFatti, scarichiSaltati, rientriSaltati }
+  return { sedute, corse, misure, benessere, piano, mobilita, oggi, pasti, integratori, presi, pianoCibo, ciboFatti, scarichiSaltati, rientriSaltati, camminate }
 }
 
 /** I dati della persona in testo, per il coach con l'intelligenza artificiale. */
@@ -112,6 +114,8 @@ export function profiloTesto(d: Dati, nome: string, eta?: number): string {
       r.push(`- ${x.nome}, ${x.quando.toLowerCase()}: preso ${n} giorni su ${giorni.length}${d.presi?.[giorno(d.oggi)]?.includes(x.id) ? ' (oggi sì)' : ' (oggi non ancora)'}.`)
     }
   }
+  const camminate = Object.entries(d.camminate ?? {}).filter(([g]) => g >= giorno(piuGiorni(d.oggi, -6))).sort()
+  if (camminate.length) r.push(`Camminate (ultimi 7 giorni): ${camminate.map(([g, km]) => `${g}: ${numero(km)} km`).join(', ')}.`)
   const malato = (d.piano.malato ?? []).filter((g) => g >= giorno(piuGiorni(d.oggi, -28)))
   if (malato.length) r.push(`Giorni in cui stava male (non contano, non vanno considerati saltati): ${malato.join(', ')}.`)
   const ciclo = settimanaCiclo(giorno(d.oggi))

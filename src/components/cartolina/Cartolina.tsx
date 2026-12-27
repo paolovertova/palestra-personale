@@ -7,7 +7,7 @@ import type { Dati } from '../../lib/coach/analisi'
 import { cartolina, cartolinaPronta, settimanaPrima, type CartolinaDati } from '../../lib/diario/cartolina'
 import { primoGiorno } from '../../lib/diario/mese'
 import { tutteLeStelle } from '../../lib/diario/stelle'
-import { IconaGiorno, IconaMedicina } from '../scene/Icone'
+import { IconaCamminata, IconaGiorno, IconaMedicina } from '../scene/Icone'
 import { Disegno, FONDO } from '../scene/Scene'
 import { StellaOro } from '../scene/Stella'
 import { Bottone } from '../ui/Bottone'
@@ -63,7 +63,7 @@ function Carta({ c, rif }: { c: CartolinaDati; rif: RefObject<HTMLElement | null
             </li>
           ))}
         </ul>
-        {(c.record.length > 0 || c.stelle > 0) && (
+        {(c.record.length > 0 || c.stelle > 0 || c.aPiedi > 0) && (
           <ul className="mt-4 grid gap-2">
             {c.record.slice(0, 3).map((r, i) => (
               <Riga key={r} n={10 + i}>
@@ -71,6 +71,12 @@ function Carta({ c, rif }: { c: CartolinaDati; rif: RefObject<HTMLElement | null
                 <span data-testo="" className="min-w-0 truncate text-[15px] font-semibold">{`Record: ${r}`}</span>
               </Riga>
             ))}
+            {c.aPiedi > 0 && (
+              <Riga n={13}>
+                <IconaCamminata className="h-6 w-7 shrink-0" />
+                <span data-testo="" className="text-[15px] font-semibold">{`${numero(c.aPiedi)} km camminati`}</span>
+              </Riga>
+            )}
             {c.stelle > 0 && (
               <Riga n={13}>
                 <StellaOro className="size-7 shrink-0" />

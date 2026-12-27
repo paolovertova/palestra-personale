@@ -9,6 +9,7 @@ import { Disegno, momentoDi } from '../components/scene/Scene'
 import { Testata } from '../components/scene/Testata'
 import { FotoOFigura } from '../components/figure/Figura'
 import { CheckIn } from '../components/oggi/CheckIn'
+import { TastoCamminata } from '../components/oggi/Camminata'
 import { GiornataMalato, TastoMalato } from '../components/oggi/Malato'
 import { Obiettivi } from '../components/oggi/Obiettivi'
 import { leggiAppuntamenti, prossimi } from '../lib/diario/calendario'
@@ -181,7 +182,10 @@ export default function Oggi() {
           </Card>
         )}
         {caricato && <CheckIn key={caricato.b ? 'salvato' : 'nuovo'} data={oggi} attuale={caricato.b} />}
-        {dati && !malato && <TastoMalato data={oggi} malato={false} className="justify-self-start" />}
+        <div className="flex flex-wrap gap-2">
+          <TastoCamminata data={oggi} />
+          {dati && !malato && <TastoMalato data={oggi} malato={false} />}
+        </div>
         {dati && (
           <Piega titolo="Integratori di oggi" icona={<Pill className="size-5 text-acct" aria-hidden="true" />} stato={integratori.totale ? (integratoriFatti ? 'Tutti presi' : `${integratori.presi} di ${integratori.totale}`) : ''} fatto={integratoriFatti}>
             <ListaIntegratori data={oggi} compatta />

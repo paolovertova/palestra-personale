@@ -1,6 +1,7 @@
 import type { Scena } from '../../components/scene/Scene'
 import { daGiorno, giorno, lunediDi, piuGiorni, type TipoGiorno } from '../allenamento/piano'
 import { settimana, type Dati } from '../coach/analisi'
+import { kmTra } from './camminate'
 import { giornoMese } from './mese'
 
 /** La settimana disegnata: i numeri, i sette giorni e il paesaggio che cambia con com'è andata. */
@@ -18,6 +19,8 @@ export interface CartolinaDati {
   kg: number
   record: string[]
   stelle: number
+  /** Km camminati, in più rispetto alle corse. */
+  aPiedi: number
   giorni: { data: string; tipo: TipoGiorno; fatto: boolean; malato: boolean; stelle: number }[]
 }
 
@@ -41,7 +44,7 @@ export function cartolina(d: Dati, stelle: Record<string, string[]>, quando: Dat
         ? 'Gran bella settimana'
         : malato ? 'Una pausa ci voleva' : 'Un pezzo di strada in più'
   const scena: Scena = perfetta ? 'progressi' : !allenamenti ? 'riposo' : s.km && s.palestra ? 'cielo' : s.km ? 'corsa' : s.palestra ? 'palestra' : 'mobilita'
-  return { da: s.da, a, inCorso, titolo, scena, allenamenti, previsti: s.fatti === allenamenti ? s.previsti : 0, km: s.km, kg: s.volume, record: s.record, stelle: giorni.reduce((t, x) => t + x.stelle, 0), giorni }
+  return { da: s.da, a, inCorso, titolo, scena, allenamenti, previsti: s.fatti === allenamenti ? s.previsti : 0, km: s.km, kg: s.volume, record: s.record, stelle: giorni.reduce((t, x) => t + x.stelle, 0), aPiedi: kmTra(d.camminate, s.da, a), giorni }
 }
 
 /** La settimana da mostrare in Oggi: la domenica dalle 18 quella che finisce, il lunedì quella appena finita. */

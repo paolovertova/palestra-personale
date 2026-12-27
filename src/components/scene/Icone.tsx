@@ -153,6 +153,18 @@ export function IconaGiorno({ tipo, viva = false, className }: { tipo: GiornoPia
   )
 }
 
+/** Lo scarpone sul sentiero: la camminata. */
+export const IconaCamminata = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 40 34" className={className} aria-hidden="true">
+    <path d="M9,3 h12 l1,10 q1,4 8,5 q7,1 7,7 v1 h-30 q-1,-12 2,-23Z" fill="#c07a3e" />
+    <path d="M9,3 h12 l.4,4 h-13Z" fill="#8a5227" />
+    <path d="M29,17.8 q8,1 8,7.2 v1 h-7 q1,-5 -1,-8.200Z" fill="#e09a55" />
+    <path d="M6,25.5 h32 v3 q0,2.5 -2.5,2.5 h-4 l-1.5,-2 h-6 l-1.5,2 h-14 q-2.5,0 -2.5,-2.500Z" fill="#3f8f5f" />
+    <path d="M16,10 l6,-1 M16.5,13.5 l6.5,-1 M18,17 l6.5,-1.5" stroke="#ffe3b8" strokeWidth="1.7" strokeLinecap="round" />
+    <path d="M10.5,9 q-1,7 -.8,13" stroke="#f0b87c" strokeWidth="1.6" fill="none" strokeLinecap="round" opacity=".8" />
+  </svg>
+)
+
 /** La boccetta di medicina con la pastiglia: il giorno in cui stavi male. */
 export const IconaMedicina = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 36 34" className={className} aria-hidden="true">

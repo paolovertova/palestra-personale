@@ -21,6 +21,8 @@ export interface Dati {
   pasti?: [string, Pasti][]
   integratori?: Integratore[]
   presi?: Record<string, string[]>
+  /** I km camminati, per data. */
+  camminate?: Record<string, number>
   /** I lunedì delle settimane di scarico che hai saltato. */
   scarichiSaltati?: string[]
   /** I giorni di rientro dalla malattia fatti coi carichi di sempre. */

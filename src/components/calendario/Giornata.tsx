@@ -12,6 +12,7 @@ import type { GiornoMese } from '../../lib/diario/mese'
 import { leggiPianoCibo, pastiDelPiano } from '../../lib/diario/pianoCibo'
 import { trovaEsercizio } from '../../lib/esercizi/catalogo'
 import { Figura } from '../figure/Figura'
+import { TastoCamminata } from '../oggi/Camminata'
 import { TastoMalato } from '../oggi/Malato'
 import { TessereStella } from '../oggi/Stelle'
 import { IconaMedicina, IconaPasto } from '../scene/Icone'
@@ -133,6 +134,7 @@ export function Giornata({ x, d, oggi, impegni, onNuovo, onModifica }: { x: Gior
           <Bottone onClick={onNuovo}>
             <Plus aria-hidden="true" /> Appuntamento
           </Bottone>
+          {x.data <= oggi && <TastoCamminata data={x.data} />}
           {x.data <= oggi && <TastoMalato data={x.data} malato={x.malato} passato={x.data < oggi} />}
         </div>
       </div>
