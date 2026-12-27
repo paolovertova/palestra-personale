@@ -3,10 +3,12 @@ import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { numero } from '../../lib/allenamento/piano'
 import { leggiKm, salvaCamminata, tutteLeCamminate } from '../../lib/diario/camminate'
+import { fotoDi, rifCamminata, togliFotoDi } from '../../lib/diario/ricordi'
 import { IconaCamminata } from '../scene/Icone'
 import { Bottone } from '../ui/Bottone'
 import { scoppio } from '../ui/Festa'
 import { Finestra } from '../ui/Finestra'
+import { FotoUscita } from './Ricordi'
 
 /** Il tasto per segnare i km di una camminata; una volta segnata li mostra, e ritoccandolo li cambi. */
 export function TastoCamminata({ data }: { data: string }) {
@@ -20,6 +22,7 @@ export function TastoCamminata({ data }: { data: string }) {
         <IconaCamminata className="h-5! w-6!" />
         {km ? `Camminata: ${numero(km)} km` : 'Segna una camminata'}
       </Bottone>
+      {!!km && <FotoUscita rif={rifCamminata(data)} data={data} />}
       {apri && <Scrivi data={data} km={km} onChiudi={() => setApri(false)} />}
     </>
   )
@@ -61,8 +64,10 @@ function Scrivi({ data, km, onChiudi }: { data: string; km?: number; onChiudi: (
         {!!km && (
           <Bottone
             type="button"
-            onClick={() => {
-              void salvaCamminata(data, 0)
+            onClick={async () => {
+              const rif = rifCamminata(data)
+              if ((await fotoDi(rif)).length && !confirm('Togliere la camminata e le sue foto?')) return
+              await Promise.all([salvaCamminata(data, 0), togliFotoDi(rif)])
               onChiudi()
             }}
           >

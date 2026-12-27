@@ -1,7 +1,9 @@
 import { leggiMeta, scriviMeta, type Corsa, type Sensazione, type TipoCorsa } from '../../db/db'
 
-/** La fatica (1-10) che corrisponde a com'è andata, per chi guarda ancora la fatica. */
-export const FATICA_DI: Record<Sensazione, number> = { facile: 3, medio: 6, difficile: 9 }
+/** Il voto da 1 a 10 tradotto per i consigli: da 8 in su si sale, da 4 in giù si resta o si scende. */
+export const sensazioneDelVoto = (v: number): Sensazione => (v >= 8 ? 'facile' : v >= 5 ? 'medio' : 'difficile')
+/** Cosa salvare quando dai un voto a una corsa: più alto il voto, minore la fatica. */
+export const conVoto = (v?: number) => ({ voto: v, sensazione: v ? sensazioneDelVoto(v) : undefined, fatica: v ? 11 - v : undefined })
 
 /** Com'è andata una corsa: detto da te, oppure ricavato dalla fatica segnata. */
 export function sensazioneDi(c: Pick<Corsa, 'sensazione' | 'fatica'>): Sensazione | undefined {

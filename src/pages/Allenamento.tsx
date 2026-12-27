@@ -9,23 +9,19 @@ import { InMovimento } from '../components/figure/InMovimento'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
 import { scoppio } from '../components/ui/Festa'
-import { db, type Sensazione, type Serie } from '../db/db'
+import { db, type Serie } from '../db/db'
 import { aumentoPeso, bravoAumento, ripConPiuPeso, consiglioCarico, dischi, massimale, record, serieLavoro, serieProposte } from '../lib/allenamento/calcoli'
 import { avvisoDolore } from '../lib/allenamento/oggi'
 import { leggiAlleggerito, leggiLeggeri, senzaLeggeri } from '../lib/allenamento/scarico'
 import { dataBreve, giorno, giornoDelPiano, leggiPiano, numero } from '../lib/allenamento/piano'
 import { trovaEsercizio } from '../lib/esercizi/catalogo'
+import { Voto } from '../components/ui/Voto'
+import { sensazioneDelVoto } from '../lib/corsa/adattiva'
 import { comprimiFoto } from '../lib/strumenti/foto'
 import { useImpostazioni } from '../store/impostazioni'
 import { useTimer } from '../store/timer'
 
 /** La scheda di un esercizio del giorno: figure, consiglio, serie da spuntare, timer, dischi e storico. */
-const SENSAZIONI: [Sensazione, string][] = [
-  ['facile', 'Facile'],
-  ['medio', 'Medio'],
-  ['difficile', 'Difficile'],
-]
-
 export default function Allenamento() {
   const { data = giorno(), indice = '0' } = useParams()
   const i = Number(indice)
@@ -53,7 +49,7 @@ export default function Allenamento() {
   const consiglio = e && info?.voce ? consiglioCarico(e, info.voce, senzaLeggeri(info.storico ?? [], info.leggero ?? (() => false)), info.leggera) : undefined
   const [serie, setSerie] = useState<Serie[] | null>(null)
   const [note, setNote] = useState('')
-  const [sens, setSens] = useState<Sensazione | undefined>()
+  const [voto, setVoto] = useState<number | undefined>()
   const [avviso, setAvviso] = useState('')
 
   // Al cambio di esercizio riparto dalle serie salvate o da quelle proposte
@@ -62,7 +58,7 @@ export default function Allenamento() {
     if (!info?.voce || !e || !consiglio) return
     setSerie(info.seduta?.serie ?? serieProposte(e, info.voce, consiglio, imp.riscaldamento, info.leggera))
     setNote(info.seduta?.note ?? '')
-    setSens(info.seduta?.sensazione)
+    setVoto(info.seduta?.voto)
     setAvviso('')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chiave])
@@ -79,17 +75,19 @@ export default function Allenamento() {
     )
 
   const { voce, g } = info
-  const salva = (nuove: Serie[], n = note, x = sens) => {
+  const salva = (nuove: Serie[], n = note, x: number | undefined = voto) => {
+    // 0 = voto tolto; senza voto resta la scelta di quando c'erano facile, medio e difficile
+    const sensazione = x ? sensazioneDelVoto(x) : x === 0 ? undefined : info.seduta?.sensazione
     setSerie(nuove)
-    void db.sedute.put({ id: `${data}|${e.id}`, data, esercizio: e.id, serie: nuove, note: n || undefined, ...(x ? { sensazione: x } : {}) })
+    void db.sedute.put({ id: `${data}|${e.id}`, data, esercizio: e.id, serie: nuove, note: n || undefined, ...(sensazione ? { sensazione } : {}), ...(x ? { voto: x } : {}) })
   }
-  const scegli = (x: Sensazione, el?: Element) => {
-    const nuova = sens === x ? undefined : x
-    setSens(nuova)
-    salva(serie, note, nuova)
-    if (!nuova) return setAvviso('')
-    if (info.leggera === 'scarico') return setAvviso(`Segnato: ${nuova}. È la settimana di scarico: la prossima riparti dai tuoi carichi normali.`)
-    if (info.leggera === 'rientro') return setAvviso(`Segnato: ${nuova}. Era il rientro: la prossima riparti dai tuoi carichi normali.`)
+  const scegli = (x: number | undefined, el?: Element) => {
+    setVoto(x)
+    salva(serie, note, x ?? 0)
+    if (!x) return setAvviso('')
+    const nuova = sensazioneDelVoto(x)
+    if (info.leggera === 'scarico') return setAvviso(`Segnato: ${x} su 10. È la settimana di scarico: la prossima riparti dai tuoi carichi normali.`)
+    if (info.leggera === 'rientro') return setAvviso(`Segnato: ${x} su 10. Era il rientro: la prossima riparti dai tuoi carichi normali.`)
     // com'è andata: se hai alzato il peso te lo dico, e ti dico già cosa fare la prossima volta
     const veri = senzaLeggeri(info.storico ?? [], info.leggero ?? (() => false))
     const su = aumentoPeso(serie, veri, voce.kg)
@@ -106,7 +104,7 @@ export default function Allenamento() {
     if (su) {
       scoppio(nuova === 'difficile' ? '💪' : '🏆', el)
       setAvviso(`${bravoAumento(su, nuova)} ${dopo}`)
-    } else if (serieLavoro({ id: '', data, esercizio: e.id, serie }).length) setAvviso(`Segnato: ${nuova}. ${dopo}`)
+    } else if (serieLavoro({ id: '', data, esercizio: e.id, serie }).length) setAvviso(`Segnato: ${x} su 10. ${dopo}`)
   }
   const cambia = (k: number, x: Partial<Serie>) => salva(serie.map((s, j) => (j === k ? { ...s, ...x } : s)))
   // se alzi il peso di una serie, le serie dopo (non ancora fatte, con lo stesso peso) salgono con lei;
@@ -267,21 +265,7 @@ export default function Allenamento() {
               </p>
             )}
             <div className="mt-3">
-              <p className="text-[15px] font-semibold">Com’è andata?</p>
-              <p className="text-[13px] text-mut">La prossima volta il peso sale, resta uguale o scende.</p>
-              <div className="mt-2 grid grid-cols-3 gap-2">
-                {SENSAZIONI.map(([x, nome]) => (
-                  <button
-                    key={x}
-                    type="button"
-                    aria-pressed={sens === x}
-                    onClick={(ev) => scegli(x, ev.currentTarget)}
-                    className={clsx('min-h-11 rounded-xl border-2 text-[15px] font-semibold', sens === x ? 'border-acc bg-acc text-acc-ink' : 'border-line bg-s1 text-ink')}
-                  >
-                    {nome}
-                  </button>
-                ))}
-              </div>
+              <Voto voto={voto} onVoto={scegli} nota="Da 8 in su la prossima volta provi a salire, da 4 in giù resti o scendi." />
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
               <Bottone piccolo onClick={() => salva([...serie, { ...(serie[serie.length - 1] ?? { kg: consiglio.kg, rip: consiglio.rip }), fatta: false, riscaldamento: false }])}>

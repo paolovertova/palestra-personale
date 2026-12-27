@@ -9,11 +9,13 @@ import type { Appuntamento } from '../../lib/diario/calendario'
 import { PASTI } from '../../lib/diario/diario'
 import { festaDi } from '../../lib/diario/feste'
 import type { GiornoMese } from '../../lib/diario/mese'
+import { rifCorsa } from '../../lib/diario/ricordi'
 import { leggiPianoCibo, pastiDelPiano } from '../../lib/diario/pianoCibo'
 import { trovaEsercizio } from '../../lib/esercizi/catalogo'
 import { Figura } from '../figure/Figura'
 import { TastoCamminata } from '../oggi/Camminata'
 import { TastoMalato } from '../oggi/Malato'
+import { FotoUscita } from '../oggi/Ricordi'
 import { TessereStella } from '../oggi/Stelle'
 import { IconaMedicina, IconaPasto } from '../scene/Icone'
 import { Disegno, FONDO, momentoDi, type Scena } from '../scene/Scene'
@@ -61,12 +63,15 @@ export function Giornata({ x, d, oggi, impegni, onNuovo, onModifica }: { x: Gior
       </div>
       <div className="grid gap-5 p-5">
         {corse.map((c) => (
-          <p key={c.id} className="flex flex-wrap items-baseline gap-x-3">
-            <b className="font-titolo text-4xl font-extrabold tracking-tight">{numero(c.km)} km</b>
-            <span className="text-mut">
-              in {formatoDurata(c.minuti)}, {formatoRitmo(ritmo(c))} al km
-            </span>
-          </p>
+          <div key={c.id} className="grid gap-3">
+            <p className="flex flex-wrap items-baseline gap-x-3">
+              <b className="font-titolo text-4xl font-extrabold tracking-tight">{numero(c.km)} km</b>
+              <span className="text-mut">
+                in {formatoDurata(c.minuti)}, {formatoRitmo(ritmo(c))} al km
+              </span>
+            </p>
+            <FotoUscita rif={rifCorsa(c.id)} data={c.data} />
+          </div>
         ))}
         {sedute.length > 0 && (
           <p className="flex flex-wrap items-baseline gap-x-3">

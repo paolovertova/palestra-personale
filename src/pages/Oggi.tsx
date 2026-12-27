@@ -10,6 +10,8 @@ import { Testata } from '../components/scene/Testata'
 import { FotoOFigura } from '../components/figure/Figura'
 import { CheckIn } from '../components/oggi/CheckIn'
 import { TastoCamminata } from '../components/oggi/Camminata'
+import { FotoUscita } from '../components/oggi/Ricordi'
+import { rifCorsa } from '../lib/diario/ricordi'
 import { GiornataMalato, TastoMalato } from '../components/oggi/Malato'
 import { Obiettivi } from '../components/oggi/Obiettivi'
 import { leggiAppuntamenti, prossimi } from '../lib/diario/calendario'
@@ -29,7 +31,7 @@ import { Rientro } from '../components/oggi/Rientro'
 import { integratoriCompleti } from '../lib/diario/obiettivi'
 import { pianoRispettato } from '../lib/diario/pianoCibo'
 import { scoppio } from '../components/ui/Festa'
-import { db, type Sensazione } from '../db/db'
+import { db } from '../db/db'
 import { consiglioCarico, serieLavoro } from '../lib/allenamento/calcoli'
 import { avvisoDolore, corsaDelProgramma, impostaLeggera, leggiProgramma } from '../lib/allenamento/oggi'
 import {
@@ -64,7 +66,8 @@ import { Invito } from '../components/obiettivi/Invito'
 import { Stelle } from '../components/oggi/Stelle'
 import { Benvenuto } from '../components/oggi/Benvenuto'
 import { Scarico } from '../components/oggi/Scarico'
-import { FATICA_DI, kmDiOggi, leggiKmScelti, MINIMO, PASSO, salvaKmScelti, sensazioneDi } from '../lib/corsa/adattiva'
+import { Voto } from '../components/ui/Voto'
+import { conVoto, kmDiOggi, leggiKmScelti, MINIMO, PASSO, salvaKmScelti } from '../lib/corsa/adattiva'
 import { cercaEsercizi, trovaEsercizio } from '../lib/esercizi/catalogo'
 import { dopoStessoGruppo } from '../lib/allenamento/aggiunte'
 import { leggiCyclette, minutiCyclette, segnaCyclette } from '../lib/allenamento/cyclette'
@@ -701,7 +704,6 @@ function GiornoCorsa({ data, g }: { data: string; g: GiornoPiano }) {
   }, [data, g.corsa?.tipo, g.corsa?.km, g.corsa?.dal, g.corsa?.fissa])
   if (!info) return null
   const fatta = info.corse[0]
-  const dimmi = (x: Sensazione) => fatta && void db.corse.update(fatta.id, { sensazione: x, fatica: FATICA_DI[x] })
   const prima = routinePronte().find((r) => r.id === `dinamico-${livello}`)!
   const dopo = routinePronte().find((r) => r.id === `statico-${livello}`)!
   return (
@@ -756,19 +758,9 @@ function GiornoCorsa({ data, g }: { data: string; g: GiornoPiano }) {
             <p className="mt-4 rounded-xl bg-s2 p-3 text-[15px]">
               <b>Fatta:</b> {numero(fatta.km)} km in {Math.round(fatta.minuti)} min · {formatoRitmo(ritmo(fatta))} /km
             </p>
-            <p className="mt-3 text-[15px] font-semibold">Com’è andata?</p>
-            <div className="mt-2 grid grid-cols-3 gap-2">
-              {(['facile', 'medio', 'difficile'] as const).map((x) => (
-                <button
-                  key={x}
-                  type="button"
-                  aria-pressed={sensazioneDi(fatta) === x}
-                  onClick={() => dimmi(x)}
-                  className={clsx('min-h-11 rounded-xl border-2 text-[15px] font-semibold capitalize', sensazioneDi(fatta) === x ? 'border-corsa bg-corsa text-corsa-ink' : 'border-line bg-s1 text-ink')}
-                >
-                  {x}
-                </button>
-              ))}
+            <FotoUscita rif={rifCorsa(fatta.id)} data={data} className="mt-3" />
+            <div className="mt-4">
+              <Voto voto={fatta.voto} onVoto={(v) => void db.corse.update(fatta.id, conVoto(v))} />
             </div>
           </>
         ) : (

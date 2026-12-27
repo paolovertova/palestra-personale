@@ -65,14 +65,14 @@ export function profiloTesto(d: Dati, nome: string, eta?: number): string {
       const u = st[st.length - 1]
       const lavoro = u.serie.filter((x) => x.fatta && !x.riscaldamento)
       if (!lavoro.length) continue
-      r.push(`- ${trovaEsercizio(id)?.nome ?? id}: ${u.data} ${lavoro.map((x) => `${numero(x.kg)}×${x.rip}`).join(', ')}; record ${numero(record(st).kg)} kg; ${st.length} sedute.`)
+      r.push(`- ${trovaEsercizio(id)?.nome ?? id}: ${u.data} ${lavoro.map((x) => `${numero(x.kg)}×${x.rip}`).join(', ')}; record ${numero(record(st).kg)} kg; ${st.length} sedute${u.voto ? `; l’ultima volta si sentiva ${u.voto}/10` : ''}.`)
     }
   }
   const corse = [...d.corse].sort((a, b) => b.data.localeCompare(a.data))
   if (corse.length) {
     r.push(`Corse: ${corse.length} in tutto, ${numero(Math.round(corse.reduce((t, c) => t + c.km, 0)))} km. Ultime:`)
     const riga = (c: (typeof corse)[number]) =>
-      `- ${c.data}: ${NOMI_CORSA[c.tipo]} ${numero(c.km)} km in ${Math.round(c.minuti)} min (${formatoRitmo(ritmo(c))}/km)${c.fcMedia ? `, battito medio ${c.fcMedia}` : ''}${c.fatica ? `, fatica ${c.fatica}/10` : ''}.${c.note ? ` Nota: ${c.note}` : ''}`
+      `- ${c.data}: ${NOMI_CORSA[c.tipo]} ${numero(c.km)} km in ${Math.round(c.minuti)} min (${formatoRitmo(ritmo(c))}/km)${c.fcMedia ? `, battito medio ${c.fcMedia}` : ''}${c.voto ? `, si sentiva ${c.voto}/10` : c.fatica ? `, fatica ${c.fatica}/10` : ''}.${c.note ? ` Nota: ${c.note}` : ''}`
     for (const c of corse.slice(0, 6)) r.push(riga(c))
     // le corse con una nota restano sempre davanti al coach, anche dopo mesi: servono a fargli vedere i progressi
     const daRicordare = corse.slice(6).filter((c) => c.note)

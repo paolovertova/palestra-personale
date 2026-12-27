@@ -19,6 +19,8 @@ export interface Seduta {
   note?: string
   /** Com'è andata secondo te: la volta dopo il peso sale, resta o scende. */
   sensazione?: Sensazione
+  /** Come ti sentivi da 1 (a pezzi) a 10 (al massimo): da qui si ricava la sensazione. */
+  voto?: number
 }
 
 export type Sensazione = 'facile' | 'medio' | 'difficile'
@@ -38,6 +40,8 @@ export interface Corsa {
   fatica?: number
   /** Com'è andata secondo te: la prossima corsa si allunga, resta uguale o si accorcia. */
   sensazione?: Sensazione
+  /** Come ti sentivi da 1 (a pezzi) a 10 (al massimo): da qui si ricavano sensazione e fatica. */
+  voto?: number
   fonte: 'manuale' | 'file'
   note?: string
 }
@@ -66,12 +70,12 @@ export interface Benessere {
   note?: string
 }
 
-/** Una foto: della macchina di un esercizio o del fisico (per confrontare i progressi). */
+/** Una foto: della macchina di un esercizio, del fisico (per confrontare i progressi) o di un'uscita (corsa o camminata). */
 export interface Foto {
   aggiornato?: number
   id: string
-  tipo: 'esercizio' | 'fisico' | 'mobilita'
-  /** L'esercizio o il movimento di mobilità a cui appartiene. */
+  tipo: 'esercizio' | 'fisico' | 'mobilita' | 'uscita'
+  /** L'esercizio, il movimento o l'uscita (vedi lib/diario/ricordi) a cui appartiene. */
   rif?: string
   data: string
   /** Immagine JPEG rimpicciolita, come data URL. */

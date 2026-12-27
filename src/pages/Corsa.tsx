@@ -7,12 +7,15 @@ import { Colonne } from '../components/grafici/Colonne'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
 import { Testata, Dato } from '../components/scene/Testata'
-import { db, type Corsa as TCorsa, type Sensazione, type TipoCorsa } from '../db/db'
+import { db, type Corsa as TCorsa, type TipoCorsa } from '../db/db'
 import { dataBreve, daGiorno, giorno, leggiPiano, lunediDi, numero, piuGiorni, salvaPiano } from '../lib/allenamento/piano'
 import { scambioPerCorsa } from '../lib/allenamento/scambi'
+import { AlbumUscite, FotoUscita } from '../components/oggi/Ricordi'
+import { fotoDi, rifCorsa, togliFotoDi } from '../lib/diario/ricordi'
 import { festeggia } from '../components/ui/Festa'
 import { ErroreImport, formatoDurata, formatoRitmo, leggiDurata, leggiFileCorsa, NOMI_CORSA, ritmiDa5k, ritmo, stima5k, zoneCardiache } from '../lib/corsa/corsa'
-import { FATICA_DI } from '../lib/corsa/adattiva'
+import { Voto } from '../components/ui/Voto'
+import { conVoto } from '../lib/corsa/adattiva'
 import { useImpostazioni } from '../store/impostazioni'
 
 const campo = 'min-h-11 w-full rounded-xl border border-line bg-s1 px-3'
@@ -154,6 +157,8 @@ export default function Corsa() {
         </div>
       </div>
 
+      <AlbumUscite />
+
       <h2 className="mt-8 mb-3 text-2xl font-bold">Le tue corse</h2>
       {corse.length === 0 ? (
         <p className="text-mut">Ancora nessuna corsa.</p>
@@ -169,6 +174,11 @@ export default function Corsa() {
 }
 
 function RigaCorsa({ c }: { c: TCorsa }) {
+  const elimina = async () => {
+    const foto = (await fotoDi(rifCorsa(c.id))).length
+    if (!confirm(foto ? 'Eliminare questa corsa e le sue foto?' : 'Eliminare questa corsa?')) return
+    await Promise.all([db.corse.delete(c.id), togliFotoDi(rifCorsa(c.id))])
+  }
   return (
     <li className="flex items-center gap-3 rounded-2xl border border-line bg-s1 p-3">
       <span className="grid size-14 shrink-0 content-center justify-items-center rounded-2xl bg-corsa-bg text-corsa">
@@ -181,12 +191,13 @@ function RigaCorsa({ c }: { c: TCorsa }) {
         </span>
         <span className="block text-[13px] text-mut">
           {NOMI_CORSA[c.tipo]} · {formatoRitmo(ritmo(c))} /km{c.fcMedia ? ` · ${c.fcMedia} bpm` : ''}
-          {c.sensazione ? ` · ${c.sensazione}` : c.fatica ? ` · fatica ${c.fatica}/10` : ''}
+          {c.voto ? ` · ti sentivi ${c.voto} su 10` : c.sensazione ? ` · ${c.sensazione}` : c.fatica ? ` · fatica ${c.fatica}/10` : ''}
           {c.fonte === 'file' ? ' · da file' : ''}
         </span>
         {c.note && <span className="mt-1 block text-[13px]">📌 {c.note}</span>}
+        <FotoUscita rif={rifCorsa(c.id)} data={c.data} className="mt-2" />
       </span>
-      <button type="button" aria-label={`Elimina la corsa del ${dataBreve(c.data)}`} onClick={() => confirm('Eliminare questa corsa?') && void db.corse.delete(c.id)} className="grid size-11 place-items-center rounded-xl text-mut hover:text-rosso">
+      <button type="button" aria-label={`Elimina la corsa del ${dataBreve(c.data)}`} onClick={() => void elimina()} className="grid size-11 place-items-center rounded-xl text-mut hover:text-rosso">
         <Trash2 className="size-5" aria-hidden="true" />
       </button>
     </li>
@@ -199,9 +210,10 @@ function NuovaCorsa({ dataIniziale, tipoIniziale }: { dataIniziale: string; tipo
   const [durata, setDurata] = useState('')
   const [tipo, setTipo] = useState<TipoCorsa>(tipoIniziale in NOMI_CORSA ? tipoIniziale : 'facile')
   const [fc, setFc] = useState('')
-  const [sens, setSens] = useState<Sensazione>('medio')
+  const [voto, setVoto] = useState<number | undefined>()
   const [note, setNote] = useState('')
   const [fatto, setFatto] = useState('')
+  const [salvata, setSalvata] = useState<{ id: string; data: string } | null>(null)
   const kmN = Number(km.replace(',', '.'))
   const min = leggiDurata(durata)
   const valida = kmN > 0 && kmN < 300 && !!min && min > 0
@@ -212,13 +224,16 @@ function NuovaCorsa({ dataIniziale, tipoIniziale }: { dataIniziale: string; tipo
     const [piano, corse] = await Promise.all([leggiPiano(), db.corse.toArray()])
     const scambiato = scambioPerCorsa(piano, data, corse)
     if (scambiato) await salvaPiano(scambiato)
-    await db.corse.put({ id: `${data}-${Date.now().toString(36)}`, data, km: kmN, minuti: min, tipo, fcMedia: Number(fc) || undefined, fatica: FATICA_DI[sens], sensazione: sens, fonte: 'manuale', note: note.trim() || undefined })
+    const id = `${data}-${Date.now().toString(36)}`
+    await db.corse.put({ id, data, km: kmN, minuti: min, tipo, fcMedia: Number(fc) || undefined, ...conVoto(voto), fonte: 'manuale', note: note.trim() || undefined })
+    setSalvata({ id, data })
     festeggia(`Corsa fatta! ${numero(kmN)} km 🏃`)
     setFatto(`Salvata: ${numero(kmN)} km a ${formatoRitmo(min / kmN)} /km.${scambiato ? ' Ho spostato la corsa del piano a questo giorno.' : ''} Ora lo stretching!`)
     setKm('')
     setDurata('')
     setFc('')
     setNote('')
+    setVoto(undefined)
   }
 
   return (
@@ -261,21 +276,8 @@ function NuovaCorsa({ dataIniziale, tipoIniziale }: { dataIniziale: string; tipo
           <p className="text-sm text-mut">Ritmo</p>
           <p className="font-titolo text-2xl font-extrabold tabular-nums">{valida && min ? `${formatoRitmo(min / kmN)} /km` : '–'}</p>
         </div>
-        <div className="col-span-2 grid gap-1">
-          <span className="text-sm text-mut">Com’è andata? La prossima corsa si allunga, resta uguale o si accorcia.</span>
-          <div className="grid grid-cols-3 gap-2">
-            {(['facile', 'medio', 'difficile'] as const).map((x) => (
-              <button
-                key={x}
-                type="button"
-                aria-pressed={sens === x}
-                onClick={() => setSens(x)}
-                className={clsx('min-h-11 rounded-xl border-2 text-[15px] font-semibold capitalize', sens === x ? 'border-corsa bg-corsa text-corsa-ink' : 'border-line bg-s1 text-ink')}
-              >
-                {x}
-              </button>
-            ))}
-          </div>
+        <div className="col-span-2">
+          <Voto voto={voto} onVoto={setVoto} nota="Se è da 4 in giù, la prossima corsa lunga non si allunga." />
         </div>
         <label className="col-span-2 grid gap-1">
           <span className="text-sm text-mut">Note</span>
@@ -289,6 +291,7 @@ function NuovaCorsa({ dataIniziale, tipoIniziale }: { dataIniziale: string; tipo
             {fatto}
           </p>
         )}
+        {salvata && <FotoUscita rif={rifCorsa(salvata.id)} data={salvata.data} className="col-span-2" />}
       </form>
     </Card>
   )

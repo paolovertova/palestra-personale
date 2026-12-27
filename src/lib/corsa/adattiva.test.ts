@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Corsa } from '../../db/db'
-import { kmDiOggi, sensazioneDi } from './adattiva'
+import { conVoto, kmDiOggi, sensazioneDi } from './adattiva'
 
 const c = (data: string, km: number, tipo: Corsa['tipo'], x: Partial<Corsa> = {}): Corsa => ({ id: data, data, km, minuti: km * 8, tipo, fonte: 'manuale', ...x })
 
@@ -18,6 +18,13 @@ describe('corsa che si adatta', () => {
     expect(kmDiOggi('lunga', '2026-12-25', [c('2026-12-18', 3.5, 'lunga', { sensazione: 'medio' }), c('2026-12-23', 3.25, 'facile')], 5).km).toBe(3.75)
     expect(kmDiOggi('lunga', '2026-12-25', [c('2026-12-23', 3.25, 'facile')], 5).km).toBe(3.5)
     expect(kmDiOggi('facile', '2026-12-23', [], 3).km).toBe(3)
+  })
+  it('il voto da 1 a 10: alto si sale, basso si resta', () => {
+    expect([1, 4, 5, 7, 8, 10].map((v) => conVoto(v).sensazione)).toEqual(['difficile', 'difficile', 'medio', 'medio', 'facile', 'facile'])
+    expect(conVoto(9)).toEqual({ voto: 9, sensazione: 'facile', fatica: 2 })
+    expect(conVoto()).toEqual({ voto: undefined, sensazione: undefined, fatica: undefined })
+    expect(kmDiOggi('lunga', '2027-01-09', [c('2027-01-02', 3.75, 'lunga', conVoto(3))], 3.75).km).toBe(3.75)
+    expect(kmDiOggi('lunga', '2027-01-09', [c('2027-01-02', 3.75, 'lunga', conVoto(7))], 3.75).km).toBe(4)
   })
   it('senza «com’è andata» usa la fatica', () => {
     expect(sensazioneDi({ fatica: 3 })).toBe('facile')
