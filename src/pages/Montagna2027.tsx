@@ -1,9 +1,11 @@
 import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronLeft, Trophy } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Box, ChevronLeft, Map as Mappa, Trophy } from 'lucide-react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Paesaggio, postoCampo } from '../components/obiettivi/Paesaggio'
+import type { Props as Props3D } from '../components/obiettivi/Montagna3D'
+import type { Comandi } from '../components/obiettivi/scena3d'
 import { Medaglietta } from '../components/oggi/Alba'
 import { Guarda } from '../components/oggi/Ricordi'
 import { Corridore } from '../components/scene/Corridore'
@@ -12,6 +14,7 @@ import { festeggia } from '../components/ui/Festa'
 import { db, type Foto } from '../db/db'
 import { dataLunga } from '../lib/allenamento/piano'
 import { caricaDati } from '../lib/coach/dati'
+import { cassetto } from '../app/versione'
 import { ALTA, campoRaggiunto, CAMPI, LARGA, lineaFino, PASSI, passiFatti, PRIMO_PASSO, prossimoCampo, puntoDelPasso } from '../lib/obiettivi/montagna'
 
 const px = (n: number) => `${(n / LARGA) * 100}%`
@@ -27,21 +30,185 @@ const leggiVisto = () => {
 }
 const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** La montagna del 2027: si sale di un passo a ogni allenamento, con le foto delle uscite lungo la strada. */
+const segnaVisto = (n: number) => {
+  try {
+    localStorage.setItem(VISTO, String(n))
+  } catch {
+    /* spazio finito o navigazione privata: pazienza */
+  }
+}
+const festaCampo = (da: number, n: number) => {
+  const campo = campoRaggiunto(n)
+  if (campo.a > da) festeggia(campo.a === PASSI ? 'Sei in cima alla montagna!' : `${campo.nome}: ci sei arrivato!`)
+}
+
+/** La scena in 3D pesa: si scarica solo aprendo questa pagina. Se non arriva (senza rete) si torna al disegno. */
+const Montagna3D = lazy<ComponentType<Props3D>>(() =>
+  import('../components/obiettivi/Montagna3D').catch(() => ({
+    default: ({ onErrore }: Props3D) => {
+      useEffect(onErrore, [onErrore])
+      return null
+    },
+  })),
+)
+const VISTA = cassetto('montagna-disegno')
+const leggiDisegno = () => {
+  try {
+    return localStorage.getItem(VISTA) === 'si'
+  } catch {
+    return false
+  }
+}
+
+type Passi = ReturnType<typeof passiFatti>
+interface Comune {
+  passi: Passi
+  /** Le foto raccolte per passo: accanto a quello del loro giorno, o all'ultimo prima. */
+  appese: [number, Foto[]][]
+  scelto: number | null
+  setScelto: (i: number | null) => void
+  setAperta: (id: string) => void
+  barra: ReactNode
+  cartello: (doveSono: () => void, altro?: ReactNode) => ReactNode
+}
+
+/** La montagna del 2027: si sale di un passo a ogni allenamento, con le foto delle uscite lungo la strada. In 3D o disegnata. */
 export default function Montagna2027() {
   const info = useLiveQuery(async () => {
     const [d, foto] = await Promise.all([caricaDati(), db.foto.where('tipo').equals('uscita').toArray()])
     return { passi: passiFatti(d), foto }
   }, [])
   if (!info) return null
-  return <Salita passi={info.passi} foto={info.foto} />
+  return <Montagna passi={info.passi} foto={info.foto} />
 }
 
-function Salita({ passi, foto }: { passi: ReturnType<typeof passiFatti>; foto: Foto[] }) {
-  const n = Math.min(PASSI, passi.length)
-  const [qui, setQui] = useState(() => (calmo() ? n : Math.min(n, leggiVisto())))
+function Montagna({ passi, foto }: { passi: Passi; foto: Foto[] }) {
+  const [disegno, setDisegno] = useState(leggiDisegno)
+  const [guasto, setGuasto] = useState(false)
   const [scelto, setScelto] = useState<number | null>(null)
   const [aperta, setAperta] = useState('')
+  const n = Math.min(PASSI, passi.length)
+  const appese = useMemo(() => {
+    const m = new Map<number, Foto[]>()
+    for (const f of foto.filter((x) => x.data >= PRIMO_PASSO)) {
+      const i = Math.min(PASSI, passi.filter((p) => p.data <= f.data).length)
+      m.set(i, [...(m.get(i) ?? []), f])
+    }
+    return [...m]
+  }, [foto, passi])
+  const prossimo = prossimoCampo(n)
+  const p = scelto === null ? null : passi[scelto]
+  const piatta = disegno || guasto
+  const cambia = () => {
+    setDisegno(!disegno)
+    setScelto(null)
+    try {
+      localStorage.setItem(VISTA, disegno ? 'no' : 'si')
+    } catch {
+      /* pazienza: vale fino a che non chiudi */
+    }
+  }
+  const barra = (
+    <nav aria-label="Montagna" className="sticky top-0 flex justify-between gap-1 px-3 pt-[calc(var(--barra)+6px)] lg:pt-3 [&>*]:pointer-events-auto [&>*]:inline-flex [&>*]:min-h-11 [&>*]:items-center [&>*]:gap-1.5 [&>*]:rounded-full [&>*]:bg-[#0b1030]/70 [&>*]:px-3.5 [&>*]:text-[15px] [&>*]:font-semibold">
+      <Link to="/">
+        <ChevronLeft className="size-5" aria-hidden="true" /> Oggi
+      </Link>
+      {!guasto && (
+        <button type="button" onClick={cambia}>
+          {disegno ? <Box className="size-5 text-[#8fd0ff]" aria-hidden="true" /> : <Mappa className="size-5 text-[#8fd0ff]" aria-hidden="true" />} {disegno ? 'In 3D' : 'Disegnata'}
+        </button>
+      )}
+      <Link to="/obiettivi">
+        <Trophy className="size-5 text-[#ffb35c]" aria-hidden="true" /> Obiettivi
+      </Link>
+    </nav>
+  )
+  const cartello = (doveSono: () => void, altro?: ReactNode) => (
+    <div className="pointer-events-none absolute inset-0 flex items-end">
+      <div className="pointer-events-auto sticky bottom-[calc(96px+env(safe-area-inset-bottom))] mx-3 mb-[calc(96px+env(safe-area-inset-bottom))] w-full rounded-3xl border border-white/15 bg-[#0b1030]/82 p-4 backdrop-blur-md lg:bottom-4 lg:mb-4">
+        {p ? (
+          <div className="flex items-center gap-3">
+            {p.voto && <Medaglietta voto={p.voto} className="size-14 shrink-0" />}
+            <p className="min-w-0 flex-1" aria-live="polite">
+              <span className="block text-[14px] text-white/75 first-letter:uppercase">{dataLunga(p.data)}</span>
+              <b className="block font-titolo text-lg leading-tight">{p.testo}</b>
+            </p>
+            <Bottone piccolo onClick={() => setScelto(null)}>
+              Chiudi
+            </Bottone>
+          </div>
+        ) : (
+          <div className="flex items-end justify-between gap-3">
+            <p>
+              <span className="block font-titolo text-[34px] leading-none font-extrabold tracking-tight tabular-nums">
+                {passi.length}
+                <span className="text-base font-semibold tracking-normal text-white/70"> passi su {PASSI}</span>
+              </span>
+              <span className="mt-1.5 block text-[15px] text-white/85">
+                {!n ? 'Ogni corsa e ogni palestra è un passo in su.' : prossimo ? `${prossimo.a - n === 1 ? 'Manca 1 passo' : `Mancano ${prossimo.a - n} passi`} per ${prossimo.nome.toLowerCase()}` : 'Sei in cima. Che anno!'}
+              </span>
+            </p>
+            <span className="flex shrink-0 flex-col gap-1.5">
+              {altro}
+              <button type="button" onClick={doveSono} className={classiBottone('normale', true)}>
+                Dove sono
+              </button>
+            </span>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+  const comune = { passi, appese, scelto, setScelto, setAperta, barra, cartello }
+  return (
+    <>
+      <h1 className="sr-only">La tua montagna del 2027</h1>
+      {piatta ? <Salita {...comune} /> : <InTreD {...comune} onErrore={() => setGuasto(true)} />}
+      {aperta && <Guarda id={aperta} onChiudi={() => setAperta('')} />}
+    </>
+  )
+}
+
+function InTreD({ passi, appese, scelto, setScelto, setAperta, barra, cartello, onErrore }: Comune & { onErrore: () => void }) {
+  const n = Math.min(PASSI, passi.length)
+  const [da] = useState(() => Math.min(n, leggiVisto()))
+  const comandi = useRef<Comandi | null>(null)
+  const foto = useMemo(() => appese.map(([passo, l]) => ({ passo, id: l[0].id, immagine: l[0].immagine, altre: l.length - 1 })), [appese])
+  return (
+    <div className="montagna relative -mx-[clamp(16px,3vw,40px)] -mt-[calc(20px+var(--barra))] -mb-36 h-dvh overflow-clip bg-[#1a2354] text-white select-none lg:mx-0 lg:my-0 lg:h-[calc(100dvh-7rem)] lg:rounded-[28px]">
+      <Suspense fallback={<p className="absolute inset-0 grid place-items-center text-[15px] text-white/80">Preparo la montagna…</p>}>
+        <Montagna3D
+          passi={passi}
+          foto={foto}
+          da={da}
+          calmo={calmo()}
+          scelto={scelto}
+          comandi={comandi}
+          onPasso={setScelto}
+          onFoto={setAperta}
+          onArrivato={() => {
+            festaCampo(leggiVisto(), n)
+            segnaVisto(n)
+          }}
+          onErrore={onErrore}
+        />
+      </Suspense>
+      <div aria-hidden="true" className="testata-velo pointer-events-none absolute inset-x-0 top-0 h-[calc(var(--barra)+26px)] lg:hidden" />
+      <div className="pointer-events-none absolute inset-0">{barra}</div>
+      {cartello(
+        () => comandi.current?.doveSono(),
+        <button type="button" onClick={() => comandi.current?.intera()} className={classiBottone('normale', true)}>
+          Tutta
+        </button>,
+      )}
+    </div>
+  )
+}
+
+/** La versione disegnata: una strada lunga da scorrere. */
+function Salita({ passi, appese, scelto, setScelto, setAperta, barra, cartello }: Comune) {
+  const n = Math.min(PASSI, passi.length)
+  const [qui, setQui] = useState(() => (calmo() ? n : Math.min(n, leggiVisto())))
   const corridore = useRef<HTMLDivElement>(null)
   const vai = (dolce: boolean) => corridore.current?.scrollIntoView({ block: 'center', behavior: dolce && !calmo() ? 'smooth' : 'auto' })
 
@@ -54,15 +221,8 @@ function Salita({ passi, foto }: { passi: ReturnType<typeof passiFatti>; foto: F
   // ci sono passi nuovi: il corridore li sale davanti a te
   useEffect(() => {
     const da = Math.min(n, leggiVisto())
-    const arriva = () => {
-      try {
-        localStorage.setItem(VISTO, String(n))
-      } catch {
-        /* spazio finito o navigazione privata: pazienza */
-      }
-    }
     if (calmo() || da === n) {
-      arriva()
+      segnaVisto(n)
       const t = setTimeout(() => setQui(n), 0)
       return () => clearTimeout(t)
     }
@@ -76,9 +236,8 @@ function Salita({ passi, foto }: { passi: ReturnType<typeof passiFatti>; foto: F
       vai(false)
       if (k < 1) giro = requestAnimationFrame(passo)
       else {
-        arriva()
-        const campo = campoRaggiunto(n)
-        if (campo.a > da) festeggia(campo.a === PASSI ? 'Sei in cima alla montagna!' : `${campo.nome}: ci sei arrivato!`)
+        segnaVisto(n)
+        festaCampo(da, n)
       }
     }
     const via = setTimeout(() => (giro = requestAnimationFrame(passo)), 900)
@@ -88,22 +247,10 @@ function Salita({ passi, foto }: { passi: ReturnType<typeof passiFatti>; foto: F
     }
   }, [n])
 
-  // le foto stanno accanto al passo di quel giorno (o all'ultimo prima)
-  const appese = useMemo(() => {
-    const m = new Map<number, Foto[]>()
-    for (const f of foto.filter((x) => x.data >= PRIMO_PASSO)) {
-      const i = Math.min(PASSI, passi.filter((p) => p.data <= f.data).length)
-      m.set(i, [...(m.get(i) ?? []), f])
-    }
-    return [...m]
-  }, [foto, passi])
-
   const [x, y] = puntoDelPasso(qui)
   const prossimo = prossimoCampo(n)
-  const p = scelto === null ? null : passi[scelto]
   return (
     <div className="montagna relative -mx-[clamp(16px,3vw,40px)] -mt-[calc(20px+var(--barra))] -mb-36 overflow-clip text-white lg:mx-auto lg:my-0 lg:max-w-[520px] lg:rounded-[28px]" style={{ aspectRatio: `${LARGA}/${ALTA}` }}>
-      <h1 className="sr-only">La tua montagna del 2027</h1>
       <Paesaggio fatti={n} className="absolute inset-0 size-full" />
       <svg viewBox={`0 0 ${LARGA} ${ALTA}`} className="absolute inset-0 size-full" aria-hidden="true">
         {qui > 0 && (
@@ -160,50 +307,12 @@ function Salita({ passi, foto }: { passi: ReturnType<typeof passiFatti>; foto: F
 
       {/* le due strade che restano in vista: indietro e gli obiettivi */}
       <div className="pointer-events-none absolute inset-0">
-        <nav aria-label="Montagna" className="sticky top-0 flex justify-between px-3 pt-[calc(var(--barra)+6px)] lg:pt-3 [&>a]:pointer-events-auto [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center [&>a]:gap-1.5 [&>a]:rounded-full [&>a]:bg-[#0b1030]/70 [&>a]:px-3.5 [&>a]:text-[15px] [&>a]:font-semibold">
-          <Link to="/">
-            <ChevronLeft className="size-5" aria-hidden="true" /> Oggi
-          </Link>
-          <Link to="/obiettivi">
-            <Trophy className="size-5 text-[#ffb35c]" aria-hidden="true" /> Obiettivi 2027
-          </Link>
-        </nav>
+        {barra}
       </div>
       {/* il cartello che resta in vista mentre scorri */}
-      <div className="pointer-events-none absolute inset-0 flex items-end">
-        <div className="pointer-events-auto sticky bottom-[calc(96px+env(safe-area-inset-bottom))] mx-3 mb-[calc(96px+env(safe-area-inset-bottom))] w-full rounded-3xl border border-white/15 bg-[#0b1030]/82 p-4 backdrop-blur-md lg:bottom-4 lg:mb-4">
-          {p ? (
-            <div className="flex items-center gap-3">
-              {p.voto && <Medaglietta voto={p.voto} className="size-14 shrink-0" />}
-              <p className="min-w-0 flex-1" aria-live="polite">
-                <span className="block text-[14px] text-white/75 first-letter:uppercase">{dataLunga(p.data)}</span>
-                <b className="block font-titolo text-lg leading-tight">{p.testo}</b>
-              </p>
-              <Bottone piccolo onClick={() => setScelto(null)}>
-                Chiudi
-              </Bottone>
-            </div>
-          ) : (
-            <div className="flex items-end justify-between gap-3">
-              <p>
-                <span className="block font-titolo text-[34px] leading-none font-extrabold tracking-tight tabular-nums">
-                  {passi.length}
-                  <span className="text-base font-semibold tracking-normal text-white/70"> passi su {PASSI}</span>
-                </span>
-                <span className="mt-1.5 block text-[15px] text-white/85">
-                  {!n ? 'Ogni corsa e ogni palestra è un passo in su.' : prossimo ? `${prossimo.a - n === 1 ? 'Manca 1 passo' : `Mancano ${prossimo.a - n} passi`} per ${prossimo.nome.toLowerCase()}` : 'Sei in cima. Che anno!'}
-                </span>
-              </p>
-              <button type="button" onClick={() => vai(true)} className={classiBottone('normale', true)}>
-                Dove sono
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
+      {cartello(() => vai(true))}
       {/* serve solo per scorrere fin qui */}
       <div ref={corridore} aria-hidden="true" className="pointer-events-none absolute size-px" style={{ left: '50%', top: py(y) }} />
-      {aperta && <Guarda id={aperta} onChiudi={() => setAperta('')} />}
     </div>
   )
 }
