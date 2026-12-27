@@ -1,47 +1,39 @@
 import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowLeftRight, ChevronLeft, ChevronRight, FileUp, Pencil, RotateCcw, Sparkles, Trash2, Undo2 } from 'lucide-react'
+import { ArrowLeftRight, ChevronLeft, ChevronRight, FileUp, Sparkles, Trash2, Undo2 } from 'lucide-react'
 import { useState } from 'react'
-import { daGiorno, dataLunga, giorno, giornoSettimana, NOMI_GIORNI, piuGiorni } from '../../lib/allenamento/piano'
+import { daGiorno, dataLunga, giorno, NOMI_GIORNI, piuGiorni } from '../../lib/allenamento/piano'
 import { chiediGemini, ErroreGemini } from '../../lib/assistente/gemini'
+import { annullaCibo, nomeData, salvaConAnnulla, siPuoAnnullare } from '../../lib/diario/annullaCibo'
 import { PASTI, type IdPasto, type Pasti } from '../../lib/diario/diario'
 import { festaDi } from '../../lib/diario/feste'
 import {
-  cambiaPasto,
   daJsonGemini,
   etichettaDi,
   ISTRUZIONI_PIANO_CIBO,
   leggiPianoCibo,
   leggiPianoTesto,
   lunediDi,
+  pastiDaSpuntare,
   pastiDelPiano,
   prossimoLunedi,
   rimettiGiorno,
   salvaPianoCibo,
   scambiaGiorni,
-  scambiaPasto,
-  segnaPasto,
   togliPianoCibo,
+  tuttiIFatti,
   type PianoCibo,
 } from '../../lib/diario/pianoCibo'
 import { useImpostazioni } from '../../store/impostazioni'
 import { Bottone } from '../ui/Bottone'
 import { Card } from '../ui/Card'
 import { scoppio } from '../ui/Festa'
-import { IconaPasto } from '../scene/Icone'
 import { Finestra } from '../ui/Finestra'
+import { ListaPasti } from './ListaPasti'
 
-const nomeData = (d: string) => `${NOMI_GIORNI[giornoSettimana(daGiorno(d))]} ${daGiorno(d).getDate()}`
 const vuoto = (p: Pasti | null) => !p || !Object.values(p).some((v) => v?.length)
 
-/** Prima di ogni cambio si tiene da parte il piano com'era: un tocco sbagliato si annulla. */
-let prima: PianoCibo | null = null
-async function salvaConAnnulla(vecchio: PianoCibo, nuovo: PianoCibo) {
-  prima = vecchio
-  await salvaPianoCibo(nuovo)
-}
-
-/** La scheda «Piano» della pagina Cibo: la settimana del piano alimentare, da cambiare e scambiare. */
+/** Il piano alimentare: i sette giorni in fila, e sotto i pasti di quello scelto da spuntare, cambiare e scambiare. */
 export function PianoAlimentare() {
   const piano = useLiveQuery(async () => ({ p: await leggiPianoCibo() }), [])
   const [rifai, setRifai] = useState(false)
@@ -52,99 +44,64 @@ export function PianoAlimentare() {
 
 function Settimana({ piano, onRifai }: { piano: PianoCibo; onRifai: () => void }) {
   const oggi = giorno()
-  const [lunedi, setLunedi] = useState(() => (oggi < piano.inizio ? piano.inizio : lunediDi(oggi)))
-  const [pasto, setPasto] = useState<{ data: string; id: IdPasto } | null>(null)
-  const [scambioGiorno, setScambioGiorno] = useState<string | null>(null)
-  const [, aggiorna] = useState(0)
+  const [scelto, setScelto] = useState(oggi)
+  const [scambia, setScambia] = useState(false)
+  const fatti = useLiveQuery(tuttiIFatti, [])
+  const lunedi = lunediDi(scelto)
   const giorni = Array.from({ length: 7 }, (_, i) => giorno(piuGiorni(daGiorno(lunedi), i)))
-  const sposta = (n: number) => setLunedi(giorno(piuGiorni(daGiorno(lunedi), 7 * n)))
+  const sposta = (n: number) => setScelto(giorno(piuGiorni(daGiorno(scelto), 7 * n)))
+  const p = pastiDelPiano(piano, scelto)
+  const festa = festaDi(scelto)
+  const freccia = 'grid size-11 shrink-0 place-items-center rounded-full text-ink transition-transform active:scale-90'
   return (
-    <div className="grid gap-3">
-      {oggi < piano.inizio && (
-        <Card className="bg-acc/10">
-          <p className="font-semibold">Il piano parte {dataLunga(piano.inizio)}.</p>
-          <p className="mt-1 text-[15px] text-mut">Fino ad allora segna nel Diario quello che mangi come sempre.</p>
-        </Card>
-      )}
-      <div className="flex items-center justify-between gap-2">
-        <Bottone aria-label="Settimana prima" disabled={lunedi <= lunediDi(piano.inizio)} onClick={() => sposta(-1)}>
-          <ChevronLeft aria-hidden="true" />
-        </Bottone>
-        <p className="text-center font-semibold" aria-live="polite">
-          Settimana dal {daGiorno(lunedi).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })}
-        </p>
-        <Bottone aria-label="Settimana dopo" onClick={() => sposta(1)}>
-          <ChevronRight aria-hidden="true" />
-        </Bottone>
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+      <div>
+        <div className="mb-1 flex items-center justify-between gap-2">
+          <button type="button" aria-label="Settimana prima" className={freccia} onClick={() => sposta(-1)}>
+            <ChevronLeft className="size-5" aria-hidden="true" />
+          </button>
+          <p className="text-center font-semibold" aria-live="polite">
+            {lunedi === lunediDi(oggi) ? 'Questa settimana' : `Settimana dal ${daGiorno(lunedi).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })}`}
+          </p>
+          <button type="button" aria-label="Settimana dopo" className={freccia} onClick={() => sposta(1)}>
+            <ChevronRight className="size-5" aria-hidden="true" />
+          </button>
+        </div>
+        <div role="group" aria-label="Giorni della settimana" className="grid grid-cols-7 gap-1.5 pt-1">
+          {giorni.map((d) => (
+            <GiornoCibo key={d} data={d} scelto={d === scelto} oggi={d === oggi} da={pastiDaSpuntare(piano, d)} fatti={fatti?.[d] ?? []} onScegli={() => setScelto(d)} />
+          ))}
+        </div>
       </div>
-      {prima && (
-        <button
-          type="button"
-          onClick={() => {
-            const p = prima
-            prima = null
-            aggiorna((n) => n + 1)
-            if (p) void salvaPianoCibo(p)
-          }}
-          className="inline-flex min-h-11 items-center gap-1.5 justify-self-start rounded-full border border-line bg-s1 px-3 text-sm font-semibold text-acct hover:bg-s2"
-        >
-          <Undo2 className="size-4" aria-hidden="true" /> Annulla l’ultimo cambio
-        </button>
-      )}
-      <p className="text-[13px] text-mut">Tocca un pasto per cambiarlo o scambiarlo con quello di un altro giorno.</p>
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        {giorni.map((d) => {
-          const p = pastiDelPiano(piano, d)
-          const festa = festaDi(d)
-          const cambiato = !!piano.cambi?.[d]
-          return (
-            <Card key={d} className={clsx('grid gap-2', d === oggi && 'ring-2 ring-acc')}>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-lg font-bold">
-                  {nomeData(d)}
-                  {festa && <span aria-hidden="true"> {festa.emoji}</span>}
-                  {!vuoto(p) && etichettaDi(piano, d) && <span className="ml-1.5 text-sm font-medium text-mut">· {etichettaDi(piano, d)}</span>}
-                  {d === oggi && <span className="ml-2 rounded-full bg-acc px-2 py-0.5 align-middle text-xs font-bold text-acc-ink">Oggi</span>}
-                </h2>
-                {p && (
-                  <button type="button" onClick={() => setScambioGiorno(d)} className="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-acct">
-                    <ArrowLeftRight className="size-4" aria-hidden="true" /> Scambia giorno
-                  </button>
-                )}
-              </div>
-              {!p ? (
-                <p className="text-[15px] text-mut">Prima dell’inizio del piano.</p>
-              ) : vuoto(p) ? (
-                <p className="text-[15px] text-mut">{festa ? `${festa.nome}: giorno libero, mangia quello che vuoi.` : 'Niente nel piano per questo giorno.'}</p>
-              ) : null}
-              {p && (
-                <ul className="grid gap-1.5">
-                  {PASTI.map((m) => (
-                    <li key={m.id}>
-                      <button type="button" onClick={() => setPasto({ data: d, id: m.id })} className="flex w-full min-w-0 items-center gap-3 rounded-2xl bg-s2 p-2 pr-3 text-left hover:bg-s3">
-                        <IconaPasto id={m.id} className={clsx('size-10 shrink-0', !p[m.id]?.length && 'opacity-40')} />
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-sm font-semibold">{m.nome}</span>
-                          <span className="block text-[14px] text-mut">{p[m.id]?.length ? p[m.id]!.join(' · ') : '—'}</span>
-                        </span>
-                        <Pencil className="mt-0.5 size-4 shrink-0 text-mut" aria-hidden="true" />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {cambiato && (
-                <p className="text-sm text-mut">
-                  Cambiato solo per questa data.{' '}
-                  <button type="button" className="font-semibold text-acct underline" onClick={() => void salvaConAnnulla(piano, rimettiGiorno(piano, d))}>
-                    Rimetti come da piano
-                  </button>
-                </p>
-              )}
-            </Card>
-          )
-        })}
-      </div>
+
+      <Card className="grid grid-cols-[minmax(0,1fr)] gap-3">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 className="text-2xl font-extrabold first-letter:uppercase">{scelto === oggi ? 'Oggi' : nomeData(scelto)}</h2>
+            <p className="text-[14px] text-mut">{(!vuoto(p) && etichettaDi(piano, scelto)) || dataLunga(scelto)}</p>
+          </div>
+          {p && (
+            <Bottone piccolo variante="trasparente" onClick={() => setScambia(true)}>
+              <ArrowLeftRight aria-hidden="true" /> Scambia
+            </Bottone>
+          )}
+        </div>
+        <ListaPasti key={scelto} data={scelto} completa />
+        {piano.cambi?.[scelto] && (
+          <p className="text-sm text-mut">
+            Cambiato solo per questa data.{' '}
+            <button type="button" className="min-h-10 font-semibold text-acct underline" onClick={() => void salvaConAnnulla(piano, rimettiGiorno(piano, scelto))}>
+              Rimetti come da piano
+            </button>
+          </p>
+        )}
+        {siPuoAnnullare() && (
+          <button type="button" onClick={() => void annullaCibo()} className="inline-flex min-h-11 items-center gap-1.5 justify-self-start text-sm font-semibold text-acct">
+            <Undo2 className="size-4" aria-hidden="true" /> Annulla l’ultimo cambio
+          </button>
+        )}
+      </Card>
+
       {!!piano.note?.length && (
         <Card>
           <h2 className="text-lg font-bold">Regole del piano</h2>
@@ -158,7 +115,7 @@ function Settimana({ piano, onRifai }: { piano: PianoCibo; onRifai: () => void }
           </ul>
         </Card>
       )}
-      <div className="mt-2 flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2">
         <Bottone onClick={onRifai}>
           <FileUp aria-hidden="true" /> Sostituisci il piano
         </Bottone>
@@ -172,13 +129,12 @@ function Settimana({ piano, onRifai }: { piano: PianoCibo; onRifai: () => void }
           <Trash2 aria-hidden="true" /> Togli il piano
         </Bottone>
       </div>
-      {pasto && <FinestraPasto piano={piano} data={pasto.data} id={pasto.id} giorni={giorni} onChiudi={() => setPasto(null)} />}
-      {scambioGiorno && (
-        <Finestra titolo={`Scambia ${nomeData(scambioGiorno).toLowerCase()}`} onChiudi={() => setScambioGiorno(null)}>
+      {scambia && (
+        <Finestra titolo={`Scambia ${nomeData(scelto).toLowerCase()}${festa ? ` (${festa.nome})` : ''}`} onChiudi={() => setScambia(false)}>
           <p className="mb-3 text-[15px] text-mut">Tutti i pasti si scambiano, solo per queste due date.</p>
           <ul className="grid gap-2">
             {giorni
-              .filter((d) => d !== scambioGiorno && pastiDelPiano(piano, d))
+              .filter((d) => d !== scelto && pastiDelPiano(piano, d))
               .map((d) => (
                 <li key={d}>
                   <button
@@ -186,8 +142,8 @@ function Settimana({ piano, onRifai }: { piano: PianoCibo; onRifai: () => void }
                     className="flex w-full min-w-0 items-center gap-3 rounded-xl bg-s2 p-3 text-left hover:bg-s3"
                     onClick={(ev) => {
                       scoppio('🔄', ev.currentTarget)
-                      void salvaConAnnulla(piano, scambiaGiorni(piano, scambioGiorno, d))
-                      setScambioGiorno(null)
+                      void salvaConAnnulla(piano, scambiaGiorni(piano, scelto, d))
+                      setScambia(false)
                     }}
                   >
                     <span className="w-[110px] shrink-0 font-semibold">{nomeData(d)}</span>
@@ -202,85 +158,37 @@ function Settimana({ piano, onRifai }: { piano: PianoCibo; onRifai: () => void }
   )
 }
 
-/** Cambia un pasto; con «mangiato» si può anche correggere quello che hai mangiato davvero e spuntarlo subito. */
-export function FinestraPasto({ piano, data, id, giorni, mangiato, onChiudi }: { piano: PianoCibo; data: string; id: IdPasto; giorni: string[]; mangiato?: boolean; onChiudi: () => void }) {
-  const nome = PASTI.find((m) => m.id === id)!.nome
-  const voci = pastiDelPiano(piano, data)?.[id] ?? []
-  const [testo, setTesto] = useState(voci.join('\n'))
-  const nuove = testo.split('\n')
-  const salva = (sempre: boolean) => {
-    void salvaConAnnulla(piano, cambiaPasto(piano, data, id, nuove, sempre))
-    onChiudi()
-  }
+/** Un giorno nella fila: l'anello si riempie uno spicchio per ogni pasto mangiato. */
+function GiornoCibo({ data, scelto, oggi, da, fatti, onScegli }: { data: string; scelto: boolean; oggi: boolean; da: IdPasto[]; fatti: IdPasto[]; onScegli: () => void }) {
+  const festa = festaDi(data)
+  const n = da.filter((x) => fatti.includes(x)).length
+  const giro = 2 * Math.PI * 16
+  const passo = giro / Math.max(1, da.length)
+  const pieno = da.length > 0 && n === da.length
   return (
-    <Finestra titolo={`${nome} di ${nomeData(data).toLowerCase()}`} onChiudi={onChiudi}>
-      <label className="grid gap-1.5">
-        <span className="text-sm font-semibold">Cosa mangi (una cosa per riga)</span>
-        <textarea value={testo} onChange={(e) => setTesto(e.target.value)} rows={4} className="rounded-xl border border-line bg-s1 p-3" />
-      </label>
-      {!!piano.idee?.[id]?.length && (
-        <div className="mt-3">
-          <p className="mb-1.5 text-[13px] font-semibold text-mut">Altre idee dal tuo piano (tocca per usarla):</p>
-          <div className="flex flex-wrap gap-1.5">
-            {piano.idee[id]!.map((x) => (
-              <button key={x} type="button" onClick={() => setTesto(x)} aria-pressed={testo === x} className={clsx('rounded-full border px-3 py-1.5 text-left text-sm', testo === x ? 'border-acc bg-acc/15' : 'border-line bg-s1 hover:bg-s2')}>
-                {x}
-              </button>
-            ))}
-          </div>
-        </div>
+    <button
+      type="button"
+      aria-pressed={scelto}
+      aria-label={`${nomeData(data)}${festa ? `, ${festa.nome}` : ''}${da.length ? `: ${n} pasti su ${da.length}` : ''}`}
+      onClick={onScegli}
+      className={clsx('relative grid justify-items-center gap-1 rounded-2xl border px-0.5 py-2 text-[12px] transition-[scale] active:scale-95', scelto ? 'border-acc bg-s2' : 'border-line bg-s1')}
+    >
+      {festa && (
+        <span className="absolute -top-2 -right-1 text-base leading-none" aria-hidden="true">
+          {festa.emoji}
+        </span>
       )}
-      <div className="mt-3 flex flex-wrap gap-2">
-        {mangiato && (
-          <Bottone
-            variante="primario"
-            disabled={!testo.trim()}
-            onClick={() => {
-              void segnaPasto(data, id, true)
-              salva(false)
-            }}
-          >
-            Ho mangiato questo
-          </Bottone>
-        )}
-        <Bottone variante={mangiato ? 'normale' : 'primario'} onClick={() => salva(false)}>
-          Solo questa volta
-        </Bottone>
-        <Bottone onClick={() => salva(true)}>Tutti i {NOMI_GIORNI[giornoSettimana(daGiorno(data))].toLowerCase()}</Bottone>
-      </div>
-      <h3 className="mt-5 mb-2 font-semibold">Oppure scambia con {nome.toLowerCase()} di…</h3>
-      <ul className="grid gap-2">
-        {giorni
-          .filter((d) => d !== data && pastiDelPiano(piano, d))
-          .map((d) => (
-            <li key={d}>
-              <button
-                type="button"
-                className="flex w-full min-w-0 items-start gap-3 rounded-xl bg-s2 p-3 text-left hover:bg-s3"
-                onClick={(ev) => {
-                  scoppio('🔄', ev.currentTarget)
-                  void salvaConAnnulla(piano, scambiaPasto(piano, data, d, id))
-                  onChiudi()
-                }}
-              >
-                <span className="w-[110px] shrink-0 font-semibold">{nomeData(d)}</span>
-                <span className="min-w-0 flex-1 text-sm text-mut">{(pastiDelPiano(piano, d)?.[id] ?? []).join(' · ') || '—'}</span>
-              </button>
-            </li>
+      <span className={oggi ? 'font-bold text-acct' : 'text-mut'}>{oggi ? 'oggi' : nomeData(data).slice(0, 3)}</span>
+      <span className="relative grid size-10 place-items-center">
+        <svg viewBox="0 0 40 40" className="absolute inset-0 size-full -rotate-90" aria-hidden="true">
+          {pieno && <circle cx="20" cy="20" r="16" fill="#4fd06a" opacity=".25" />}
+          {da.map((m, i) => (
+            <circle key={m} cx="20" cy="20" r="16" fill="none" stroke={i < n ? '#4fd06a' : 'var(--s3)'} strokeWidth="4" strokeDasharray={`${passo - (da.length > 1 ? 3 : 0)} ${giro}`} strokeDashoffset={-i * passo} className="transition-[stroke] duration-500" />
           ))}
-      </ul>
-      {piano.cambi?.[data] && (
-        <Bottone
-          className="mt-4"
-          onClick={() => {
-            void salvaConAnnulla(piano, rimettiGiorno(piano, data))
-            onChiudi()
-          }}
-        >
-          <RotateCcw aria-hidden="true" /> Rimetti il giorno come da piano
-        </Bottone>
-      )}
-    </Finestra>
+        </svg>
+        <b className="font-titolo text-[15px] leading-none tabular-nums">{daGiorno(data).getDate()}</b>
+      </span>
+    </button>
   )
 }
 

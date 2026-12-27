@@ -2,7 +2,7 @@ import clsx from 'clsx'
 
 export const NOMI_VOTO = ['', 'A pezzi', 'Malissimo', 'Male', 'Fatica', 'Così così', 'Discreto', 'Bene', 'Molto bene', 'Benissimo', 'Al massimo']
 /** Dal rosso al verde: il colore pieno solo sul voto scelto. */
-const COLORI = ['', '#ef4b4b', '#f0633f', '#f27b35', '#f4932f', '#f5ab2e', '#e6bb35', '#c3c440', '#93c653', '#5cc268', '#34c27e']
+export const COLORI_VOTO = ['', '#ef4b4b', '#f0633f', '#f27b35', '#f4932f', '#f5ab2e', '#e6bb35', '#c3c440', '#93c653', '#5cc268', '#34c27e']
 
 /** «Come ti sentivi?» da 1 a 10. Ritoccando il voto scelto si toglie. */
 export function Voto({ voto, onVoto, nota }: { voto?: number; onVoto: (v: number | undefined, el: Element) => void; nota?: string }) {
@@ -20,7 +20,7 @@ export function Voto({ voto, onVoto, nota }: { voto?: number; onVoto: (v: number
             aria-label={`${n} su 10, ${NOMI_VOTO[n]}`}
             aria-pressed={voto === n}
             onClick={(e) => onVoto(voto === n ? undefined : n, e.currentTarget)}
-            style={{ borderColor: COLORI[n], ...(voto === n ? { background: COLORI[n] } : {}) }}
+            style={{ borderColor: COLORI_VOTO[n], ...(voto === n ? { background: COLORI_VOTO[n] } : {}) }}
             className={clsx('min-h-11 rounded-xl border-2 font-titolo text-lg font-extrabold tabular-nums transition-transform active:scale-90', voto === n ? 'scale-105 text-[#1b1409]' : 'bg-s1 text-ink')}
           >
             {n}

@@ -9,6 +9,7 @@ import { classiBottone } from '../ui/Bottone'
 import { Card } from '../ui/Card'
 import { Segmentato } from '../ui/Segmentato'
 import { GraficoArea } from './Area'
+import { ComeStai } from './ComeStai'
 import { serieAndamento, type IdSerie, type Serie } from './serie'
 
 /** I grafici che dicono se stai migliorando: distanza, ritmo di corsa, zavorra, peso. */
@@ -17,6 +18,7 @@ export function Andamento({ d, correzioni }: { d: Dati; correzioni: Correzioni }
   const s = serieAndamento(d, correzioni)
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <ComeStai d={d} />
       <Riquadro s={s.distanza} />
       <Riquadro s={s.ritmo} />
       {!ROSA && <Riquadro
