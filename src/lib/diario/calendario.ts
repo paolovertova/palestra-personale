@@ -18,6 +18,8 @@ export interface Appuntamento {
   /** Minuti prima per il promemoria (0 = all'ora giusta), null = nessuno. */
   promemoria: number | null
   ripeti: Ripeti
+  /** Il disegno scelto a mano (vedi tipiImpegno); se manca si capisce dal titolo. */
+  tipo?: string
 }
 
 export const NOMI_RIPETI: Record<Ripeti, string> = { no: 'Una volta', settimana: 'Ogni settimana', mese: 'Ogni mese', anno: 'Ogni anno' }

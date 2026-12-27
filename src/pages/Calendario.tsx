@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Bell, CalendarPlus, ChevronLeft, ChevronRight, Plus, Trash2 } from 'lucide-react'
+import { Bell, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Giornata } from '../components/calendario/Giornata'
+import { Modulo } from '../components/calendario/Modulo'
 import { Mese } from '../components/calendario/Mese'
 import { RigaAppuntamento } from '../components/calendario/RigaAppuntamento'
 import { chiediPermessoNotifiche, notificheConcesse } from '../components/oggi/Promemoria'
@@ -10,28 +11,19 @@ import { Testata } from '../components/scene/Testata'
 import { Bottone } from '../components/ui/Bottone'
 import { Card } from '../components/ui/Card'
 import { Conta } from '../components/ui/Conta'
-import { scoppio } from '../components/ui/Festa'
-import { Finestra } from '../components/ui/Finestra'
 import { daGiorno, dataLunga, giorno, piuGiorni } from '../lib/allenamento/piano'
 import { caricaDati } from '../lib/coach/dati'
 import {
   cadeIl,
   delGiorno,
-  eliminaAppuntamento,
-  fileIcs,
   leggiAppuntamenti,
-  NOMI_RIPETI,
   nuovoIdAppuntamento,
-  PROMEMORIA,
   prossimi,
-  salvaAppuntamento,
   type Appuntamento,
-  type Ripeti,
 } from '../lib/diario/calendario'
 import { tutteLeStelle } from '../lib/diario/stelle'
 import { contaMese, giorniDelMese, giornoMese, primoGiorno } from '../lib/diario/mese'
 
-const campo = 'min-h-11 w-full min-w-0 rounded-xl border border-line bg-s2 px-3'
 const primoDel = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1)
 
 /** Il calendario: ogni giorno col disegno del suo allenamento, e gli appuntamenti. */
@@ -117,7 +109,7 @@ export default function Calendario() {
               <h2 className="mb-3 text-lg font-bold">In arrivo</h2>
               <ul className="grid gap-2">
                 {inArrivo.map(([x, a]) => (
-                  <RigaAppuntamento key={`${a.id}@${x}`} a={a} quando={dataLunga(x)} onModifica={() => setModifica(a)} />
+                  <RigaAppuntamento key={`${a.id}@${x}`} a={a} quando={dataLunga(x)} arrivo={x} onModifica={() => setModifica(a)} />
                 ))}
               </ul>
             </Card>
@@ -138,96 +130,5 @@ export default function Calendario() {
       </div>
       {modifica && <Modulo iniziale={modifica} nuovo={!tutti.some((a) => a.id === modifica.id)} onChiudi={() => setModifica(null)} />}
     </>
-  )
-}
-
-function Modulo({ iniziale, nuovo, onChiudi }: { iniziale: Appuntamento; nuovo: boolean; onChiudi: () => void }) {
-  const [a, setA] = useState(iniziale)
-  const imposta = (x: Partial<Appuntamento>) => setA((v) => ({ ...v, ...x }))
-  const pulito = (): Appuntamento => ({ ...a, titolo: a.titolo.trim(), nota: a.nota?.trim() || undefined, ora: a.ora || undefined })
-  const salva = async () => {
-    await salvaAppuntamento(pulito())
-    scoppio('📅')
-    onChiudi()
-  }
-  // scarica il file .ics: il telefono lo apre nel suo calendario, con l'avviso anche ad app chiusa
-  const alTelefono = () => {
-    const url = URL.createObjectURL(new Blob([fileIcs(pulito())], { type: 'text/calendar' }))
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `${a.titolo.trim().replace(/[^\p{L}\p{N} -]/gu, '') || 'appuntamento'}.ics`
-    link.click()
-    setTimeout(() => URL.revokeObjectURL(url), 5000)
-  }
-  return (
-    <Finestra titolo={nuovo ? 'Nuovo appuntamento' : 'Modifica appuntamento'} onChiudi={onChiudi}>
-      <form
-        className="grid gap-3"
-        onSubmit={(e) => {
-          e.preventDefault()
-          if (a.titolo.trim()) void salva()
-        }}
-      >
-        <label className="grid gap-1.5">
-          <span className="text-sm font-semibold">Cosa</span>
-          <input value={a.titolo} onChange={(e) => imposta({ titolo: e.target.value })} placeholder="es. Visita dal medico" className={campo} />
-        </label>
-        <div className="grid grid-cols-2 gap-3">
-          <label className="grid gap-1.5">
-            <span className="text-sm font-semibold">Giorno</span>
-            <input type="date" value={a.data} onChange={(e) => e.target.value && imposta({ data: e.target.value })} className={campo} />
-          </label>
-          <label className="grid gap-1.5">
-            <span className="text-sm font-semibold">Ora (se c’è)</span>
-            <input type="time" value={a.ora ?? ''} onChange={(e) => imposta({ ora: e.target.value })} className={campo} />
-          </label>
-        </div>
-        <label className="grid gap-1.5">
-          <span className="text-sm font-semibold">Promemoria</span>
-          <select value={a.promemoria === null ? 'no' : String(a.promemoria)} onChange={(e) => imposta({ promemoria: e.target.value === 'no' ? null : Number(e.target.value) })} className={campo}>
-            {PROMEMORIA.map((p) => (
-              <option key={p.nome} value={p.minuti === null ? 'no' : String(p.minuti)}>
-                {p.nome}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="grid gap-1.5">
-          <span className="text-sm font-semibold">Si ripete</span>
-          <select value={a.ripeti} onChange={(e) => imposta({ ripeti: e.target.value as Ripeti })} className={campo}>
-            {(Object.keys(NOMI_RIPETI) as Ripeti[]).map((r) => (
-              <option key={r} value={r}>
-                {NOMI_RIPETI[r]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="grid gap-1.5">
-          <span className="text-sm font-semibold">Note</span>
-          <textarea value={a.nota ?? ''} onChange={(e) => imposta({ nota: e.target.value })} rows={2} className={`${campo} py-2`} />
-        </label>
-        <div className="flex flex-wrap gap-2 pt-1">
-          <Bottone type="submit" variante="primario" disabled={!a.titolo.trim()}>
-            Salva
-          </Bottone>
-          <Bottone disabled={!a.titolo.trim()} onClick={alTelefono}>
-            <CalendarPlus aria-hidden="true" /> Metti nel calendario del telefono
-          </Bottone>
-          {!nuovo && (
-            <Bottone
-              variante="trasparente"
-              onClick={async () => {
-                if (!confirm(`Eliminare «${a.titolo}»?`)) return
-                await eliminaAppuntamento(a.id)
-                onChiudi()
-              }}
-            >
-              <Trash2 aria-hidden="true" /> Elimina
-            </Bottone>
-          )}
-        </div>
-        <p className="text-[13px] text-mut">Quando l’hai fatto tocca la stella: diventa una stella di quel giorno. I promemoria arrivano mentre l’app è aperta. Per l’avviso anche ad app chiusa, mettilo nel calendario del telefono.</p>
-      </form>
-    </Finestra>
   )
 }

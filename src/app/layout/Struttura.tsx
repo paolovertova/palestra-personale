@@ -4,6 +4,7 @@ import { preparaAudio } from '../../lib/strumenti/suoni'
 import { sbloccaVoce } from '../../lib/assistente/voce'
 import { BarraTimer } from '../../components/allenamento/BarraTimer'
 import { ContoGrande } from '../../components/allenamento/ContoGrande'
+import { Sfondo } from '../../components/scene/Sfondo'
 import { Promemoria } from '../../components/oggi/Promemoria'
 import { Festa } from '../../components/ui/Festa'
 import { SchermataAccesso } from '../../components/cloud/SchermataAccesso'
@@ -79,6 +80,7 @@ export function Struttura() {
       <a href="#contenuto" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-acc focus:px-3 focus:py-2 focus:text-acc-ink">
         Vai al contenuto
       </a>
+      <Sfondo />
       <Sidebar />
       <div className="min-w-0">
         <BarraSuperiore />
