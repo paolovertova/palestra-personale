@@ -16,6 +16,7 @@ import { Figura } from '../figure/Figura'
 import { TastoCamminata } from '../oggi/Camminata'
 import { TastoMalato } from '../oggi/Malato'
 import { FotoUscita } from '../oggi/Ricordi'
+import { TastoVoto } from '../oggi/VotoCorsa'
 import { TessereStella } from '../oggi/Stelle'
 import { IconaMedicina, IconaPasto } from '../scene/Icone'
 import { Disegno, FONDO, momentoDi, type Scena } from '../scene/Scene'
@@ -70,6 +71,7 @@ export function Giornata({ x, d, oggi, impegni, onNuovo, onModifica }: { x: Gior
                 in {formatoDurata(c.minuti)}, {formatoRitmo(ritmo(c))} al km
               </span>
             </p>
+            <TastoVoto corsa={c} />
             <FotoUscita rif={rifCorsa(c.id)} data={c.data} />
           </div>
         ))}
@@ -81,7 +83,7 @@ export function Giornata({ x, d, oggi, impegni, onNuovo, onModifica }: { x: Gior
         )}
         {!x.fatto && x.g.tipo === 'corsa' && (
           <p className="text-[15px] text-mut">
-            {x.gara ? 'Il giorno che aspettavi: parti piano e goditela.' : `${NOMI_CORSA[x.g.corsa?.tipo ?? 'facile']}. I km li decide l’app dalle tue ultime corse.`}
+            {x.gara ? 'Il giorno che aspettavi: parti piano e goditela.' : `${NOMI_CORSA[x.g.corsa?.tipo ?? 'facile']}. ${x.g.corsa?.fissa ? `${numero(x.g.corsa.km)} km, a ritmo tranquillo.` : 'I km li decide l’app dalle tue ultime corse.'}`}
           </p>
         )}
         {x.g.tipo === 'palestra' && !cambiato && (

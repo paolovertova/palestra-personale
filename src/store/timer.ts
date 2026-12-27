@@ -11,6 +11,8 @@ interface StatoTimer {
   durata: number
   /** Cosa viene dopo (es. "Chest press, serie 2"). */
   prossimo: string
+  /** Quanti recuperi sono arrivati in fondo (non saltati): fa comparire «Via!». */
+  finiti: number
   avvia: (secondi: number, prossimo?: string) => void
   aggiungi: (secondi: number) => void
   ferma: () => void
@@ -18,14 +20,23 @@ interface StatoTimer {
 
 let intervallo: ReturnType<typeof setInterval> | undefined
 let ultimoBip = -1
+/** Durante il recupero lo schermo resta acceso: a telefono bloccato il suono non partirebbe. */
+let sveglio: Promise<WakeLockSentinel | undefined> | undefined
+const tieniAcceso = () => (sveglio ??= navigator.wakeLock?.request('screen').catch(() => undefined))
+const lasciaSpegnere = () => {
+  void sveglio?.then((s) => s?.release()).catch(() => undefined)
+  sveglio = undefined
+}
 
 export const useTimer = create<StatoTimer>()((set, get) => ({
   fine: null,
   durata: 0,
   prossimo: '',
+  finiti: 0,
   avvia: (secondi, prossimo = '') => {
     clearInterval(intervallo)
     ultimoBip = -1
+    void tieniAcceso()
     set({ fine: Date.now() + secondi * 1000, durata: secondi, prossimo })
     intervallo = setInterval(() => {
       const f = get().fine
@@ -38,8 +49,12 @@ export const useTimer = create<StatoTimer>()((set, get) => ({
       }
       if (resto <= 0) {
         clearInterval(intervallo)
-        if (suoni) segnaleFine()
-        set({ fine: null })
+        lasciaSpegnere()
+        // riaprendo il telefono molto dopo non serve più suonare
+        if (resto > -10) {
+          if (suoni) segnaleFine()
+          set({ fine: null, finiti: get().finiti + 1 })
+        } else set({ fine: null })
       }
     }, 250)
   },
@@ -49,6 +64,7 @@ export const useTimer = create<StatoTimer>()((set, get) => ({
   },
   ferma: () => {
     clearInterval(intervallo)
+    lasciaSpegnere()
     set({ fine: null })
   },
 }))

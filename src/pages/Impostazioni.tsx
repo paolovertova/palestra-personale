@@ -13,7 +13,7 @@ import { parla, voceDisponibile } from '../lib/assistente/voce'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import { giorno, numero } from '../lib/allenamento/piano'
-import { preparaAudio, segnaleFine } from '../lib/strumenti/suoni'
+import { preparaAudio, provaConto } from '../lib/strumenti/suoni'
 import { CREDITI_DISEGNI, LICENZA_DISEGNI } from '../lib/esercizi/disegni'
 import { limita, useImpostazioni } from '../store/impostazioni'
 
@@ -62,16 +62,28 @@ export default function Impostazioni() {
             <Interruttore etichetta="Timer di recupero automatico" descrizione="Parte da solo quando spunti una serie" attivo={s.timerAutomatico} onCambia={(v) => s.imposta('timerAutomatico', v)} />
             <Interruttore
               etichetta="Suoni"
-              descrizione="Bip negli ultimi 3 secondi del recupero e a fine tempo (e vibrazione su Android)"
+              descrizione="3, 2, 1, via a fine recupero (e vibrazione su Android)"
               attivo={s.suoni}
               onCambia={(v) => {
                 s.imposta('suoni', v)
                 if (v) {
                   preparaAudio()
-                  segnaleFine()
+                  provaConto()
                 }
               }}
             />
+            {s.suoni && (
+              <Bottone
+                piccolo
+                className="mb-2"
+                onClick={() => {
+                  preparaAudio()
+                  provaConto()
+                }}
+              >
+                Prova il 3, 2, 1
+              </Bottone>
+            )}
             <div className="flex flex-wrap items-center justify-between gap-3 py-2.5">
               <span>
                 <span className="block font-medium">Bilanciere</span>

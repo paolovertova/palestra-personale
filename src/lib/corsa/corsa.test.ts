@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatoDurata, formatoRitmo, leggiDurata, leggiFileCorsa, PROGRAMMI, settimanaProgramma, stima5k, zoneCardiache } from './corsa'
+import { formatoDurata, formatoRitmo, leggiDurata, leggiFileCorsa, PROGRAMMI, ritmoTranquillo, settimanaProgramma, stima5k, zoneCardiache } from './corsa'
 
 describe('corsa', () => {
   it('ritmo e durata', () => {
@@ -45,5 +45,12 @@ describe('corsa', () => {
     </Track></Lap></Activity></Activities></TrainingCenterDatabase>`
     expect(leggiFileCorsa(tcx)).toMatchObject({ km: 5, minuti: 30, fcMedia: 140 })
     expect(() => leggiFileCorsa('<gpx></gpx>')).toThrow()
+  })
+
+  it('il ritmo tranquillo è quello del piano, o quello che tieni davvero', () => {
+    const c = (km: number, minuti: number, tipo: 'facile' | 'gara' = 'facile') => ({ id: `${km}`, data: '2026-12-01', km, minuti, tipo, fonte: 'manuale' as const })
+    expect(ritmoTranquillo([undefined, 'poi corri a 8:15-8:45 al km'], [c(3, 30)])).toEqual([8.25, 8.75])
+    expect(ritmoTranquillo([], [c(3, 24), c(2, 17), c(4, 36), c(5, 25, 'gara')])).toEqual([8.25, 8.75])
+    expect(ritmoTranquillo([], [])).toBeNull()
   })
 })

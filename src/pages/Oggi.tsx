@@ -10,6 +10,7 @@ import { Testata } from '../components/scene/Testata'
 import { FotoOFigura } from '../components/figure/Figura'
 import { CheckIn } from '../components/oggi/CheckIn'
 import { TastoCamminata } from '../components/oggi/Camminata'
+import { TastoVoto } from '../components/oggi/VotoCorsa'
 import { FotoUscita } from '../components/oggi/Ricordi'
 import { rifCorsa } from '../lib/diario/ricordi'
 import { GiornataMalato, TastoMalato } from '../components/oggi/Malato'
@@ -66,8 +67,7 @@ import { Invito } from '../components/obiettivi/Invito'
 import { Stelle } from '../components/oggi/Stelle'
 import { Benvenuto } from '../components/oggi/Benvenuto'
 import { Scarico } from '../components/oggi/Scarico'
-import { Voto } from '../components/ui/Voto'
-import { conVoto, kmDiOggi, leggiKmScelti, MINIMO, PASSO, salvaKmScelti } from '../lib/corsa/adattiva'
+import { kmDiOggi, leggiKmScelti, MINIMO, PASSO, salvaKmScelti } from '../lib/corsa/adattiva'
 import { cercaEsercizi, trovaEsercizio } from '../lib/esercizi/catalogo'
 import { dopoStessoGruppo } from '../lib/allenamento/aggiunte'
 import { leggiCyclette, minutiCyclette, segnaCyclette } from '../lib/allenamento/cyclette'
@@ -758,13 +758,11 @@ function GiornoCorsa({ data, g }: { data: string; g: GiornoPiano }) {
             <p className="mt-4 rounded-xl bg-s2 p-3 text-[15px]">
               <b>Fatta:</b> {numero(fatta.km)} km in {Math.round(fatta.minuti)} min · {formatoRitmo(ritmo(fatta))} /km
             </p>
+            <TastoVoto corsa={fatta} />
             <FotoUscita rif={rifCorsa(fatta.id)} data={data} className="mt-3" />
-            <div className="mt-4">
-              <Voto voto={fatta.voto} onVoto={(v) => void db.corse.update(fatta.id, conVoto(v))} />
-            </div>
           </>
         ) : (
-          <Link to={`/corsa?data=${data}&tipo=${g.corsa?.tipo ?? 'facile'}`} className={clsx(classiBottone('primario'), 'mt-4 w-full bg-corsa text-corsa-ink')}>
+          <Link to={`/corsa?data=${data}&tipo=${g.corsa?.tipo ?? 'facile'}&km=${info.adatta.km}`} className={clsx(classiBottone('primario'), 'mt-4 w-full bg-corsa text-corsa-ink')}>
             Segna la corsa
           </Link>
         )}

@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router'
 import { preparaAudio } from '../../lib/strumenti/suoni'
 import { sbloccaVoce } from '../../lib/assistente/voce'
 import { BarraTimer } from '../../components/allenamento/BarraTimer'
+import { ContoGrande } from '../../components/allenamento/ContoGrande'
 import { Promemoria } from '../../components/oggi/Promemoria'
 import { Festa } from '../../components/ui/Festa'
 import { SchermataAccesso } from '../../components/cloud/SchermataAccesso'
@@ -73,6 +74,7 @@ export function Struttura() {
         preparaAudio()
         sbloccaVoce()
       }}
+      onClickCapture={preparaAudio}
     >
       <a href="#contenuto" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-acc focus:px-3 focus:py-2 focus:text-acc-ink">
         Vai al contenuto
@@ -88,6 +90,7 @@ export function Struttura() {
       <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top)] bg-bg" />
       <BarraSchede />
       <BarraTimer />
+      <ContoGrande />
       <Promemoria />
       <Festa />
     </div>

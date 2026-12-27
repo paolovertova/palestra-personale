@@ -64,6 +64,26 @@ export function ritmiDa5k(minuti5k: number) {
   ]
 }
 
+/**
+ * Il ritmo delle corse tranquille: quello scritto nel piano («8:15-8:45 al km»), se c'è;
+ * altrimenti quello che tieni davvero nelle ultime corse facili e lunghe, 15 secondi in più o in meno.
+ */
+export function ritmoTranquillo(testi: (string | undefined)[], corse: Corsa[]): [number, number] | null {
+  for (const t of testi) {
+    const m = /(\d{1,2}):(\d\d)\s*[-–]\s*(\d{1,2}):(\d\d) al km/.exec(t ?? '')
+    if (m) return [Number(m[1]) + Number(m[2]) / 60, Number(m[3]) + Number(m[4]) / 60]
+  }
+  const r = corse
+    .filter((c) => (c.tipo === 'facile' || c.tipo === 'lunga') && c.km > 0 && c.minuti > 0)
+    .sort((a, b) => b.data.localeCompare(a.data))
+    .slice(0, 6)
+    .map(ritmo)
+    .sort((a, b) => a - b)
+  if (!r.length) return null
+  const meta = r[Math.floor(r.length / 2)]
+  return [meta - 0.25, meta + 0.25]
+}
+
 /** Il miglior tempo stimato sui 5 km dalle corse fatte (formula di Riegel). */
 export function stima5k(corse: Corsa[]): number | null {
   let migliore: number | null = null
