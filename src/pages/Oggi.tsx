@@ -689,12 +689,12 @@ function GiornoCorsa({ data, g }: { data: string; g: GiornoPiano }) {
     ])
     return {
       corse,
-      adatta: kmDiOggi(g.corsa?.tipo ?? 'facile', data, tutte, g.corsa?.km ?? 3, scelta, g.corsa?.dal, leggero),
+      adatta: kmDiOggi(g.corsa?.tipo ?? 'facile', data, tutte, g.corsa?.km ?? 3, scelta, g.corsa?.dal, leggero, g.corsa?.fissa),
       scarico: leggero(data),
       prog: corsaDelProgramma(piano, data, prog),
       mob: mob.filter((m) => m.data === data).map((m) => m.routine),
     }
-  }, [data, g.corsa?.tipo, g.corsa?.km, g.corsa?.dal])
+  }, [data, g.corsa?.tipo, g.corsa?.km, g.corsa?.dal, g.corsa?.fissa])
   if (!info) return null
   const fatta = info.corse[0]
   const dimmi = (x: Sensazione) => fatta && void db.corse.update(fatta.id, { sensazione: x, fatica: FATICA_DI[x] })

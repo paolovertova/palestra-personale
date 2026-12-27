@@ -2,7 +2,7 @@ import type { GiornoPiano, Piano, VocePiano } from './piano'
 
 /**
  * Dal 28 dicembre 2026: 3 corse e 2 palestra, coi km ripartiti da quelli di adesso
- * (2 km facili, ripetute brevi, 3,5 km lenti). Decisa con Paolo il 24 dicembre.
+ * (2 km, 3,25 km e la lunga da 3,75 km, tutte lente: le ripetute più avanti, con più km nelle gambe).
  */
 export const DAL_28 = '2026-12-28'
 
@@ -25,18 +25,18 @@ const VENERDI: GiornoPiano = {
   esercizi: [v('trazioni-zavorrate', 4, 5, 150), v('dip-zavorrati', 4, 6, 150), v('rem', 3, 10), v('leg-curl', 3, 12), v('croci', 3, 12), v('curl', 3, 10), v('push', 3, 12), v('plank-laterale', 2, 30)],
 }
 
+/** Le tre corse, tutte tranquille per costruire la base (decise con Paolo il 27 dicembre): 2 e 3,25 km fissi, cresce solo la lunga. */
+const LUNEDI: GiornoPiano = { tipo: 'corsa', nome: 'Corsa facile', esercizi: [], corsa: { tipo: 'facile', km: 2, dal: DAL_28, testo: LENTA, fissa: true } }
+const GIOVEDI: GiornoPiano = { tipo: 'corsa', nome: 'Corsa media', esercizi: [], corsa: { tipo: 'facile', km: 3.25, dal: DAL_28, testo: LENTA, fissa: true } }
+const SABATO: GiornoPiano = { tipo: 'corsa', nome: 'Corsa lunga', esercizi: [], corsa: { tipo: 'lunga', km: 3.75, dal: DAL_28, testo: LENTA } }
+
 export const GIORNI_28: GiornoPiano[] = [
-  { tipo: 'corsa', nome: 'Corsa facile', esercizi: [], corsa: { tipo: 'facile', km: 2, dal: DAL_28, testo: LENTA } },
+  LUNEDI,
   MARTEDI,
   RIPOSO,
-  {
-    tipo: 'corsa',
-    nome: 'Ripetute',
-    esercizi: [],
-    corsa: { tipo: 'ripetute', km: 2.5, testo: '800 m lenti, poi 4 × 300 m a circa 7:15-7:30 al km con 2 minuti di camminata tra uno e l’altro, infine 500 m lenti.' },
-  },
+  GIOVEDI,
   VENERDI,
-  { tipo: 'corsa', nome: 'Corsa lunga', esercizi: [], corsa: { tipo: 'lunga', km: 3.5, dal: DAL_28, testo: LENTA } },
+  SABATO,
   RIPOSO,
 ]
 
@@ -98,4 +98,12 @@ export const GIORNI_NORMALI = ['28', '29', '30', '31'].map((d) => `2026-12-${d}`
 export function conSettimanaNormale(p: Piano): Piano {
   const speciali = Object.fromEntries(Object.entries(p.speciali ?? {}).filter(([d]) => !GIORNI_NORMALI.includes(d)))
   return { ...p, speciali, leggere: (p.leggere ?? []).filter((x) => x !== DAL_28) }
+}
+
+/** Mette le tre corse tranquille nella settimana dal 28 già salvata; un giorno che non è più di corsa resta com'è. */
+export function conTreCorseLente(p: Piano): Piano {
+  const nuove: Record<number, GiornoPiano> = { 0: LUNEDI, 3: GIOVEDI, 5: SABATO }
+  const metti = (giorni: GiornoPiano[]) => giorni.map((g, i) => (nuove[i] && g.tipo === 'corsa' ? nuove[i] : g))
+  if (p.prossimo?.dal === DAL_28) return { ...p, prossimo: { ...p.prossimo, giorni: metti(p.prossimo.giorni) } }
+  return p.prima?.al === DAL_28 ? { ...p, giorni: metti(p.giorni) } : p
 }

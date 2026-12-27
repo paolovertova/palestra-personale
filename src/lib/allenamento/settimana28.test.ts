@@ -48,6 +48,12 @@ describe('settimana dal 28 dicembre', () => {
     for (const x of GIORNI_28.flatMap((y) => y.esercizi)) expect(trovaEsercizio(x.esercizio), x.esercizio).toBeTruthy()
   })
 
+  it('le corse fisse restano uguali, cambiate a mano solo per quel giorno', () => {
+    const fatte = [c('2026-12-28', 2, 'facile')]
+    const km = (data: string, scelta: { data: string; km: number } | null = null) => kmDiOggi('facile', data, fatte, 3.25, scelta, DAL_28, undefined, true).km
+    expect([km('2026-12-31'), km('2027-01-07'), km('2026-12-31', { data: '2026-12-31', km: 3 }), km('2027-01-07', { data: '2026-12-31', km: 3 })]).toEqual([3.25, 3.25, 3, 3.25])
+  })
+
   it('i km ripartono da 2 e 3,5, poi 250 m in più', () => {
     const prima = [c('2026-12-23', 3.26, 'facile'), c('2026-12-26', 3.5, 'lunga')]
     const scelta = { data: '2026-12-18', km: 3.5 }

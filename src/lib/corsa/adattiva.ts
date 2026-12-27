@@ -29,15 +29,17 @@ const quarto = (km: number) => Math.round(km * 4) / 4
  * Se l'ultima volta è stata dura si resta uguali. Senza corse precedenti vale il piano.
  * Con «dal» si riparte dai km del piano: le corse (e le scelte) di prima non contano.
  * Con «scarico» (e nei rientri dalla malattia): quei giorni le corse sono più corte, e non contano per i km delle settimane dopo.
+ * Con «fissa»: i km sono sempre quelli del piano (se li cambi con − e + vale solo per quel giorno).
  */
-export function kmDiOggi(tipo: TipoCorsa, data: string, corse: Corsa[], dalPiano: number, scelta?: KmScelti | null, dal = '', scarico: (data: string) => boolean | 'scarico' | 'rientro' = () => false): { km: number; perche: string } {
+export function kmDiOggi(tipo: TipoCorsa, data: string, corse: Corsa[], dalPiano: number, scelta?: KmScelti | null, dal = '', scarico: (data: string) => boolean | 'scarico' | 'rientro' = () => false, fissa = false): { km: number; perche: string } {
   // i km decisi da te valgono fino alla prima corsa fatta da quel giorno in poi
-  if (scelta && scelta.data >= dal && scelta.data <= data && !corse.some((c) => c.data >= scelta.data && c.data < data)) return { km: scelta.km, perche: 'Decisi da te.' }
+  if (scelta && (!fissa || scelta.data === data) && scelta.data >= dal && scelta.data <= data && !corse.some((c) => c.data >= scelta.data && c.data < data)) return { km: scelta.km, perche: 'Decisi da te.' }
   const leggera = scarico(data)
   if (leggera && tipo !== 'gara') {
-    const pieni = kmDiOggi(tipo, data, corse.filter((c) => !scarico(c.data)), dalPiano, null, dal).km
+    const pieni = kmDiOggi(tipo, data, corse.filter((c) => !scarico(c.data)), dalPiano, null, dal, undefined, fissa).km
     return { km: Math.max(MINIMO, quarto(pieni * 0.7)), perche: leggera === 'rientro' ? 'Rientro leggero: più corta e tranquilla.' : 'Settimana di scarico: più corta, per recuperare.' }
   }
+  if (fissa) return { km: dalPiano, perche: 'Sempre questi km, tranquilli: a crescere è la lunga del sabato.' }
   const stesse = corse.filter((c) => !scarico(c.data) && c.data >= dal && c.data < data && (c.tipo === tipo || (![tipo, c.tipo].includes('lunga') && ![tipo, c.tipo].includes('ripetute')))).sort((a, b) => b.data.localeCompare(a.data))
   const ultima = stesse[0]
   if (!ultima && dal) return { km: dalPiano, perche: 'Si riparte da qui, poi si sale piano.' }

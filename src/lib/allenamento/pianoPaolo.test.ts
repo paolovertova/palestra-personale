@@ -30,8 +30,8 @@ describe('app vuota (appena rimessa nella Home)', () => {
     expect(giornoDelPiano(p, '2026-12-27').esercizi[0].esercizio).toBe('trazioni-zavorrate')
     expect(giornoDelPiano(pianoDel(p, '2026-12-29'), '2026-12-29').esercizi.map((x) => x.esercizio)).toEqual(['trazioni', 'dip', 'leg', 'panca-manubri', 'goblet-squat', 'affondi', 'alzate-cavo', 'curl-martello'])
     expect(JSON.stringify(p)).not.toContain('"lat"')
-    // la settimana dal 28 è quella normale, con le ripetute il giovedì e niente di alleggerito
-    expect(giornoDelPiano(pianoDel(p, '2026-12-31'), '2026-12-31').corsa?.tipo).toBe('ripetute')
+    // la settimana dal 28 è quella normale, con tre corse tranquille e niente di alleggerito
+    expect(['2026-12-28', '2026-12-31', '2027-01-02'].map((x) => giornoDelPiano(pianoDel(p, x), x).corsa?.km)).toEqual([2, 3.25, 3.75])
     expect(inRientro('2026-12-29', { ...p, malato: ['2026-12-26', '2026-12-27'] }, [], await leggiRientriSaltati())).toBe(false)
   })
 

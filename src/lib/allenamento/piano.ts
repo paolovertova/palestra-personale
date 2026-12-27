@@ -22,7 +22,8 @@ export interface GiornoPiano {
   nome: string
   esercizi: VocePiano[]
   /** `testo` = come si fa (es. le ripetute); `dal` = i km ripartono da qui, senza contare le corse di prima. */
-  corsa?: { tipo: TipoCorsa; km: number; testo?: string; dal?: string }
+  /** `fissa`: i km restano quelli scritti qui, non salgono da soli. */
+  corsa?: { tipo: TipoCorsa; km: number; testo?: string; dal?: string; fissa?: boolean }
   /** Routine di mobilità o stretching del giorno (id di routinePronte o personale). */
   routine?: string
 }
