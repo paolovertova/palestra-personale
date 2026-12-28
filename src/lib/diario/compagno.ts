@@ -7,7 +7,7 @@ import { pianoRispettato } from './pianoCibo'
 
 /* Il drago che cresce con te. I punti non si salvano: si rifanno ogni volta da quello che hai segnato, quindi vale anche il passato e non si perdono mai. */
 
-export const leggiNome = () => leggiMeta<string>('compagno-nome', '')
+export const leggiNome = () => leggiMeta<string>('compagno-nome', 'Zeus')
 export const salvaNome = (nome: string) => scriviMeta('compagno-nome', nome.trim().slice(0, 16))
 
 /** Le trasformazioni: a che livello arrivano cosa portano e i loro colori. */
