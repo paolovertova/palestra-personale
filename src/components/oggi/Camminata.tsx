@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { numero } from '../../lib/allenamento/piano'
 import { leggiKm, salvaCamminata, tutteLeCamminate } from '../../lib/diario/camminate'
 import { fotoDi, rifCamminata, togliFotoDi } from '../../lib/diario/ricordi'
+import { Oggetto } from '../tre/Oggetto'
 import { IconaCamminata } from '../scene/Icone'
 import { Bottone } from '../ui/Bottone'
 import { scoppio } from '../ui/Festa'
@@ -19,7 +20,7 @@ export function TastoCamminata({ data }: { data: string }) {
   return (
     <>
       <Bottone onClick={() => setApri(true)}>
-        <IconaCamminata className="h-5! w-6!" />
+        <Oggetto nome="cartello" fermo className="w-11" />
         {km ? `Camminata: ${numero(km)} km` : 'Camminata'}
       </Bottone>
       {!!km && <FotoUscita rif={rifCamminata(data)} data={data} />}

@@ -1,3 +1,4 @@
+import { Oggetto } from '../tre/Oggetto'
 import { Undo2 } from 'lucide-react'
 import { segnaMalato } from '../../lib/allenamento/piano'
 import { IconaMedicina } from '../scene/Icone'
@@ -8,7 +9,7 @@ import { Card } from '../ui/Card'
 export function TastoMalato({ data, malato, passato = false, className }: { data: string; malato: boolean; passato?: boolean; className?: string }) {
   return (
     <Bottone className={className} onClick={() => void segnaMalato(data, !malato)}>
-      {malato ? <Undo2 aria-hidden="true" /> : <IconaMedicina className="h-5!" />}
+      {malato ? <Undo2 aria-hidden="true" /> : <Oggetto nome="termometro" fermo className="w-11" />}
       {malato ? 'Rimetti nei conteggi' : passato ? 'Quel giorno stavo male' : 'Oggi sto male'}
     </Bottone>
   )

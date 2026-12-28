@@ -1,3 +1,4 @@
+import { ROSA } from '../app/versione'
 import { ClipboardList, ClipboardPaste, Cloud, Dumbbell, HardDrive, type LucideIcon, MessageCircle, RotateCcw, Scale, User } from 'lucide-react'
 import { Link } from 'react-router'
 import { useState, type ReactNode } from 'react'
@@ -117,6 +118,11 @@ export default function Impostazioni() {
               />
             )}
             <ChiaveGemini />
+            {!ROSA && (
+              <Link to="/coach" className={classiBottone('normale')}>
+                Apri il coach
+              </Link>
+            )}
           </Sezione>
 
           <Sezione icona={Cloud} colore="#2f6fd0" titolo="Cloud e sincronizzazione">

@@ -1,0 +1,240 @@
+import * as THREE from 'three'
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+
+/* Gli oggetti 3D dell'app. Qui si modellano e si fotografano a giro completo: l'app mostra solo le foto. */
+
+const m = (color: string, x: Partial<THREE.MeshPhysicalMaterialParameters> = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.38, clearcoat: 0.6, clearcoatRoughness: 0.25, ...x })
+const metallo = (c: string) => m(c, { metalness: 0.95, roughness: 0.24 })
+type G = THREE.BufferGeometry
+const p = (g: G, mat: THREE.Material, x = 0, y = 0, z = 0, r: [number, number, number] = [0, 0, 0], s: number | [number, number, number] = 1) => {
+  const o = new THREE.Mesh(g, mat)
+  o.position.set(x, y, z)
+  o.rotation.set(...r)
+  if (typeof s === 'number') o.scale.setScalar(s)
+  else o.scale.set(...s)
+  o.castShadow = o.receiveShadow = true
+  return o
+}
+const box = (a: number, b: number, c: number, r = 0.08) => new RoundedBoxGeometry(a, b, c, 5, r)
+const cil = (a: number, b: number, h: number, n = 48) => new THREE.CylinderGeometry(a, b, h, n)
+const sfera = (r: number) => new THREE.SphereGeometry(r, 48, 32)
+const cap = (r: number, l: number) => new THREE.CapsuleGeometry(r, l, 12, 32)
+const toro = (r: number, t: number, arco = Math.PI * 2) => new THREE.TorusGeometry(r, t, 24, 64, arco)
+const sagoma = (s: THREE.Shape, h: number, b = 0.08) => new THREE.ExtrudeGeometry(s, { depth: h, bevelSize: b, bevelThickness: b, bevelSegments: 8, curveSegments: 40 }).translate(0, 0, -h / 2)
+const forma = (f: (s: THREE.Shape) => void) => {
+  const s = new THREE.Shape()
+  f(s)
+  return s
+}
+const gruppo = (...l: THREE.Object3D[]) => new THREE.Group().add(...l)
+const H = Math.PI / 2
+
+export const OGGETTI: Record<string, () => THREE.Object3D> = {
+  casa: () =>
+    gruppo(
+      p(box(1.35, 0.95, 1.15), m('#ffd9a0'), 0, -0.3),
+      p(sagoma(forma((s) => { s.moveTo(-0.98, 0); s.lineTo(0, 0.86); s.lineTo(0.98, 0); s.lineTo(-0.98, 0) }), 1.3, 0.07), m('#ff5b4a'), 0, 0.17),
+      p(box(0.26, 0.55, 0.26, 0.05), m('#c96a44'), 0.52, 0.72, 0.12),
+      p(box(0.38, 0.62, 0.1, 0.05), m('#8a4b2c'), 0, -0.46, 0.57),
+      p(sfera(0.035), metallo('#ffd36a'), 0.11, -0.46, 0.64),
+      ...[-0.45, 0.45].map((x) => p(box(0.26, 0.28, 0.08, 0.04), m('#7fd4ff', { emissive: '#2f8fd0', emissiveIntensity: 0.4 }), x, -0.2, 0.57)),
+      p(box(0.4, 0.3, 0.08, 0.04), m('#7fd4ff', { emissive: '#2f8fd0', emissiveIntensity: 0.4 }), 0, -0.2, -0.57),
+      p(cil(1.12, 1.0, 0.18), m('#6fcf5a'), 0, -0.86),
+    ),
+  montagna: () => {
+    const cima = (r: number, h: number, x: number, z: number, y: number, c: string) => {
+      const punta = r * 0.44
+      return [p(new THREE.ConeGeometry(r, h, 7), m(c, { flatShading: true, clearcoat: 0.2 }), x, y + h / 2, z), p(new THREE.ConeGeometry(punta, h * 0.42, 7), m('#ffffff', { flatShading: true, clearcoat: 0.3 }), x, y + h * 0.805, z)]
+    }
+    return gruppo(
+      ...cima(0.82, 1.6, 0, 0, -0.76, '#7d86c8'),
+      ...cima(0.5, 0.95, 0.56, 0.32, -0.76, '#9a90d8'),
+      ...cima(0.42, 0.75, -0.55, 0.38, -0.76, '#8a86d0'),
+      p(cil(1.12, 0.95, 0.2), m('#5cc46a'), 0, -0.86),
+      ...[[0.1, 0.82], [-0.85, -0.2], [0.75, -0.45], [-0.3, -0.85]].map(([x, z]) => p(new THREE.ConeGeometry(0.14, 0.38, 7), m('#2f9a5a', { flatShading: true }), x, -0.58, z)),
+      p(cil(0.018, 0.018, 0.34), m('#fff'), 0, 0.98),
+      p(box(0.24, 0.15, 0.03, 0.014), m('#ff4f3d'), 0.13, 1.07),
+    )
+  },
+  calendario: () =>
+    gruppo(
+      p(box(1.55, 1.5, 0.34, 0.14), m('#ffffff'), 0, -0.08),
+      p(box(1.57, 0.5, 0.36, 0.14), m('#5b8cff'), 0, 0.46),
+      ...[-0.42, 0.42].map((x) => p(toro(0.13, 0.045), metallo('#dfe6f5'), x, 0.74, 0, [0, H, 0])),
+      ...[0, 1, 2, 3, 4, 5, 6, 7].flatMap((i) => [1, -1].map((z) => p(box(0.23, 0.2, 0.06, 0.03), m(i === 5 ? '#ff7a35' : '#c5d2f2'), -0.48 + (i % 4) * 0.32, -0.12 - Math.floor(i / 4) * 0.33, z * 0.17))),
+    ),
+  grafico: () =>
+    gruppo(
+      p(box(1.8, 0.16, 0.85, 0.07), m('#4b3a86'), 0, -0.82),
+      ...([[-0.56, 0.55, '#c9b2ff'], [0, 0.95, '#a47dff'], [0.56, 1.5, '#7d4dff']] as const).map(([x, h, c]) => p(box(0.42, h, 0.42, 0.1), m(c), x, -0.76 + h / 2)),
+      p(new THREE.OctahedronGeometry(0.17), m('#ffd24a', { emissive: '#ff9a00', emissiveIntensity: 0.3, flatShading: true }), 0.56, 0.98),
+    ),
+  kettlebell: () =>
+    gruppo(
+      p(sfera(0.74), m('#2f9bff'), 0, -0.28),
+      p(cil(0.44, 0.48, 0.16), m('#1f6fc4'), 0, -0.93),
+      p(toro(0.4, 0.115, Math.PI), metallo('#e6ebf5'), 0, 0.46),
+      ...[-0.4, 0.4].map((x) => p(cap(0.115, 0.25), metallo('#e6ebf5'), x, 0.36, 0, [0, 0, x * 0.35])),
+      ...[1, -1].map((z) => p(cil(0.34, 0.34, 0.06), m('#ffffff'), 0, -0.26, z * 0.7, [H, 0, 0])),
+      ...[1, -1].map((z) => p(sagoma(forma((s) => { for (let i = 0; i < 10; i++) { const a = H + (i * Math.PI) / 5; const r = i % 2 ? 0.1 : 0.2; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r) } }), 0.03, 0.015), m('#ff8a35'), 0, -0.26, z * 0.75)),
+    ),
+  scarpa: () => {
+    const lato = forma((s) => {
+      s.moveTo(-0.95, -0.38)
+      s.lineTo(1.0, -0.38)
+      s.quadraticCurveTo(1.14, -0.05, 0.78, 0.02)
+      s.quadraticCurveTo(0.4, 0.1, 0.14, 0.48)
+      s.quadraticCurveTo(-0.05, 0.6, -0.2, 0.42)
+      s.quadraticCurveTo(-0.45, 0.28, -0.72, 0.56)
+      s.quadraticCurveTo(-1.02, 0.6, -0.98, 0.2)
+      s.closePath()
+    })
+    const suola = forma((s) => {
+      s.moveTo(-1.0, -0.62)
+      s.lineTo(0.8, -0.62)
+      s.quadraticCurveTo(1.2, -0.56, 1.16, -0.36)
+      s.lineTo(-1.02, -0.36)
+      s.quadraticCurveTo(-1.14, -0.5, -1.0, -0.62)
+    })
+    return gruppo(
+      p(sagoma(lato, 0.4, 0.15), m('#ff6a2c')),
+      p(sagoma(suola, 0.52, 0.12), m('#ffffff')),
+      p(box(1.5, 0.05, 0.86, 0.02), m('#ffb35c'), -0.05, -0.69),
+      ...[0, 1, 2].flatMap((i) => [1, -1].map((z) => p(box(0.09, 0.4, 0.05, 0.02), m('#ffffff'), -0.28 + i * 0.19, -0.02, z * 0.345, [0, 0, -0.45]))),
+      ...[0, 1, 2].map((i) => p(cap(0.035, 0.34), m('#ffffff'), 0.22 + i * 0.17, 0.52 - i * 0.16, 0, [H, 0, 0])),
+    )
+  },
+  tappetino: () => {
+    const s = new THREE.Shape()
+    const e = (a: number, r: number) => [Math.cos(a) * r, Math.sin(a) * r] as const
+    const giri = 3.2 * Math.PI * 2
+    for (let i = 0; i <= 150; i++) { const a = (i / 150) * giri; s[i ? 'lineTo' : 'moveTo'](...e(a, 0.12 + (a / giri) * 0.5)) }
+    for (let i = 150; i >= 0; i--) { const a = (i / 150) * giri; s.lineTo(...e(a, 0.03 + (a / giri) * 0.5)) }
+    return gruppo(
+      p(sagoma(s, 1.5, 0.02).rotateY(H), m('#2fd3a2', { roughness: 0.6, clearcoat: 0.2 })),
+      ...[-0.45, 0.45].map((x) => p(toro(0.64, 0.05), m('#ffffff'), x, 0.0, 0, [0, H, 0])),
+      p(cil(0.1, 0.1, 1.5), m('#0f8f6c'), 0, 0, 0, [0, 0, H]),
+    ).rotateZ(0.35)
+  },
+  luna: () =>
+    gruppo(
+      p(sagoma(forma((s) => { s.absarc(0, 0, 0.85, 0.8, Math.PI * 2 - 0.8, false); s.absarc(0.42, 0, 0.635, -1.297, 1.297, true) }), 0.4, 0.05), m('#ffcf55'), 0.05, 0, 0, [0, 0, -0.35]),
+      ...[[0.62, 0.3, 0.22], [0.42, -0.2, 0.13]].map(([x, y, r]) => p(sagoma(forma((s) => { for (let i = 0; i < 10; i++) { const a = H + (i * Math.PI) / 5; const q = i % 2 ? r * 0.5 : r; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q) } }), 0.08, 0.04), m('#ffffff'), x, y)),
+    ),
+  capsula: () =>
+    gruppo(
+      p(new THREE.CylinderGeometry(0.46, 0.46, 0.62, 48, 1, true), m('#ffffff'), 0, -0.31),
+      p(new THREE.SphereGeometry(0.46, 48, 24, 0, Math.PI * 2, H, H), m('#ffffff'), 0, -0.62),
+      p(new THREE.CylinderGeometry(0.49, 0.49, 0.62, 48, 1, true), m('#8a6cff'), 0, 0.31),
+      p(new THREE.SphereGeometry(0.49, 48, 24, 0, Math.PI * 2, 0, H), m('#8a6cff'), 0, 0.62),
+      p(toro(0.475, 0.022), m('#6a4be0'), 0, 0.0, 0, [H, 0, 0]),
+    ).rotateZ(-0.6),
+  mela: () => {
+    const punti = Array.from({ length: 50 }, (_, i) => { const a = (i / 49) * Math.PI; const r = 0.8 * (1 - 0.1 * Math.cos(a * 2)); return new THREE.Vector2(Math.max(0, Math.sin(a) * r * 1.02), -Math.cos(a) * r + 0.26 * Math.exp(-((Math.PI - a) ** 2) * 9) * -1 + 0.14 * Math.exp(-(a ** 2) * 9)) })
+    return gruppo(
+      p(new THREE.LatheGeometry(punti, 64), m('#ff4a45', { clearcoat: 1, roughness: 0.25 }), 0, -0.12),
+      p(cap(0.045, 0.32), m('#7a4a2a'), 0.04, 0.66, 0, [0, 0, -0.25]),
+      p(sfera(0.26), m('#5fd05a'), 0.33, 0.8, 0, [0, 0, 0.45], [1.15, 0.24, 0.62]),
+    )
+  },
+  cuore: () =>
+    gruppo(
+      p(sagoma(forma((s) => { s.moveTo(0, -0.82); s.bezierCurveTo(-0.55, -0.45, -0.95, -0.05, -0.86, 0.35); s.bezierCurveTo(-0.76, 0.78, -0.2, 0.8, 0, 0.42); s.bezierCurveTo(0.2, 0.8, 0.76, 0.78, 0.86, 0.35); s.bezierCurveTo(0.95, -0.05, 0.55, -0.45, 0, -0.82) }), 0.26, 0.2), m('#ff4f7e', { clearcoat: 1, roughness: 0.22 }), 0, 0.03, 0, [0, 0, 0], 0.93),
+      ...[1, -1].map((z) => p(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-0.6, 0], [-0.24, 0], [-0.12, 0.26], [0.06, -0.3], [0.19, 0], [0.6, 0]].map(([x, y]) => new THREE.Vector3(x, y, 0)), false, 'catmullrom', 0.05), 90, 0.045, 12), m('#ffffff'), 0, 0.04, z * 0.32)),
+    ),
+  cartello: () =>
+    gruppo(
+      p(cil(0.075, 0.085, 1.75), m('#9a6238'), 0, -0.08),
+      ...([[0.42, 1, '#ffb35c', 0.1], [0.0, -1, '#ff7f45', -0.08]] as const).map(([y, v, c, r]) => p(sagoma(forma((s) => { s.moveTo(-0.62 * v, -0.14); s.lineTo(0.46 * v, -0.14); s.lineTo(0.76 * v, 0.02); s.lineTo(0.46 * v, 0.18); s.lineTo(-0.62 * v, 0.18); s.closePath() }), 0.1, 0.04), m(c), 0, y, 0.09, [0, r, 0])),
+      p(cil(0.72, 0.62, 0.18), m('#6fcf5a'), 0, -0.93),
+      p(new THREE.DodecahedronGeometry(0.15), m('#a5a8c8', { flatShading: true }), 0.35, -0.8, 0.2),
+    ),
+  termometro: () =>
+    gruppo(
+      p(cap(0.23, 1.15), m('#ffffff'), 0, 0.22),
+      p(sfera(0.4), m('#ffffff'), 0, -0.6),
+      ...[1, -1].flatMap((z) => [p(cap(0.075, 0.7), m('#ff3f4f', { emissive: '#ff2030', emissiveIntensity: 0.25 }), 0, 0.0, z * 0.18), p(sfera(0.25), m('#ff3f4f', { emissive: '#ff2030', emissiveIntensity: 0.25 }), 0, -0.6, z * 0.2), ...[0, 1, 2].map((i) => p(box(0.12, 0.04, 0.04, 0.015), m('#8fa0c8'), 0.13, 0.25 + i * 0.2, z * 0.2))]),
+    ).rotateZ(-0.5),
+  medaglia: () =>
+    gruppo(
+      ...[-1, 1].map((v) => p(box(0.34, 0.95, 0.07, 0.03), m(v < 0 ? '#3f8bff' : '#ff5b4a'), v * 0.25, 0.55, -0.02 * v, [0, 0, v * 0.42])),
+      p(cil(0.62, 0.62, 0.17), m('#ffb52e', { metalness: 0.45, roughness: 0.3 }), 0, -0.35, 0, [H, 0, 0]),
+      ...[1, -1].map((z) => p(toro(0.54, 0.05), m('#ffd35c', { metalness: 0.4, roughness: 0.3 }), 0, -0.35, z * 0.08)),
+      ...[1, -1].map((z) => p(sagoma(forma((s) => { for (let i = 0; i < 10; i++) { const a = H + (i * Math.PI) / 5; const r = i % 2 ? 0.16 : 0.34; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r) } }), 0.04, 0.025), m('#fff4c8'), 0, -0.36, z * 0.1)),
+    ),
+  bersaglio: () =>
+    gruppo(
+      ...([[0.92, '#ff4f4a'], [0.68, '#ffffff'], [0.45, '#ff4f4a'], [0.22, '#ffffff']] as const).map(([r, c], i) => p(cil(r, r, 0.24 + i * 0.05), m(c), 0, 0, 0, [H, 0, 0])),
+      p(cil(0.035, 0.035, 0.9), metallo('#d5dcec'), 0.24, 0.17, 0.52, [H - 0.35, 0, -0.45]),
+      p(new THREE.ConeGeometry(0.13, 0.28, 4), m('#4f9bff', { flatShading: true }), 0.46, 0.33, 0.95, [-H - 0.35, 0, 0.45]),
+    ),
+}
+
+const LATO = 144
+export const PASSI_GIRO = 24
+/** Fotografa un oggetto in 24 posizioni, una accanto all'altra. */
+export function fotografa(nome: string): string {
+  const [r, scena, camera] = studio()
+  const o = OGGETTI[nome]()
+  const perno = new THREE.Group().add(o)
+  // centrato e grande uguale per tutti, contando il giro completo
+  const b = new THREE.Box3().setFromObject(o)
+  const c = b.getCenter(new THREE.Vector3())
+  o.position.sub(c)
+  let [raggio, alto] = [0, 0]
+  o.updateMatrixWorld(true)
+  const v = new THREE.Vector3()
+  o.traverse((x) => {
+    if (!(x instanceof THREE.Mesh)) return
+    const q = x.geometry.attributes.position
+    for (let i = 0; i < q.count; i += 3) {
+      v.fromBufferAttribute(q, i).applyMatrix4(x.matrixWorld)
+      raggio = Math.max(raggio, Math.hypot(v.x, v.z))
+      alto = Math.max(alto, Math.abs(v.y))
+    }
+  })
+  perno.scale.setScalar(0.95 / Math.max(raggio, alto + raggio * 0.12))
+  scena.add(perno)
+  const t = document.createElement('canvas')
+  t.width = LATO * PASSI_GIRO
+  t.height = LATO
+  const g = t.getContext('2d')!
+  g.imageSmoothingQuality = 'high'
+  for (let i = 0; i < PASSI_GIRO; i++) {
+    perno.rotation.y = -0.42 + (i / PASSI_GIRO) * Math.PI * 2
+    r.render(scena, camera)
+    g.drawImage(r.domElement, i * LATO, 0, LATO, LATO)
+  }
+  scena.remove(perno)
+  return t.toDataURL('image/webp', 0.86)
+}
+
+let s: [THREE.WebGLRenderer, THREE.Scene, THREE.PerspectiveCamera] | undefined
+function studio() {
+  if (s) return s
+  const r = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true })
+  r.setSize(LATO * 2, LATO * 2)
+  r.shadowMap.enabled = true
+  r.shadowMap.type = THREE.PCFShadowMap
+  r.toneMapping = THREE.NeutralToneMapping
+  r.toneMappingExposure = 0.92
+  const scena = new THREE.Scene()
+  scena.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.03).texture
+  scena.environmentIntensity = 0.36
+  const sole = new THREE.DirectionalLight('#fff2de', 2.9)
+  sole.position.set(-2.2, 4, 3.4)
+  sole.castShadow = true
+  sole.shadow.mapSize.setScalar(1024)
+  sole.shadow.radius = 4
+  sole.shadow.normalBias = 0.03
+  const dietro = new THREE.DirectionalLight('#8fc4ff', 1.8)
+  dietro.position.set(3, 1.5, -3)
+  scena.add(sole, dietro)
+  const camera = new THREE.PerspectiveCamera(24, 1, 0.1, 30)
+  camera.position.set(0, 1.15, 5.15)
+  camera.lookAt(0, 0, 0)
+  s = [r, scena, camera]
+  return s
+}
+Object.assign(window, { fotografa, NOMI: Object.keys(OGGETTI) })

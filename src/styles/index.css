@@ -497,3 +497,9 @@ h3 {
 /* Il corpo disegnato a tratto (lib/esercizi/corpo.ts) */
 .corpo { --tratto: #f3f5ff; --pelle: #2c3772; --pelle-2: #222b5c; --stoffa: #46549c; --stoffa-2: #353f7a; --terra: rgb(255 255 255 / 0.07); --muro: rgb(255 255 255 / 0.1); --tappeto: #8b6cff; --giro: #ffd36a; }
 .rosa .corpo { --tratto: #fff4f9; --pelle: #a8447f; --pelle-2: #8a3268; --stoffa: #d267a6; --stoffa-2: #b04f8a; --tappeto: #ff9cc8; --giro: #ffe08a; }
+
+/* Gli oggetti 3D: una striscia di 24 foto a giro completo */
+.oggetto { background-size: 2400% 100%; background-repeat: no-repeat; aspect-ratio: 1; }
+.oggetto-gira { animation: oggetto-gira 0.85s steps(24); }
+@keyframes oggetto-gira { from { background-position-x: 0%; } to { background-position-x: 104.348%; } }
+@media (prefers-reduced-motion: reduce) { .oggetto-gira { animation: none; } }

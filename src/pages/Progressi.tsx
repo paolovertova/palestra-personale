@@ -8,9 +8,10 @@ import { CartolinaSettimana } from '../components/cartolina/Cartolina'
 import { Andamento } from '../components/grafici/Andamento'
 import { Colonne } from '../components/grafici/Colonne'
 import { GraficoLinea } from '../components/grafici/Linea'
-import { Anello, Fiamma, IconaGiorno, Medaglione } from '../components/scene/Icone'
+import { Fiamma, Medaglione } from '../components/scene/Icone'
 import { Conta } from '../components/ui/Conta'
 import { Bottone, classiBottone } from '../components/ui/Bottone'
+import { Oggetto } from '../components/tre/Oggetto'
 import { Card } from '../components/ui/Card'
 import { Testata } from '../components/scene/Testata'
 import { Segmentato } from '../components/ui/Segmentato'
@@ -66,9 +67,9 @@ export default function Progressi() {
       />
       <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
         <Numero titolo="Giorni di fila" valore={String(serie)} icona={<Fiamma spenta={!serie} className="size-11" />} />
-        <Numero titolo="Piano della settimana" valore={`${ora.fatti}/${ora.previsti}`} icona={<Anello fatti={Array.from({ length: Math.max(1, ora.previsti) }, (_, i) => i < ora.fatti)} className="size-11 [&_text]:hidden" />} />
-        <Numero titolo="Km questa settimana" valore={numero(ora.km)} confronto={ora.km - prima.km} unita="km" icona={<IconaGiorno tipo="corsa" className="size-11" />} />
-        <Numero titolo="Medaglie" valore={`${med.filter((m) => m.presa).length}/${med.length}`} icona={<Medaglione presa={med.some((m) => m.presa)} i={0} testo="" className="h-12 w-11" />} />
+        <Numero titolo="Piano della settimana" valore={`${ora.fatti}/${ora.previsti}`} icona={<Oggetto nome="bersaglio" className="w-14" />} />
+        <Numero titolo="Km questa settimana" valore={numero(ora.km)} confronto={ora.km - prima.km} unita="km" icona={<Oggetto nome="scarpa" className="w-14" />} />
+        <Numero titolo="Medaglie" valore={`${med.filter((m) => m.presa).length}/${med.length}`} icona={<Oggetto nome="medaglia" className="w-14" />} />
       </div>
       <div className="-mx-4 mb-4 overflow-x-auto px-4 [scrollbar-width:none] [&>div]:flex-nowrap [&_button]:shrink-0">
         <Segmentato
@@ -208,6 +209,9 @@ export default function Progressi() {
             <p className="mt-3 text-[15px]">
               In tutto: <b>{numero(Math.round(d.corse.reduce((t, c) => t + c.km, 0) * 10) / 10)} km</b> in {d.corse.length} corse.
             </p>
+            <Link to="/corsa" className={clsx(classiBottone(), 'mt-4 w-full')}>
+              Tutte le corse, le foto e i ritmi
+            </Link>
           </Card>
         </div>
       )}

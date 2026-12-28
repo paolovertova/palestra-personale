@@ -2,6 +2,7 @@ import clsx from 'clsx'
 import { Settings } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router'
 import { Logo } from '../../components/ui/Logo'
+import { Oggetto } from '../../components/tre/Oggetto'
 import { VOCI_NAV } from '../navigazione'
 import { nellEsercizio, percorsoOggi } from '../esercizioAperto'
 import { PulsanteAggiorna } from './PulsanteAggiorna'
@@ -22,9 +23,9 @@ export function Sidebar() {
         <span className="sr-only xl:not-sr-only">Palestra Personale</span>
       </div>
       <nav aria-label="Sezioni" className="flex flex-col gap-1">
-        {VOCI_NAV.map(({ percorso, nome, icona: Icona }) => (
+        {VOCI_NAV.map(({ percorso, nome, icona: Icona, oggetto }) => (
           <NavLink key={percorso} to={percorso === '/' ? percorsoOggi(pathname) : percorso} end={percorso === '/'} className={({ isActive }) => classiVoce({ isActive: isActive || (percorso === '/' && nellEsercizio(pathname)) })} title={nome}>
-            <Icona strokeWidth={1.8} aria-hidden="true" />
+            {oggetto ? <Oggetto nome={oggetto} fermo className="w-9" /> : <Icona strokeWidth={1.8} aria-hidden="true" />}
             <span className="sr-only xl:not-sr-only">{nome}</span>
           </NavLink>
         ))}

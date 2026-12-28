@@ -43,7 +43,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,wav}', '**/*-latin-*.woff2'],
+        globPatterns: ['**/*.{js,css,html,svg,png,wav}', '**/*-latin-*.woff2', 'oggetti/*.webp'],
         globIgnores: rosa ? ['icona.svg', 'icone/icona-*', 'icone/apple-touch-icon.png', 'assets/Montagna*'] : ['icona-rosa.svg', 'icone/rosa-*', 'rosa/**'],
         // la versione rosa ha il suo indirizzo: quella normale non deve rispondere al suo posto
         navigateFallbackDenylist: rosa ? [] : [/\/rosa(\/|$)/],

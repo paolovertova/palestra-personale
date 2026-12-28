@@ -4,7 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowLeftRight, Bike, CalendarDays, Check, ChevronRight, Moon, PersonStanding, Play, TriangleAlert, Plus, Undo2, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Bilanciere, Fiamma, IconaGiorno, IconaMedicina } from '../components/scene/Icone'
+import { Bilanciere, Fiamma } from '../components/scene/Icone'
 import { Disegno, momentoDi } from '../components/scene/Scene'
 import { Testata } from '../components/scene/Testata'
 import { FotoOFigura } from '../components/figure/Figura'
@@ -55,8 +55,9 @@ import { fattoIl, serieDiGiorni } from '../lib/coach/analisi'
 import { caricaDati, leggiMobilita } from '../lib/coach/dati'
 import { formatoRitmo, NOMI_CORSA, ritmo } from '../lib/corsa/corsa'
 import { CICLO, leggiAlleggerito, leggiLeggeri, senzaLeggeri, settimanaCiclo } from '../lib/allenamento/scarico'
-import { InvitoMontagna } from '../components/obiettivi/InvitoMontagna'
 import { LaGiornata } from '../components/oggi/LaGiornata'
+import { Fuoco } from '../components/tre/Fuoco'
+import { Oggetto, OGGETTO_DEL_GIORNO } from '../components/tre/Oggetto'
 import { Benvenuto } from '../components/oggi/Benvenuto'
 import { Scarico } from '../components/oggi/Scarico'
 import { kmDiOggi, leggiKmScelti, MINIMO, PASSO, salvaKmScelti } from '../lib/corsa/adattiva'
@@ -100,7 +101,7 @@ export default function Oggi() {
       <Testata scena="cielo" momento={momentoDi(ora)} mese={new Date().getMonth()} titolo={`${saluto}${nome || !ROSA ? `, ${nome || 'atleta'}` : ''}`} sottotitolo={
           <span className="flex flex-wrap items-center gap-x-3">
             {maiuscola(dataLunga(oggi))}
-            {!!dati?.serie && (
+            {ROSA && !!dati?.serie && (
               <span className="inline-flex items-center gap-1 font-semibold">
                 <Fiamma className="size-5" />
                 {dati.serie} {dati.serie === 1 ? 'giorno' : 'giorni'} di fila
@@ -124,6 +125,7 @@ export default function Oggi() {
           </Card>
         )}
         {dati && <CartolinaPronta d={dati.d} />}
+        {!ROSA && dati && <Fuoco serie={dati.serie} />}
         {malato && <GiornataMalato data={oggi} oggi />}
         {dati && (
           <div role="group" aria-label="Giorni della settimana" className="grid grid-cols-7 gap-1.5 pt-1 pb-2">
@@ -146,7 +148,7 @@ export default function Oggi() {
                   {festa && <span className="absolute -top-2 -right-1 text-base leading-none" aria-hidden="true">{festa.emoji}</span>}
                   <span className={data === oggi ? 'font-bold text-acct' : 'text-mut'}>{data === oggi ? 'oggi' : NOMI_GIORNI[i].slice(0, 3)}</span>
                   <b className="font-titolo text-lg leading-none">{daGiorno(data).getDate()}</b>
-                  {eMalato(dati.d.piano, data) ? <IconaMedicina className="mt-1 h-5" /> : <IconaGiorno tipo={g.tipo} viva={data === oggi} className="mt-1 h-5" />}
+                  {eMalato(dati.d.piano, data) ? <Oggetto nome="termometro" fermo className="w-8" /> : <Oggetto nome={OGGETTO_DEL_GIORNO[g.tipo]} fermo gira={scelto === data} className="w-8" />}
                   {f.fatto && g.tipo !== 'riposo' && (
                     <span className="absolute -bottom-1.5 grid size-4.5 place-items-center rounded-full bg-[var(--g-costanza)] text-white ring-2 ring-bg" aria-hidden="true">
                       <Check className="size-3" strokeWidth={4} />
@@ -183,11 +185,19 @@ export default function Oggi() {
             document.getElementById('titolo-giorno')?.scrollIntoView({ block: 'center', behavior: 'smooth' })
           }}
         />}
-        <div className="flex flex-wrap gap-2 [&>button]:flex-1">
-          <TastoCamminata data={oggi} />
-          {dati && !malato && <TastoMalato data={oggi} malato={false} />}
-        </div>
-        {!ROSA && dati && <InvitoMontagna d={dati.d} />}
+        <section aria-labelledby="titolo-altro">
+          <h2 id="titolo-altro" className="mb-2.5 text-xl font-bold">Hai fatto altro?</h2>
+          <div className="grid grid-cols-2 gap-2 [&>*]:min-h-16 [&>*]:justify-start! [&>*]:pl-3!">
+            <Link to={`/corsa?data=${oggi}`} className={classiBottone()}>
+              <Oggetto nome="scarpa" fermo className="w-11" /> Una corsa
+            </Link>
+            <Link to="/mobilita" className={classiBottone()}>
+              <Oggetto nome="tappetino" fermo className="w-11" /> Mobilità
+            </Link>
+            <TastoCamminata data={oggi} />
+            {dati && !malato && <TastoMalato data={oggi} malato={false} />}
+          </div>
+        </section>
         {settimanaCiclo(scelto) === CICLO && <Scarico data={scelto} />}
       </div>
     </>

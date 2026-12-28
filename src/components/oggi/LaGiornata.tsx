@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import { Check } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
@@ -8,8 +7,8 @@ import type { Dati } from '../../lib/coach/analisi'
 import { integratoriCompleti, obiettiviDelGiorno, obiettiviDellaSettimana, type Obiettivo } from '../../lib/diario/obiettivi'
 import { pianoRispettato } from '../../lib/diario/pianoCibo'
 import { ListaPasti } from '../cibo/ListaPasti'
-import { Capsula, Faccia, IconaGiorno, IconaPasto } from '../scene/Icone'
 import { StellaOro } from '../scene/Stella'
+import { Oggetto, OGGETTO_DEL_GIORNO } from '../tre/Oggetto'
 import { Card } from '../ui/Card'
 import { festeggia } from '../ui/Festa'
 import { Finestra } from '../ui/Finestra'
@@ -54,17 +53,17 @@ export function LaGiornata({ d, onAllenamento }: { d: Dati; onAllenamento: () =>
       <div className="grid grid-cols-4 gap-1">
         {allenamento && (
           <Tondo nome={g.tipo === 'riposo' ? 'Riposo' : g.tipo === 'corsa' ? 'Corsa' : g.tipo === 'mobilita' ? 'Mobilità' : 'Palestra'} stato={allenamento.fatto ? (g.tipo === 'riposo' ? 'Recupera' : 'Fatto') : 'Da fare'} quota={allenamento.fatto ? 1 : 0} onApri={onAllenamento}>
-            <IconaGiorno tipo={g.tipo} className="h-7 max-w-9" />
+            <Oggetto nome={OGGETTO_DEL_GIORNO[g.tipo]} className="w-13" />
           </Tondo>
         )}
         <Tondo nome="Integratori" stato={integratori.totale ? conto({ fatti: integratori.presi, totale: integratori.totale }) : 'Nessuno'} quota={integratori.totale ? integratori.presi / integratori.totale : 0} onApri={() => setAperto('integratori')}>
-          <Capsula nome="creatina" presa={false} className="size-10 [&>rect]:hidden" />
+          <Oggetto nome="capsula" className="w-12" />
         </Tondo>
         <Tondo nome="Pasti" stato={cibo ? conto(cibo) : 'Liberi'} quota={cibo ? cibo.fatti / cibo.totale : 0} onApri={() => setAperto('cibo')}>
-          <IconaPasto id="pranzo" className="size-9 rounded-full" />
+          <Oggetto nome="mela" className="w-11" />
         </Tondo>
         <Tondo nome="Come stai" stato={come ? (come.sonnoOre ? `${come.sonnoOre.toLocaleString('it-IT')} h di sonno` : 'Fatto') : 'Da dire'} quota={come ? 1 : 0} onApri={() => setAperto('umore')}>
-          <Faccia umore={come?.umore ?? 3} className={clsx('size-9', !come && 'opacity-60 grayscale')} />
+          <Oggetto nome="cuore" className="w-11" />
         </Tondo>
       </div>
       <h3 className="mt-5 mb-2.5 flex items-center gap-1.5 text-[15px] font-semibold">
