@@ -15,7 +15,6 @@ import { db, type Foto } from '../db/db'
 import { dataLunga } from '../lib/allenamento/piano'
 import { caricaDati } from '../lib/coach/dati'
 import { cassetto } from '../app/versione'
-import { LUOGHI } from '../lib/obiettivi/cervino'
 import { ALTA, campoRaggiunto, CAMPI, LARGA, lineaFino, PASSI, passiFatti, PRIMO_PASSO, prossimoCampo, puntoDelPasso } from '../lib/obiettivi/montagna'
 
 const px = (n: number) => `${(n / LARGA) * 100}%`
@@ -38,9 +37,9 @@ const segnaVisto = (n: number) => {
     /* spazio finito o navigazione privata: pazienza */
   }
 }
-const festaCampo = (da: number, n: number, nome = campoRaggiunto(n).nome) => {
+const festaCampo = (da: number, n: number) => {
   const campo = campoRaggiunto(n)
-  if (campo.a > da) festeggia(campo.a === PASSI ? 'Sei in cima alla montagna!' : `${nome}: ci sei arrivato!`)
+  if (campo.a > da) festeggia(campo.a === PASSI ? 'Sei in cima alla montagna!' : `${campo.nome}: ci sei arrivato!`)
 }
 
 /** La scena in 3D pesa: si scarica solo aprendo questa pagina. Se non arriva (senza rete) si torna al disegno. */
@@ -61,9 +60,6 @@ const leggiDisegno = () => {
   }
 }
 
-/** Il posto vero sul Cervino che corrisponde a un campo. */
-const luogo = (a: number) => LUOGHI[CAMPI.findIndex((c) => c.a === a)].split(',')[0]
-
 type Passi = ReturnType<typeof passiFatti>
 interface Comune {
   passi: Passi
@@ -73,7 +69,7 @@ interface Comune {
   setScelto: (i: number | null) => void
   setAperta: (id: string) => void
   barra: ReactNode
-  cartello: (doveSono: () => void, vera?: ReactNode) => ReactNode
+  cartello: (doveSono: () => void, altro?: ReactNode) => ReactNode
 }
 
 /** La montagna del 2027: si sale di un passo a ogni allenamento, con le foto delle uscite lungo la strada. In 3D o disegnata. */
@@ -127,7 +123,7 @@ function Montagna({ passi, foto }: { passi: Passi; foto: Foto[] }) {
       </Link>
     </nav>
   )
-  const cartello = (doveSono: () => void, vera?: ReactNode) => (
+  const cartello = (doveSono: () => void, altro?: ReactNode) => (
     <div className="pointer-events-none absolute inset-0 flex items-end">
       <div className="pointer-events-auto sticky bottom-[calc(96px+env(safe-area-inset-bottom))] mx-3 mb-[calc(96px+env(safe-area-inset-bottom))] w-full rounded-3xl border border-white/15 bg-[#0b1030]/82 p-4 backdrop-blur-md lg:bottom-4 lg:mb-4">
         {p ? (
@@ -149,11 +145,11 @@ function Montagna({ passi, foto }: { passi: Passi; foto: Foto[] }) {
                 <span className="text-base font-semibold tracking-normal text-white/70"> passi su {PASSI}</span>
               </span>
               <span className="mt-1.5 block text-[15px] text-white/85">
-                {!n ? 'Ogni corsa e ogni palestra è un passo in su.' : prossimo ? `${prossimo.a - n === 1 ? 'Manca 1 passo' : `Mancano ${prossimo.a - n} passi`}${vera ? `, poi ${luogo(prossimo.a)}` : ` per ${prossimo.nome.toLowerCase()}`}` : 'Sei in cima. Che anno!'}
+                {!n ? 'Ogni corsa e ogni palestra è un passo in su.' : prossimo ? `${prossimo.a - n === 1 ? 'Manca 1 passo' : `Mancano ${prossimo.a - n} passi`} per ${prossimo.nome.toLowerCase()}` : 'Sei in cima. Che anno!'}
               </span>
             </p>
             <span className="flex shrink-0 flex-col gap-1.5">
-              {vera}
+              {altro}
               <button type="button" onClick={doveSono} className={classiBottone('normale', true)}>
                 Dove sono
               </button>
@@ -191,7 +187,7 @@ function InTreD({ passi, appese, scelto, setScelto, setAperta, barra, cartello, 
           onPasso={setScelto}
           onFoto={setAperta}
           onArrivato={() => {
-            festaCampo(leggiVisto(), n, luogo(campoRaggiunto(n).a))
+            festaCampo(leggiVisto(), n)
             segnaVisto(n)
           }}
           onErrore={onErrore}

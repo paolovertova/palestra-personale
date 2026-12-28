@@ -15,6 +15,9 @@ window.addEventListener('vite:preloadError', (e) => {
 // i cambi di esercizio chiesti per il tuo piano (una volta sola)
 void applicaSostituzioni()
 
+// le foto della montagna di prova: 8 MB che non servono più
+if ('caches' in window) void caches.delete('cervino').catch(() => {})
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

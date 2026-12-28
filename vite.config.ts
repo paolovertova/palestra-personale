@@ -45,8 +45,6 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,wav}', '**/*-latin-*.woff2'],
         globIgnores: rosa ? ['icona.svg', 'icone/icona-*', 'icone/apple-touch-icon.png', 'assets/Montagna*'] : ['icona-rosa.svg', 'icone/rosa-*', 'rosa/**'],
-        // il Cervino pesa 8 MB: si scarica la prima volta che lo apri, poi resta sul telefono
-        runtimeCaching: rosa ? [] : [{ urlPattern: /\/cervino\/[^/]+$/, handler: 'CacheFirst', options: { cacheName: 'cervino', expiration: { maxEntries: 12 }, cacheableResponse: { statuses: [200] } } }],
         // la versione rosa ha il suo indirizzo: quella normale non deve rispondere al suo posto
         navigateFallbackDenylist: rosa ? [] : [/\/rosa(\/|$)/],
       },
