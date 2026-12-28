@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "build:rosa": "VITE_ROSA=1 vite build --outDir dist/rosa --emptyOutDir",
+    "build:rosa": "VITE_ROSA=1 vite build --outDir dist/rosa --emptyOutDir && rm -rf dist/rosa/cervino",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",

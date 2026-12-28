@@ -14,6 +14,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import { giorno, numero } from '../lib/allenamento/piano'
 import { preparaAudio, provaConto } from '../lib/strumenti/suoni'
+import { ROSA } from '../app/versione'
 import { CREDITI_DISEGNI, LICENZA_DISEGNI } from '../lib/esercizi/disegni'
 import { limita, useImpostazioni } from '../store/impostazioni'
 
@@ -133,6 +134,7 @@ export default function Impostazioni() {
             <p className="pt-2.5 text-[13px] text-mut">Versione {import.meta.env.VITE_VERSIONE ?? 'di sviluppo'}</p>
             <p className="text-[13px] text-mut">
               <a href={LICENZA_DISEGNI} target="_blank" rel="noreferrer" className="underline">{CREDITI_DISEGNI}</a>
+              {!ROSA && <span className="mt-2 block">Montagna: rilievo e foto © swisstopo. Montagne attorno: contiene dati Copernicus Sentinel 2022 modificati; prodotto con Copernicus WorldDEM-30 © DLR e.V. 2010-2014 e © Airbus Defence and Space GmbH 2014-2018, forniti nell’ambito di Copernicus dall’Unione Europea e dall’ESA, tutti i diritti riservati.</span>}
             </p>
           </Sezione>
         </div>
