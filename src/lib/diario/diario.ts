@@ -45,7 +45,14 @@ export interface Integratore {
   nome: string
   /** Quando prenderlo, es. «La mattina». */
   quando: string
+  /** Si prende solo quando serve: si può segnare, ma non pesa su «tutti gli integratori». */
+  extra?: boolean
 }
+
+/** Le proteine per quando manca lo yogurt a colazione. */
+export const PROTEINE: Integratore = { id: 'proteine-whey', nome: 'Proteine whey', quando: '1 dose nel latte se salti lo yogurt, o a merenda mercoledì e venerdì', extra: true }
+/** La lista con le proteine in fondo (se ci sono già non cambia). */
+export const conProteine = (l: Integratore[]): Integratore[] => (l.some((x) => x.id === PROTEINE.id) ? l : [...l, PROTEINE])
 
 /** Quelli che prendi adesso: si possono cambiare dalla pagina Integratori. */
 export const INTEGRATORI_INIZIALI: Integratore[] = ROSA ? [] : [
@@ -53,6 +60,7 @@ export const INTEGRATORI_INIZIALI: Integratore[] = ROSA ? [] : [
   { id: 'creatina-mattina', nome: 'Creatina', quando: 'Dopo mangiato, la mattina' },
   { id: 'creatina-sera', nome: 'Creatina', quando: 'Dopo mangiato, la sera' },
   { id: 'zinco-c', nome: 'Zinco con vitamina C', quando: 'Dopo un pasto' },
+  PROTEINE,
 ]
 
 export const leggiIntegratori = () => leggiMeta<Integratore[]>('integratori-lista', INTEGRATORI_INIZIALI)

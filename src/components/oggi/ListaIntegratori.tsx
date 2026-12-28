@@ -27,15 +27,19 @@ export function ListaIntegratori({ data, compatta = false }: { data: string; com
                 if (preso) return
                 setAppena(x.id)
                 scoppio('💊', ev.currentTarget.firstElementChild)
-                // l'ultimo che mancava: festa
-                const mancano = info.lista.filter((y) => y.id !== x.id && !info.presi.includes(y.id)).length
+                // l'ultimo che mancava: festa (quelli «quando serve» non contano)
+                if (x.extra) return
+                const mancano = info.lista.filter((y) => !y.extra && y.id !== x.id && !info.presi.includes(y.id)).length
                 if (!mancano) festeggia('Tutti gli integratori presi! 💊✨')
               }}
               className={clsx('flex w-full items-center gap-3 rounded-2xl border p-2.5 pr-3.5 text-left transition-colors', preso ? clsx('border-acc/50 bg-acc/10', appena === x.id && 'riga-presa') : 'border-line bg-s1 hover:bg-s2', compatta && 'py-2')}
             >
               <Capsula nome={x.id} presa={preso} className="size-11 shrink-0" />
               <span className="min-w-0 flex-1">
-                <span className="block font-semibold">{x.nome}</span>
+                <span className="flex flex-wrap items-center gap-x-2 font-semibold">
+                  {x.nome}
+                  {x.extra && <span className="rounded-full bg-s3 px-2 text-[12px] font-medium text-mut">quando serve</span>}
+                </span>
                 <span className="block text-[13px] text-mut">{x.quando}</span>
               </span>
               <span key={String(preso)} className={clsx('grid size-8 shrink-0 place-items-center rounded-full border-2', preso ? clsx('border-acc bg-acc text-acc-ink', appena === x.id && 'spunta') : 'border-s3')}>

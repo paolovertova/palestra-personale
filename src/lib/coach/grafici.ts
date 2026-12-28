@@ -76,7 +76,7 @@ export function calcolaGrafico(d: Dati, id: string): Grafico | null {
           const n = giorni.filter((g) => d.presi?.[g]?.includes(x.id)).length
           // con due voci uguali (la creatina mattina e sera) si aggiunge l'ultima parola di «quando»
           const doppio = lista.filter((y) => y.nome === x.nome).length > 1
-          return { chiave: x.id, etichetta: doppio ? `${x.nome} ${x.quando.split(/\s+/).pop()!.toLowerCase()}` : x.nome, valore: n, testo: `${n}/${giorni.length}`, dettaglio: x.quando }
+          return { chiave: x.id, etichetta: doppio ? `${x.nome} ${x.quando.split(/\s+/).pop()!.toLowerCase()}` : x.nome, valore: n, testo: x.extra ? (n === 1 ? '1 volta' : `${n} volte`) : `${n}/${giorni.length}`, dettaglio: x.quando }
         }),
       }
     }

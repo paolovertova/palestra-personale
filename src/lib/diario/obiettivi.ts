@@ -11,9 +11,9 @@ export interface Obiettivo {
   dettaglio?: string
 }
 
-/** Tutti gli integratori della lista presi quel giorno? */
+/** Tutti gli integratori della lista presi quel giorno? Quelli «quando serve» non contano. */
 export function integratoriCompleti(d: Dati, data: string): { presi: number; totale: number } {
-  const lista = d.integratori ?? []
+  const lista = (d.integratori ?? []).filter((x) => !x.extra)
   const presi = lista.filter((x) => d.presi?.[data]?.includes(x.id)).length
   return { presi, totale: lista.length }
 }
@@ -46,7 +46,7 @@ export function obiettiviDellaSettimana(d: Dati): { allenamenti: { fatti: number
   const previsti = giorni.filter((x) => giornoDelPiano(d.piano, x).tipo !== 'riposo').length
   // conta i giorni in cui hai fatto qualcosa, anche se non era quello del piano
   const fatti = giorni.filter((x) => x <= oggi && fattoIl(d, x).fatto).length
-  const tot = (d.integratori ?? []).length
+  const tot = (d.integratori ?? []).filter((x) => !x.extra).length
   const passati = giorni.filter((x) => x <= oggi)
   // un giorno di malattia conta solo se l'hai rispettato tutto: se no non pesa
   const vale = (x: string, completo: boolean) => completo || !eMalato(d.piano, x)

@@ -111,7 +111,8 @@ export function profiloTesto(d: Dati, nome: string, eta?: number): string {
     const giorni = Array.from({ length: 7 }, (_, i) => giorno(piuGiorni(d.oggi, -i))).filter((g) => !eMalato(d.piano, g) || d.presi?.[g]?.length)
     for (const x of d.integratori) {
       const n = giorni.filter((g) => d.presi?.[g]?.includes(x.id)).length
-      r.push(`- ${x.nome}, ${x.quando.toLowerCase()}: preso ${n} giorni su ${giorni.length}${d.presi?.[giorno(d.oggi)]?.includes(x.id) ? ' (oggi sì)' : ' (oggi non ancora)'}.`)
+      if (x.extra) r.push(`- ${x.nome}, solo quando serve (${x.quando.toLowerCase()}): preso ${n} ${n === 1 ? 'volta' : 'volte'} negli ultimi 7 giorni.`)
+      else r.push(`- ${x.nome}, ${x.quando.toLowerCase()}: preso ${n} giorni su ${giorni.length}${d.presi?.[giorno(d.oggi)]?.includes(x.id) ? ' (oggi sì)' : ' (oggi non ancora)'}.`)
     }
   }
   const camminate = Object.entries(d.camminate ?? {}).filter(([g]) => g >= giorno(piuGiorni(d.oggi, -6))).sort()
