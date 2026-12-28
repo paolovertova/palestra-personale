@@ -503,3 +503,7 @@ h3 {
 .oggetto-gira { animation: oggetto-gira 0.85s steps(24); }
 @keyframes oggetto-gira { from { background-position-x: 0%; } to { background-position-x: 104.348%; } }
 @media (prefers-reduced-motion: reduce) { .oggetto-gira { animation: none; } }
+
+/* I cuori delle coccole al drago */
+@keyframes cuore { 0% { transform: translateY(0) scale(0.4); opacity: 0; } 20% { opacity: 1; transform: translateY(-18px) scale(1.1); } 100% { transform: translateY(-150px) scale(0.8) rotate(12deg); opacity: 0; } }
+.cuore { animation: cuore 1.2s ease-out both; }
