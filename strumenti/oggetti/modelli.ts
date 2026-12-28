@@ -130,6 +130,16 @@ export const OGGETTI: Record<string, () => THREE.Object3D> = {
       p(new THREE.SphereGeometry(0.49, 48, 24, 0, Math.PI * 2, 0, H), m('#8a6cff'), 0, 0.62),
       p(toro(0.475, 0.022), m('#6a4be0'), 0, 0.0, 0, [H, 0, 0]),
     ).rotateZ(-0.6),
+  uovo: () => {
+    const punti = (da: number, a: number, r: number) => Array.from({ length: 40 }, (_, i) => { const t = (da + ((a - da) * i) / 39) * Math.PI; return new THREE.Vector2(Math.max(0, Math.sin(t) * r * (1 + 0.17 * Math.cos(t))), -Math.cos(t) * r * 1.28) })
+    const fetta = (da: number, a: number, c: string, r = 0.74) => p(new THREE.LatheGeometry(punti(da, a, r), 64), m(c, { side: THREE.DoubleSide, clearcoat: 1, roughness: 0.25 }))
+    return gruppo(
+      fetta(0, 1, '#58c4f5'),
+      fetta(0.4, 0.62, '#ffffff', 0.755),
+      ...Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * Math.PI * 2; return p(sfera(0.085), m('#ffc93a'), Math.cos(a) * 0.74, 0, Math.sin(a) * 0.74) }),
+      ...Array.from({ length: 7 }, (_, i) => { const a = (i / 7) * Math.PI * 2; return p(sfera(0.075), m('#ff8f5a'), Math.cos(a) * 0.47, 0.61, Math.sin(a) * 0.47) }),
+    ).rotateZ(-0.16)
+  },
   mela: () => {
     const punti = Array.from({ length: 50 }, (_, i) => { const a = (i / 49) * Math.PI; const r = 0.8 * (1 - 0.1 * Math.cos(a * 2)); return new THREE.Vector2(Math.max(0, Math.sin(a) * r * 1.02), -Math.cos(a) * r + 0.26 * Math.exp(-((Math.PI - a) ** 2) * 9) * -1 + 0.14 * Math.exp(-(a ** 2) * 9)) })
     return gruppo(

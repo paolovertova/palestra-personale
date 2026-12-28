@@ -2,7 +2,7 @@ import { cassetto, ROSA } from '../app/versione'
 import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowLeftRight, Bike, CalendarDays, Check, ChevronRight, Moon, PersonStanding, Play, TriangleAlert, Plus, Undo2, X } from 'lucide-react'
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Bilanciere, Fiamma } from '../components/scene/Icone'
 import { Disegno, momentoDi } from '../components/scene/Scene'
@@ -57,7 +57,8 @@ import { formatoRitmo, NOMI_CORSA, ritmo } from '../lib/corsa/corsa'
 import { CICLO, leggiAlleggerito, leggiLeggeri, senzaLeggeri, settimanaCiclo } from '../lib/allenamento/scarico'
 import { LaGiornata } from '../components/oggi/LaGiornata'
 import { Paese3D } from '../components/tre/Paese3D'
-import { Fuoco } from '../components/tre/Fuoco'
+import { DomandaDelGiorno, Uovo } from '../components/oggi/Uovo'
+import { segnaDopo, siPresenta, uovoRotto } from '../lib/diario/uovo'
 import { Oggetto, OGGETTO_DEL_GIORNO } from '../components/tre/Oggetto'
 import { Benvenuto } from '../components/oggi/Benvenuto'
 import { Scarico } from '../components/oggi/Scarico'
@@ -78,9 +79,26 @@ const COLORE_TIPO = {
   riposo: 'bg-s3',
 }
 
+/** L'app resta aperta anche di notte: quando ci torni in un altro giorno, la schermata riparte da oggi. */
 export default function Oggi() {
+  const [oggi, setOggi] = useState(() => giorno())
+  useEffect(() => {
+    const torna = () => !document.hidden && setOggi(giorno())
+    document.addEventListener('visibilitychange', torna)
+    return () => document.removeEventListener('visibilitychange', torna)
+  }, [])
+  return <Schermata key={oggi} oggi={oggi} />
+}
+
+function Schermata({ oggi }: { oggi: string }) {
   const nome = useImpostazioni((s) => s.nome)
-  const oggi = giorno()
+  const [rotto, setRotto] = useState(() => !ROSA && uovoRotto(oggi))
+  const [uovo, setUovo] = useState(() => !ROSA && siPresenta(oggi, new Date().getHours()))
+  const segnaUovo = useCallback(() => setRotto(true), [])
+  const chiudiUovo = useCallback(() => {
+    segnaDopo(oggi)
+    setUovo(false)
+  }, [oggi])
   const [scelto, setScelto] = useState(oggi)
   const lun = lunediDi(new Date())
   const settimana = Array.from({ length: 7 }, (_, i) => giorno(piuGiorni(lun, i)))
@@ -99,10 +117,11 @@ export default function Oggi() {
 
   return (
     <>
-      <Testata vivo={!ROSA && <Paese3D momento={momentoDi(ora)} mese={new Date().getMonth()} giorno={new Date().getDate()} />} scena="cielo" momento={momentoDi(ora)} mese={new Date().getMonth()} titolo={`${saluto}${nome || !ROSA ? `, ${nome || 'atleta'}` : ''}`} sottotitolo={
+      {uovo && <Uovo data={oggi} nome={nome} onRotto={segnaUovo} onChiudi={chiudiUovo} />}
+      <Testata vivo={!ROSA && !uovo && <Paese3D momento={momentoDi(ora)} mese={new Date().getMonth()} giorno={new Date().getDate()} />} scena="cielo" momento={momentoDi(ora)} mese={new Date().getMonth()} titolo={`${saluto}${nome || !ROSA ? `, ${nome || 'atleta'}` : ''}`} sottotitolo={
           <span className="flex flex-wrap items-center gap-x-3">
             {maiuscola(dataLunga(oggi))}
-            {ROSA && !!dati?.serie && (
+            {!!dati?.serie && (
               <span className="inline-flex items-center gap-1 font-semibold">
                 <Fiamma className="size-5" />
                 {dati.serie} {dati.serie === 1 ? 'giorno' : 'giorni'} di fila
@@ -111,7 +130,13 @@ export default function Oggi() {
           </span>
         }
       >
-        <p className="max-w-xl text-[15px] leading-snug font-medium">«{fraseDelGiorno(oggi)}»</p>
+        {ROSA || rotto ? (
+          <p className="max-w-xl text-[15px] leading-snug font-medium">«{fraseDelGiorno(oggi)}»</p>
+        ) : (
+          <button type="button" onClick={() => setUovo(true)} className="-my-1 inline-flex min-h-14 items-center gap-2.5 self-start rounded-2xl bg-white/12 pr-4 pl-2 text-[15px] font-semibold active:scale-97">
+            <Oggetto nome="uovo" fermo gira className="w-11" /> Rompi l’uovo di oggi
+          </button>
+        )}
       </Testata>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
@@ -126,7 +151,6 @@ export default function Oggi() {
           </Card>
         )}
         {dati && <CartolinaPronta d={dati.d} />}
-        {!ROSA && dati && <Fuoco serie={dati.serie} />}
         {malato && <GiornataMalato data={oggi} oggi />}
         {dati && (
           <div role="group" aria-label="Giorni della settimana" className="grid grid-cols-7 gap-1.5 pt-1 pb-2">
@@ -186,6 +210,7 @@ export default function Oggi() {
             document.getElementById('titolo-giorno')?.scrollIntoView({ block: 'center', behavior: 'smooth' })
           }}
         />}
+        {rotto && <DomandaDelGiorno data={oggi} />}
         <section aria-labelledby="titolo-altro">
           <h2 id="titolo-altro" className="mb-2.5 text-xl font-bold">Hai fatto altro?</h2>
           <div className="grid grid-cols-2 gap-2 [&>*]:min-h-16 [&>*]:justify-start! [&>*]:pl-3!">

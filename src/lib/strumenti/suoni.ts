@@ -66,3 +66,24 @@ export function provaConto() {
   bip(1319, 3, 0.16)
   bip(1760, 3.16, 0.6)
 }
+
+/** Il guscio che si crepa: un fruscio secco, più forte e più basso man mano che cede (da 0 a 1). */
+export function segnaleCrepa(quanto: number) {
+  vibra(quanto >= 1 ? [30, 30, 90] : 18)
+  if (!ctx) return
+  const durata = quanto >= 1 ? 0.32 : 0.07
+  const b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * durata), ctx.sampleRate)
+  const d = b.getChannelData(0)
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3 * (Math.random() < 0.5 ? 1 : 0.25)
+  const s = ctx.createBufferSource()
+  const f = ctx.createBiquadFilter()
+  const g = ctx.createGain()
+  s.buffer = b
+  f.type = 'bandpass'
+  f.frequency.value = 2600 - quanto * 1300
+  f.Q.value = 0.8
+  g.gain.value = 0.35 + quanto * 0.35
+  s.connect(f).connect(g).connect(ctx.destination)
+  s.start()
+  if (quanto >= 1) [784, 988, 1175, 1568].forEach((n, i) => bip(n, 0.08 + i * 0.09, 0.35, 0.16))
+}

@@ -1,7 +1,7 @@
 import clsx from 'clsx'
 import { useRef, type CSSProperties } from 'react'
 
-export type NomeOggetto = 'casa' | 'montagna' | 'calendario' | 'grafico' | 'kettlebell' | 'scarpa' | 'tappetino' | 'luna' | 'capsula' | 'mela' | 'cuore' | 'cartello' | 'termometro' | 'medaglia' | 'bersaglio'
+export type NomeOggetto = 'casa' | 'montagna' | 'calendario' | 'grafico' | 'kettlebell' | 'scarpa' | 'tappetino' | 'luna' | 'capsula' | 'mela' | 'cuore' | 'cartello' | 'termometro' | 'medaglia' | 'bersaglio' | 'uovo'
 
 export const OGGETTO_DEL_GIORNO = { palestra: 'kettlebell', corsa: 'scarpa', mobilita: 'tappetino', riposo: 'luna' } as const
 
