@@ -10,7 +10,9 @@ import { festeggia } from '../ui/Festa'
 
 const POSTO = cassetto('compagno-posto')
 const LIVELLO = cassetto('compagno-livello')
-const LATO = 104
+const GRANDE = 104
+/** Mentre ti alleni si fa piccolo: lì servono i tasti. */
+const PICCOLO = 76
 const leggi = (chiave: string) => {
   try {
     return localStorage.getItem(chiave)
@@ -43,6 +45,7 @@ export function Draghetto() {
   const [[r, b], setPosto] = useState(leggiPosto)
   const [guasto, setGuasto] = useState(false)
   const livello = c?.livello
+  const lato = pathname.startsWith('/allenamento/') ? PICCOLO : GRANDE
 
   // fa festa con te: ogni cosa completata lo fa saltare
   useEffect(() => {
@@ -80,7 +83,7 @@ export function Draghetto() {
     const [dx, dy] = [e.clientX - p.x, e.clientY - p.y]
     if (!p.mosso && Math.hypot(dx, dy) < 9) return
     p.mosso = spostato.current = true
-    setPosto([Math.round(Math.max(0, Math.min(innerWidth - LATO, p.r - dx))), Math.round(Math.max(0, Math.min(innerHeight - LATO - 80, p.b - dy)))])
+    setPosto([Math.round(Math.max(0, Math.min(innerWidth - lato, p.r - dx))), Math.round(Math.max(0, Math.min(innerHeight - lato - 80, p.b - dy)))])
   }
   const su = () => {
     if (presa.current?.mosso) scrivi(POSTO, `${r},${b}`)
@@ -97,7 +100,7 @@ export function Draghetto() {
       onPointerCancel={su}
       onClick={() => !spostato.current && vai('/compagno')}
       className="fixed z-20 touch-none select-none [-webkit-touch-callout:none]"
-      style={{ width: LATO, height: LATO, right: `min(${r}px, calc(100vw - ${LATO}px))`, bottom: `clamp(calc(${sotto}px + env(safe-area-inset-bottom)), ${b}px, calc(100dvh - ${LATO + 80}px))` }}
+      style={{ width: lato, height: lato, right: `min(${r}px, calc(100vw - ${lato}px))`, bottom: `clamp(calc(${sotto}px + env(safe-area-inset-bottom)), ${b}px, calc(100dvh - ${lato + 80}px))` }}
     >
       <Drago3D scena={scena} eta={etaDi(c.livello)} forza={Math.round(c.forza * 4) / 4} forma={c.forma} piccolo dorme={c.dorme} onErrore={() => setGuasto(true)} className="pointer-events-none size-full drop-shadow-[0_6px_8px_rgb(0_0_0/0.45)]" />
     </button>

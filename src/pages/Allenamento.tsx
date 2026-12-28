@@ -187,15 +187,15 @@ export default function Allenamento() {
       </header>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="grid content-start gap-4">
+        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-4">
           <Card className="p-3">
             <InMovimento e={e} />
             {info.foto && <img src={info.foto.immagine} alt={`La tua foto di ${e.nome}`} className="mt-2 max-h-72 w-full rounded-xl object-cover" />}
-            <div className="mt-3 grid grid-cols-[110px_minmax(0,1fr)] items-center gap-3">
+            <div className="mt-3 grid grid-cols-[110px_minmax(0,1fr)] items-center max-[359px]:text-[14px] gap-3">
               <MappaMuscoli muscoli={e} />
               <LegendaMuscoli muscoli={e} />
             </div>
-            <label className={clsx(classiBottone('normale', true), 'mt-3 cursor-pointer')}>
+            <label className={clsx(classiBottone('normale', true), 'mt-3 cursor-pointer max-[359px]:whitespace-normal')}>
               <Camera aria-hidden="true" /> {info.foto ? 'Cambia la tua foto' : 'Aggiungi una tua foto della macchina'}
               <input type="file" accept="image/*" className="sr-only" onChange={(ev) => void aggiungiFoto(ev.target.files?.[0])} />
             </label>
@@ -233,8 +233,8 @@ export default function Allenamento() {
                 if (!s.riscaldamento) nLavoro++
                 const etichetta = s.riscaldamento ? 'Risc.' : `Serie ${nLavoro}`
                 return (
-                  <li key={k} className={clsx('grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_48px] items-center gap-x-2 gap-y-1 rounded-xl p-2', s.fatta ? 'bg-acc/12' : 'bg-s2')}>
-                    <span className={clsx('col-span-3 text-[13px] font-semibold', s.riscaldamento ? 'text-mut' : 'text-ink')}>
+                  <li key={k} className={clsx('grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_48px] items-center gap-x-2 gap-y-1 rounded-xl p-2 max-[359px]:grid-cols-[minmax(0,1fr)_48px]', s.fatta ? 'bg-acc/12' : 'bg-s2')}>
+                    <span className={clsx('col-span-3 max-[359px]:col-span-2 text-[13px] font-semibold', s.riscaldamento ? 'text-mut' : 'text-ink')}>
                       {s.riscaldamento ? 'Riscaldamento' : etichetta}
                     </span>
                     {e.kgIniziale > 0 || s.kg > 0 || (voce.kg ?? 0) > 0 ? (
@@ -251,7 +251,7 @@ export default function Allenamento() {
                         if (!s.fatta) scoppio('💪', ev.currentTarget)
                         spunta(k)
                       }}
-                      className={clsx('grid size-12 place-items-center rounded-xl border-2', s.fatta ? 'border-acc bg-acc text-acc-ink' : 'border-line bg-s1 text-mut')}
+                      className={clsx('grid size-12 place-items-center rounded-xl border-2 max-[359px]:col-start-2 max-[359px]:row-span-2 max-[359px]:row-start-2', s.fatta ? 'border-acc bg-acc text-acc-ink' : 'border-line bg-s1 text-mut')}
                     >
                       <Check className="size-6" aria-hidden="true" />
                     </button>
@@ -383,7 +383,7 @@ function Numero({ valore, passo, unita, etichetta, onCambia }: { valore: number;
       <button type="button" aria-label={`${etichetta}: meno ${String(passo).replace('.', ',')}`} onClick={() => onCambia(Math.max(0, Math.round((valore - passo) * 100) / 100))} className="grid h-11 w-8 shrink-0 place-items-center text-mut">
         <Minus className="size-4" aria-hidden="true" />
       </button>
-      <label className="flex min-w-0 flex-1 items-baseline justify-center gap-0.5">
+      <label className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5">
         <span className="sr-only">{etichetta}</span>
         <input
           inputMode="decimal"
@@ -391,9 +391,9 @@ function Numero({ valore, passo, unita, etichetta, onCambia }: { valore: number;
           onChange={(ev) => setTesto(ev.target.value)}
           onBlur={conferma}
           onKeyDown={(ev) => ev.key === 'Enter' && (ev.target as HTMLInputElement).blur()}
-          className="w-full min-w-0 bg-transparent text-center font-bold tabular-nums outline-none"
+          className="w-full min-w-0 bg-transparent text-center leading-none font-bold tabular-nums outline-none"
         />
-        <span className="text-[11px] text-mut">{unita}</span>
+        <span className="text-[11px] leading-none text-mut">{unita}</span>
       </label>
       <button type="button" aria-label={`${etichetta}: più ${String(passo).replace('.', ',')}`} onClick={() => onCambia(Math.round((valore + passo) * 100) / 100)} className="grid h-11 w-8 shrink-0 place-items-center text-mut">
         <Plus className="size-4" aria-hidden="true" />

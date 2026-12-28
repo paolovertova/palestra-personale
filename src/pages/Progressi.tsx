@@ -236,9 +236,9 @@ export default function Progressi() {
 
 function Numero({ titolo, valore, icona, confronto, unita }: { titolo: string; valore: string; icona?: React.ReactNode; confronto?: number; unita?: string }) {
   return (
-    <Card className="p-4">
-      <div className="flex items-center justify-between gap-2">
-        <p className="font-titolo text-[34px] leading-none font-extrabold tracking-tight tabular-nums"><Conta testo={valore} /></p>
+    <Card className="p-4 max-[359px]:p-3">
+      <div className="flex items-center justify-between gap-2 max-[359px]:gap-1 max-[359px]:[&>*:last-child]:w-10">
+        <p className="font-titolo text-[34px] max-[359px]:text-[28px] leading-none font-extrabold tracking-tight tabular-nums"><Conta testo={valore} /></p>
         {icona}
       </div>
       <p className="mt-2 text-[14px] leading-tight text-mut">{titolo}</p>

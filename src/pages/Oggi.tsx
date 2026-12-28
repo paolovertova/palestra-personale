@@ -216,7 +216,7 @@ function Schermata({ oggi }: { oggi: string }) {
         {rotto && <DomandaDelGiorno data={oggi} onRileggi={() => setUovo(true)} />}
         <section aria-labelledby="titolo-altro">
           <h2 id="titolo-altro" className="mb-2.5 text-xl font-bold">Hai fatto altro?</h2>
-          <div className="grid grid-cols-2 gap-2 [&>*]:min-h-16 [&>*]:justify-start! [&>*]:pl-3!">
+          <div className="grid grid-cols-2 gap-2 [&>*]:min-h-16 [&>*]:justify-start! [&>*]:pl-3! max-[359px]:[&>*]:gap-1! max-[359px]:[&>*]:pr-1! max-[359px]:[&>*]:pl-2! max-[359px]:[&>*]:text-[13px]!">
             <Link to={`/corsa?data=${oggi}`} className={classiBottone()}>
               <Oggetto nome="scarpa" fermo className="w-11" /> Una corsa
             </Link>
@@ -758,11 +758,11 @@ function GiornoCorsa({ data, g }: { data: string; g: GiornoPiano }) {
           { r: prima, quando: 'Prima' },
           { r: dopo, quando: 'Dopo' },
         ].map(({ r, quando }) => (
-          <Link key={r.id} to={`/mobilita/${r.id}`} className="flex min-h-14 items-center gap-2.5 rounded-2xl border border-line bg-s1 px-3 py-2 shadow-card">
+          <Link key={r.id} to={`/mobilita/${r.id}`} className="flex min-h-14 items-center gap-2.5 rounded-2xl border border-line bg-s1 px-3 py-2 shadow-card max-[359px]:gap-1.5 max-[359px]:px-2">
             {info.mob.includes(r.id) ? <Check className="size-6 shrink-0 text-acct" strokeWidth={3} aria-label="Fatto" /> : <PersonStanding className="size-6 shrink-0 text-acct" aria-hidden="true" />}
             <span className="min-w-0 flex-1">
               <span className="block text-[13px] text-mut">{quando}</span>
-              <span className="block text-[15px] leading-tight font-semibold">{r.tipo === 'dinamico' ? 'Riscaldamento' : 'Stretching'}</span>
+              <span className="block text-[15px] leading-tight font-semibold max-[359px]:text-[13px]">{r.tipo === 'dinamico' ? 'Riscaldamento' : 'Stretching'}</span>
             </span>
           </Link>
         ))}
