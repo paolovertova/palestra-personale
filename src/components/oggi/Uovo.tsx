@@ -11,23 +11,21 @@ import { segnaRotto } from '../../lib/diario/uovo'
 import { preparaAudio, segnaleCrepa } from '../../lib/strumenti/suoni'
 import type { ScenaUovo } from '../tre/scenaUovo'
 import { Bottone } from '../ui/Bottone'
-import { Card } from '../ui/Card'
 import { scoppioStella } from '../ui/Festa'
 
 const COLPI = 10
 
-/** L'uovo del mattino a tutto schermo: lo tocchi finché si rompe, e dentro ci sono la frase, la domanda e la pillola del giorno. Con `riletto` si apre già rotto. */
-export function Uovo({ data, nome, riletto = false, onRotto, onChiudi }: { data: string; nome: string; riletto?: boolean; onRotto: () => void; onChiudi: () => void }) {
+/** L'uovo del mattino a tutto schermo: lo tocchi finché si rompe, e dentro ci sono la frase, la domanda e la pillola del giorno. */
+export function Uovo({ data, nome, onRotto, onChiudi }: { data: string; nome: string; onRotto: () => void; onChiudi: () => void }) {
   const casa = useRef<HTMLDivElement>(null)
   const scena = useRef<ScenaUovo | null>(null)
-  const conto = useRef(riletto ? COLPI : 0)
-  const [colpi, setColpi] = useState(riletto ? COLPI : 0)
+  const conto = useRef(0)
+  const [colpi, setColpi] = useState(0)
   const [senza3D, setSenza3D] = useState(false)
-  const [svelato, setSvelato] = useState(riletto)
+  const [svelato, setSvelato] = useState(false)
   const rotto = colpi >= COLPI
 
   useEffect(() => {
-    if (riletto) return
     let via = false
     import('../tre/scenaUovo')
       .then(({ montaUovo }) => {
@@ -40,7 +38,7 @@ export function Uovo({ data, nome, riletto = false, onRotto, onChiudi }: { data:
       scena.current?.smonta()
       scena.current = null
     }
-  }, [data, riletto])
+  }, [data])
 
   useEffect(() => {
     const tasto = (e: KeyboardEvent) => e.key === 'Escape' && onChiudi()
@@ -116,7 +114,7 @@ export function Uovo({ data, nome, riletto = false, onRotto, onChiudi }: { data:
               </a>
             </div>
             <Bottone variante="primario" className="min-h-13! w-full" onClick={onChiudi}>
-              {riletto ? 'Chiudi' : 'Inizia la giornata'}
+              Inizia la giornata
             </Bottone>
           </div>
         </div>
@@ -126,33 +124,41 @@ export function Uovo({ data, nome, riletto = false, onRotto, onChiudi }: { data:
   )
 }
 
-/** Dopo l'uovo, la domanda resta in Oggi: quando l'hai scritta sul diario accende la stella «Scrivere». */
-export function DomandaDelGiorno({ data, onRileggi }: { data: string; onRileggi: () => void }) {
+/** Rotto l'uovo, quello che c'era dentro resta fisso in cima a Oggi: la frase, la domanda (che accende la stella «Scrivere») e la curiosità. */
+export function DentroLUovo({ data }: { data: string }) {
   const attivita = useLiveQuery(leggiAttivita, [])
   const fatte = useLiveQuery(() => leggiStelle(data), [data])
   const scritta = !!fatte?.includes('scrivere')
+  const p = pillolaDelGiorno(data)
   return (
-    <Card>
-      <h2 className="flex items-center gap-2 text-[15px] font-semibold text-mut">
-        <NotebookPen className="size-[18px]" aria-hidden="true" /> La domanda di oggi
-      </h2>
-      <p className="mt-1.5 font-titolo text-xl leading-snug font-bold text-balance">{domandaDelGiorno(data)}</p>
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-      {attivita?.some((a) => a.id === 'scrivere' && !a.tolta) && (
-        <Bottone
-          aria-pressed={scritta}
-          onClick={(e) => {
-            if (!scritta) scoppioStella(e.currentTarget)
-            void cambiaStella(data, 'scrivere')
-          }}
-        >
-          {scritta && <Check aria-hidden="true" />} {scritta ? 'Scritta sul diario' : 'L’ho scritta sul diario'}
-        </Bottone>
-      )}
-        <Bottone variante="trasparente" onClick={onRileggi}>
-          Rileggi l’uovo
-        </Bottone>
+    <section aria-label="Dall’uovo di oggi" className="overflow-hidden rounded-3xl border border-white/10 bg-[linear-gradient(160deg,#4a3a8c,#1f2360_70%)] text-white shadow-card">
+      <p className="px-5 pt-5 pb-4 font-titolo text-[23px] leading-[1.18] font-extrabold text-balance">«{fraseDelGiorno(data)}»</p>
+      <div className="mx-3 rounded-2xl bg-[#fff6e0] p-4 text-[#2a2350]">
+        <h2 className="text-[14px] font-semibold text-[#7a5a1c]">Una domanda per te</h2>
+        <p className="mt-1 font-titolo text-[19px] leading-snug font-extrabold text-balance">{domandaDelGiorno(data)}</p>
+        {attivita?.some((a) => a.id === 'scrivere' && !a.tolta) && (
+          <button
+            type="button"
+            aria-pressed={scritta}
+            onClick={(e) => {
+              if (!scritta) scoppioStella(e.currentTarget)
+              void cambiaStella(data, 'scrivere')
+            }}
+            className={clsx('mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-[15px] font-semibold transition-transform active:scale-97', scritta ? 'bg-[#1f8a5b] text-white' : 'bg-[#2a2350]/10')}
+          >
+            {scritta ? <Check className="size-[18px]" aria-hidden="true" /> : <NotebookPen className="size-[18px]" aria-hidden="true" />} {scritta ? 'Scritta sul diario' : 'L’ho scritta sul diario'}
+          </button>
+        )}
       </div>
-    </Card>
+      <div className="px-5 pt-4 pb-3">
+        <p className="text-[14px] font-semibold text-[#ffd86a]">{NOMI_GENERE[p.genere]}</p>
+        <h2 className="mt-0.5 text-[18px] font-bold">{p.titolo}</h2>
+        <p className="mt-1 text-[15px] leading-relaxed text-white/90">{p.testo}</p>
+        {(p.genere === 'libro' || p.genere === 'filosofia') && p.fonte.includes(',') && <p className="mt-1 text-[14px] text-white/70">{p.fonte}</p>}
+        <a href={cercaPillola(p)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-[#8fd8ff]">
+          Approfondisci <ExternalLink className="size-4" aria-hidden="true" />
+        </a>
+      </div>
+    </section>
   )
 }

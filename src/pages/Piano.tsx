@@ -201,7 +201,7 @@ function EditorGiorno({ g, onCambia, routine }: { g: GiornoPiano; onCambia: (g: 
   const tutti = tuttiGliEsercizi()
 
   return (
-    <div className="grid gap-4 border-t border-line p-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 border-t border-line p-4">
       <Segmentato etichetta="Tipo di giorno" valore={g.tipo} onCambia={cambiaTipo} opzioni={(Object.keys(NOMI_TIPO_GIORNO) as TipoGiorno[]).map((t) => ({ valore: t, etichetta: NOMI_TIPO_GIORNO[t] }))} />
       <label className="grid gap-1">
         <span className="text-sm text-mut">Nome</span>
@@ -210,11 +210,11 @@ function EditorGiorno({ g, onCambia, routine }: { g: GiornoPiano; onCambia: (g: 
 
       {g.tipo === 'palestra' && (
         <>
-          <ul className="grid gap-2">
+          <ul className="grid grid-cols-[minmax(0,1fr)] gap-2">
             {g.esercizi.map((v, i) => {
               const e = trovaEsercizio(v.esercizio)
               return (
-                <li key={`${v.esercizio}-${i}`} className="grid gap-2 rounded-xl bg-s2 p-3">
+                <li key={`${v.esercizio}-${i}`} className="grid grid-cols-[minmax(0,1fr)] gap-2 rounded-xl bg-s2 p-3">
                   <div className="flex items-center gap-2">
                     <span className="min-w-0 flex-1 font-semibold">{e?.nome ?? v.esercizio}</span>
                     <button type="button" aria-label="Sposta su" disabled={i === 0} onClick={() => sposta(i, -1)} className="grid size-10 place-items-center rounded-lg text-mut disabled:opacity-30">
@@ -227,7 +227,7 @@ function EditorGiorno({ g, onCambia, routine }: { g: GiornoPiano; onCambia: (g: 
                       <Trash2 className="size-5" aria-hidden="true" />
                     </button>
                   </div>
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 [&_input]:min-w-0 [&_select]:min-w-0">
                     <CampoNumero etichetta="Serie" valore={v.serie} min={1} max={10} onCambia={(serie) => voce(i, { serie })} />
                     <CampoNumero etichetta={e?.aTempo ? 'Secondi' : 'Ripetizioni'} valore={v.rip} min={1} max={300} onCambia={(rip) => voce(i, { rip })} />
                     <CampoNumero etichetta="Recupero (s)" valore={v.recupero} min={0} max={600} onCambia={(recupero) => voce(i, { recupero })} />

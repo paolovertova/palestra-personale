@@ -111,7 +111,7 @@ export const PILLOLE: Pillola[] = [
 ]
 
 const delGiorno = <T>(lista: T[], data: string, da: number) => lista[(((Math.round(daGiorno(data).getTime() / 86_400_000) + da) % lista.length) + lista.length) % lista.length]
-export const domandaDelGiorno = (data: string) => delGiorno(DOMANDE, data, 23)
-export const pillolaDelGiorno = (data: string) => delGiorno(PILLOLE, data, 7)
+export const domandaDelGiorno = (data: string) => delGiorno(DOMANDE, data, 24)
+export const pillolaDelGiorno = (data: string) => delGiorno(PILLOLE, data, 8)
 /** Una ricerca già pronta per saperne di più. */
 export const cercaPillola = (p: Pillola) => `https://www.google.com/search?hl=it&q=${encodeURIComponent(p.fonte)}`

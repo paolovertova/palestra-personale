@@ -57,13 +57,13 @@ export default function Mobilita() {
         {TIPI.map((tipo) => {
           const r = routine.find((x) => x.id === `${tipo}-${livello}`)!
           return (
-            <Card key={tipo} className="grid content-start gap-3">
+            <Card key={tipo} className="grid grid-cols-[minmax(0,1fr)] content-start gap-3">
               <div>
                 <p className="text-[13px] font-semibold tracking-wide text-mut uppercase">{NOMI_TIPO[tipo]}</p>
                 <h2 className="font-titolo text-xl font-bold">{tipo === 'dinamico' ? 'Riscaldamento dinamico' : tipo === 'statico' || tipo === 'palestra' ? 'Stretching' : 'Mobilità'}</h2>
                 <p className="mt-1 text-[15px] text-mut">{SPIEGA[tipo]}</p>
               </div>
-              <ul className="grid gap-1.5">
+              <ul className="grid grid-cols-[minmax(0,1fr)] gap-1.5">
                 {r.movimenti.map((id) => {
                   const m = trovaMovimento(id)
                   return m ? (
@@ -197,7 +197,7 @@ function EditorRoutine({ attuale, onChiudi }: { attuale?: Routine; onChiudi: () 
 
   return (
     <Finestra titolo={attuale ? 'Modifica la routine' : 'Nuova routine'} onChiudi={onChiudi}>
-      <div className="grid gap-4">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         <label className="grid gap-1">
           <span className="text-sm text-mut">Nome</span>
           <input value={r.nome} onChange={(e) => imposta({ nome: e.target.value })} placeholder="es. Sera, schiena e anche" className={campo} />
@@ -209,7 +209,7 @@ function EditorRoutine({ attuale, onChiudi }: { attuale?: Routine; onChiudi: () 
           onCambia={(v) => imposta({ livello: Number(v) as Livello })}
           opzioni={([1, 2, 3] as Livello[]).map((l) => ({ valore: String(l) as '1' | '2' | '3', etichetta: NOMI_LIVELLO[l] }))}
         />
-        <ol className="grid gap-1.5">
+        <ol className="grid grid-cols-[minmax(0,1fr)] gap-1.5">
           {r.movimenti.map((id, i) => {
             const m = trovaMovimento(id)
             return (

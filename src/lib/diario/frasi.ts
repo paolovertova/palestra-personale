@@ -47,6 +47,6 @@ export const FRASI = [
 
 /** La frase del giorno (cambia a mezzanotte). */
 export function fraseDelGiorno(data: string): string {
-  const giorni = Math.floor(daGiorno(data).getTime() / 86_400_000)
+  const giorni = Math.floor(daGiorno(data).getTime() / 86_400_000) + 1
   return testo(FRASI[((giorni % FRASI.length) + FRASI.length) % FRASI.length])
 }
