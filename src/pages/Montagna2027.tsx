@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Box, ChevronLeft, Map as Mappa, Trophy } from 'lucide-react'
+import { Box, ChevronLeft, LocateFixed, Map as Mappa, Mountain, Trophy } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Paesaggio, postoCampo } from '../components/obiettivi/Paesaggio'
@@ -9,7 +9,7 @@ import type { Comandi } from '../components/obiettivi/scena3d'
 import { Medaglietta } from '../components/oggi/Alba'
 import { Guarda } from '../components/oggi/Ricordi'
 import { Corridore } from '../components/scene/Corridore'
-import { Bottone, classiBottone } from '../components/ui/Bottone'
+import { Bottone } from '../components/ui/Bottone'
 import { festeggia } from '../components/ui/Festa'
 import { db, type Foto } from '../db/db'
 import { dataLunga } from '../lib/allenamento/piano'
@@ -123,36 +123,32 @@ function Montagna({ passi, foto }: { passi: Passi; foto: Foto[] }) {
       </Link>
     </nav>
   )
+  // piccolo, per non coprire la montagna: si allarga solo quando tocchi un passo
   const cartello = (doveSono: () => void, altro?: ReactNode) => (
     <div className="pointer-events-none absolute inset-0 flex items-end">
-      <div className="pointer-events-auto sticky bottom-[calc(96px+env(safe-area-inset-bottom))] mx-3 mb-[calc(96px+env(safe-area-inset-bottom))] w-full rounded-3xl border border-white/15 bg-[#0b1030]/82 p-4 backdrop-blur-md lg:bottom-4 lg:mb-4">
+      <div className="sticky bottom-[calc(88px+env(safe-area-inset-bottom))] mx-3 mb-[calc(88px+env(safe-area-inset-bottom))] w-full lg:bottom-4 lg:mb-4">
         {p ? (
-          <div className="flex items-center gap-3">
-            {p.voto && <Medaglietta voto={p.voto} className="size-14 shrink-0" />}
+          <div className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-white/15 bg-[#0b1030]/82 p-3 backdrop-blur-md">
+            {p.voto && <Medaglietta voto={p.voto} className="size-12 shrink-0" />}
             <p className="min-w-0 flex-1" aria-live="polite">
-              <span className="block text-[14px] text-white/75 first-letter:uppercase">{dataLunga(p.data)}</span>
-              <b className="block font-titolo text-lg leading-tight">{p.testo}</b>
+              <span className="block text-[13px] text-white/75 first-letter:uppercase">{dataLunga(p.data)}</span>
+              <b className="block font-titolo text-base leading-tight">{p.testo}</b>
             </p>
             <Bottone piccolo onClick={() => setScelto(null)}>
               Chiudi
             </Bottone>
           </div>
         ) : (
-          <div className="flex items-end justify-between gap-3">
-            <p>
-              <span className="block font-titolo text-[34px] leading-none font-extrabold tracking-tight tabular-nums">
-                {passi.length}
-                <span className="text-base font-semibold tracking-normal text-white/70"> passi su {PASSI}</span>
-              </span>
-              <span className="mt-1.5 block text-[15px] text-white/85">
-                {!n ? 'Ogni corsa e ogni palestra è un passo in su.' : prossimo ? `${prossimo.a - n === 1 ? 'Manca 1 passo' : `Mancano ${prossimo.a - n} passi`} per ${prossimo.nome.toLowerCase()}` : 'Sei in cima. Che anno!'}
-              </span>
+          <div className="flex items-center justify-between gap-2">
+            <p className="rounded-full bg-[#0b1030]/60 px-3 py-1 text-[12px] text-white/90 tabular-nums">
+              <b>{passi.length}</b> su {PASSI}
+              {prossimo && <span className="text-white/75"> · {prossimo.a - n} per {prossimo.nome.toLowerCase()}</span>}
             </p>
-            <span className="flex shrink-0 flex-col gap-1.5">
+            <span className="pointer-events-auto flex [&_svg]:size-[18px]">
               {altro}
-              <button type="button" onClick={doveSono} className={classiBottone('normale', true)}>
-                Dove sono
-              </button>
+              <Tondino nome="Dove sono" onClick={doveSono}>
+                <LocateFixed aria-hidden="true" />
+              </Tondino>
             </span>
           </div>
         )}
@@ -168,6 +164,13 @@ function Montagna({ passi, foto }: { passi: Passi; foto: Foto[] }) {
     </>
   )
 }
+
+/** Un tasto piccolo da vedere ma comodo da toccare. */
+const Tondino = ({ nome, onClick, children }: { nome: string; onClick: () => void; children: ReactNode }) => (
+  <button type="button" aria-label={nome} title={nome} onClick={onClick} className="grid size-11 place-items-center">
+    <span className="grid size-8 place-items-center rounded-full bg-[#0b1030]/60">{children}</span>
+  </button>
+)
 
 function InTreD({ passi, appese, scelto, setScelto, setAperta, barra, cartello, onErrore }: Comune & { onErrore: () => void }) {
   const n = Math.min(PASSI, passi.length)
@@ -197,9 +200,9 @@ function InTreD({ passi, appese, scelto, setScelto, setAperta, barra, cartello, 
       <div className="pointer-events-none absolute inset-0">{barra}</div>
       {cartello(
         () => comandi.current?.doveSono(),
-        <button type="button" onClick={() => comandi.current?.intera()} className={classiBottone('normale', true)}>
-          Tutta
-        </button>,
+        <Tondino nome="Vedi tutta la montagna" onClick={() => comandi.current?.intera()}>
+          <Mountain aria-hidden="true" />
+        </Tondino>,
       )}
     </div>
   )

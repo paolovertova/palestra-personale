@@ -472,7 +472,7 @@ function Riposo({ u, id }: Pezzi) {
   )
 }
 
-const CIELI = {
+export const CIELI = {
   alba: { cielo: ['#2a3f8a', '#b06a9a', '#ffb38a', '#ffe6b8'], astro: [288, 128, '#fff2cc'], monti: ['#8a78b8', '#5a5a9a', '#34407a', '#1c2656'] },
   giorno: { cielo: ['#1f74c8', '#58aee8', '#bfe6fa'], astro: [304, 54, '#fff6cf'], monti: ['#8fb8dc', '#5a90c4', '#2f6fa0', '#174a72'] },
   tramonto: { cielo: ['#2a1f5a', '#8a3a7a', '#ff7f5a', '#ffd08a'], astro: [250, 126, '#fff0c0'], monti: ['#8a4a86', '#5f3676', '#3a2560', '#1f1642'] },

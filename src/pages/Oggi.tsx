@@ -56,6 +56,7 @@ import { caricaDati, leggiMobilita } from '../lib/coach/dati'
 import { formatoRitmo, NOMI_CORSA, ritmo } from '../lib/corsa/corsa'
 import { CICLO, leggiAlleggerito, leggiLeggeri, senzaLeggeri, settimanaCiclo } from '../lib/allenamento/scarico'
 import { LaGiornata } from '../components/oggi/LaGiornata'
+import { Paese3D } from '../components/tre/Paese3D'
 import { Fuoco } from '../components/tre/Fuoco'
 import { Oggetto, OGGETTO_DEL_GIORNO } from '../components/tre/Oggetto'
 import { Benvenuto } from '../components/oggi/Benvenuto'
@@ -98,7 +99,7 @@ export default function Oggi() {
 
   return (
     <>
-      <Testata scena="cielo" momento={momentoDi(ora)} mese={new Date().getMonth()} titolo={`${saluto}${nome || !ROSA ? `, ${nome || 'atleta'}` : ''}`} sottotitolo={
+      <Testata vivo={!ROSA && <Paese3D momento={momentoDi(ora)} mese={new Date().getMonth()} giorno={new Date().getDate()} />} scena="cielo" momento={momentoDi(ora)} mese={new Date().getMonth()} titolo={`${saluto}${nome || !ROSA ? `, ${nome || 'atleta'}` : ''}`} sottotitolo={
           <span className="flex flex-wrap items-center gap-x-3">
             {maiuscola(dataLunga(oggi))}
             {ROSA && !!dati?.serie && (
