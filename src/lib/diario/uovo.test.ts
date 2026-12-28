@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest'
-import { pensieroDelGiorno, PENSIERI } from './pensieri'
+import { giorno } from '../allenamento/piano'
+import { DOMANDE, domandaDelGiorno, PILLOLE, pillolaDelGiorno } from './pensieri'
 import { segnaDopo, segnaRotto, siPresenta, uovoRotto } from './uovo'
 
 beforeEach(() => {
@@ -23,10 +24,8 @@ it('se lo rimandi non torna fuori da solo, ma resta da rompere', () => {
   expect(uovoRotto('2027-01-14')).toBe(false)
 })
 
-it('un pensiero al giorno, senza ripetersi finché non sono finiti (anche col cambio dell’ora)', () => {
-  const visti = Array.from({ length: PENSIERI.length }, (_, i) => {
-    const d = new Date(2027, 2, 10 + i, 12)
-    return pensieroDelGiorno(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`).titolo
-  })
-  expect(new Set(visti).size).toBe(PENSIERI.length)
+it('una pillola e una domanda al giorno, senza ripetersi finché non sono finite (anche col cambio dell’ora)', () => {
+  const giorni = (n: number) => Array.from({ length: n }, (_, i) => giorno(new Date(2027, 2, 10 + i, 12)))
+  expect(new Set(giorni(PILLOLE.length).map((x) => pillolaDelGiorno(x).titolo)).size).toBe(PILLOLE.length)
+  expect(new Set(giorni(DOMANDE.length).map(domandaDelGiorno)).size).toBe(DOMANDE.length)
 })

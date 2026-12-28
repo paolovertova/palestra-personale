@@ -94,10 +94,13 @@ function Schermata({ oggi }: { oggi: string }) {
   const nome = useImpostazioni((s) => s.nome)
   const [rotto, setRotto] = useState(() => !ROSA && uovoRotto(oggi))
   const [uovo, setUovo] = useState(() => !ROSA && siPresenta(oggi, new Date().getHours()))
+  // se l'uovo era già rotto quando lo apri, è per rileggerlo
+  const [giaRotto, setGiaRotto] = useState(rotto)
   const segnaUovo = useCallback(() => setRotto(true), [])
   const chiudiUovo = useCallback(() => {
     segnaDopo(oggi)
     setUovo(false)
+    setGiaRotto(uovoRotto(oggi))
   }, [oggi])
   const [scelto, setScelto] = useState(oggi)
   const lun = lunediDi(new Date())
@@ -117,7 +120,7 @@ function Schermata({ oggi }: { oggi: string }) {
 
   return (
     <>
-      {uovo && <Uovo data={oggi} nome={nome} onRotto={segnaUovo} onChiudi={chiudiUovo} />}
+      {uovo && <Uovo data={oggi} riletto={giaRotto} nome={nome} onRotto={segnaUovo} onChiudi={chiudiUovo} />}
       <Testata vivo={!ROSA && !uovo && <Paese3D momento={momentoDi(ora)} mese={new Date().getMonth()} giorno={new Date().getDate()} />} scena="cielo" momento={momentoDi(ora)} mese={new Date().getMonth()} titolo={`${saluto}${nome || !ROSA ? `, ${nome || 'atleta'}` : ''}`} sottotitolo={
           <span className="flex flex-wrap items-center gap-x-3">
             {maiuscola(dataLunga(oggi))}
@@ -210,7 +213,7 @@ function Schermata({ oggi }: { oggi: string }) {
             document.getElementById('titolo-giorno')?.scrollIntoView({ block: 'center', behavior: 'smooth' })
           }}
         />}
-        {rotto && <DomandaDelGiorno data={oggi} />}
+        {rotto && <DomandaDelGiorno data={oggi} onRileggi={() => setUovo(true)} />}
         <section aria-labelledby="titolo-altro">
           <h2 id="titolo-altro" className="mb-2.5 text-xl font-bold">Hai fatto altro?</h2>
           <div className="grid grid-cols-2 gap-2 [&>*]:min-h-16 [&>*]:justify-start! [&>*]:pl-3!">
