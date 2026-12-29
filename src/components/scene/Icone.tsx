@@ -4,32 +4,6 @@ import { ROSA } from '../../app/versione'
 import type { IdPasto } from '../../lib/diario/diario'
 import type { GiornoPiano } from '../../lib/allenamento/piano'
 
-/** Le cinque facce dell'umore, da Triste a Felice. */
-export function Faccia({ umore, viva = false, className }: { umore: number; viva?: boolean; className?: string }) {
-  const id = useId().replace(/:/g, '')
-  const [a, b] = [['#8fa6ff', '#5468d8'], ['#8fd0ff', '#3f92d8'], ['#ffe08a', '#f0b02e'], ['#ffc27a', '#f58a2e'], ['#ffa48a', '#f0564a']][umore - 1]
-  const bocca = ['M16,34 q8,-9 16,0', 'M17,33 q7,-4 14,0', 'M17,32 h14', 'M15,29 q9,9 18,0', 'M13,27 q11,16 22,0Z'][umore - 1]
-  return (
-    <svg viewBox="0 0 48 48" className={clsx(className, 'overflow-visible')} aria-hidden="true">
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={a} />
-          <stop offset="1" stopColor={b} />
-        </linearGradient>
-      </defs>
-      <g className={viva ? `faccia-${umore}` : undefined} style={{ transformOrigin: '24px 40px' }}>
-      <circle cx="24" cy="24" r="21" fill={`url(#${id})`} />
-      <ellipse cx="17" cy="11" rx="8" ry="4" fill="#fff" opacity=".35" transform="rotate(-24 17 11)" />
-      {umore === 5 ? <path d="M12,21 q4,-6 8,0 M28,21 q4,-6 8,0" fill="none" stroke="#2a1b3a" strokeWidth="3" strokeLinecap="round" /> : <path d="M16.5,19 v2.6 M31.5,19 v2.6" stroke="#2a1b3a" strokeWidth="4.6" strokeLinecap="round" className={viva ? 'occhi' : undefined} style={{ transformOrigin: '24px 20px' }} />}
-      {umore === 1 && <path d="M12,15 l7,-2 M36,15 l-7,-2" stroke="#2a1b3a" strokeWidth="2.4" strokeLinecap="round" />}
-      <path d={bocca} fill={umore === 5 ? '#2a1b3a' : 'none'} stroke="#2a1b3a" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      {umore === 1 && <path d="M34,25 q5,7 0,9 q-5,-2 0,-9Z" fill="#e6f4ff" className={viva ? 'lacrima' : undefined} />}
-      {umore >= 4 && <g fill="#e2453a" opacity=".35"><circle cx="11" cy="28" r="3.4" /><circle cx="37" cy="28" r="3.4" /></g>}
-      </g>
-    </svg>
-  )
-}
-
 const TINTE_PASTO: Record<IdPasto, string> = { colazione: '#7a4a2a', spuntino: '#1f6a4a', pranzo: '#a8432a', merenda: '#6a4a9a', cena: '#1c4a7a' }
 
 /** Un piccolo disegno per ogni pasto. */

@@ -13,7 +13,7 @@ export function Finestra({ titolo, onChiudi, children }: { titolo: string; onChi
     const tasto = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onChiudi()
       if (e.key !== 'Tab' || !box.current) return
-      const el = [...box.current.querySelectorAll<HTMLElement>('button, input, textarea, select, a[href]')].filter((x) => !x.hasAttribute('disabled'))
+      const el = [...box.current.querySelectorAll<HTMLElement>('button, input, textarea, select, a[href], [role="slider"]')].filter((x) => !x.hasAttribute('disabled'))
       if (el.length === 0) return
       const [primo, ultimo] = [el[0], el[el.length - 1]]
       if (e.shiftKey && document.activeElement === primo) {

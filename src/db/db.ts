@@ -66,6 +66,8 @@ export interface Benessere {
   sonno: number
   fatica: number
   umore: number
+  /** Il voto da 1 a 10 del cerchio; nei giorni vecchi c'è solo l'umore. */
+  voto?: number
   dolori: string[]
   note?: string
 }

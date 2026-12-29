@@ -14,6 +14,7 @@ import { Oggetto, OGGETTO_DEL_GIORNO } from '../tre/Oggetto'
 import { Card } from '../ui/Card'
 import { festeggia } from '../ui/Festa'
 import { Finestra } from '../ui/Finestra'
+import { UMORI } from '../../lib/diario/diario'
 import { CheckIn } from './CheckIn'
 import { DalGarmin } from './DalGarmin'
 import { ListaIntegratori } from './ListaIntegratori'
@@ -66,7 +67,7 @@ export function LaGiornata({ d, onAllenamento }: { d: Dati; onAllenamento: () =>
         <Tondo nome="Pasti" stato={cibo ? conto(cibo) : 'Liberi'} quota={cibo ? cibo.fatti / cibo.totale : 0} onApri={() => setAperto('cibo')}>
           <Oggetto nome="mela" className="w-11" />
         </Tondo>
-        <Tondo nome="Come stai" stato={come ? (come.sonnoOre ? `${come.sonnoOre.toLocaleString('it-IT')} h di sonno` : 'Fatto') : 'Da dire'} quota={come ? 1 : 0} onApri={() => setAperto('umore')}>
+        <Tondo nome="Come stai" stato={come ? UMORI[come.umore - 1] : 'Da dire'} quota={come ? 1 : 0} onApri={() => setAperto('umore')}>
           <Oggetto nome="cuore" className="w-11" />
         </Tondo>
       </div>

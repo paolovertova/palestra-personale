@@ -1,4 +1,4 @@
-import type { GiornoPiano, Piano, VocePiano } from './piano'
+import { conCambio, RIPOSO as FERMO, type GiornoPiano, type Piano, type VocePiano } from './piano'
 
 /**
  * Dal 28 dicembre 2026: 3 corse e 2 palestra, coi km ripartiti da quelli di adesso
@@ -107,3 +107,9 @@ export function conTreCorseLente(p: Piano): Piano {
   if (p.prossimo?.dal === DAL_28) return { ...p, prossimo: { ...p.prossimo, giorni: metti(p.prossimo.giorni) } }
   return p.prima?.al === DAL_28 ? { ...p, giorni: metti(p.giorni) } : p
 }
+
+/**
+ * I giorni dal 29 dicembre al 3 gennaio rimessi in ordine: martedì riposo, giovedì la palestra del martedì,
+ * venerdì la corsa facile da 2 km, sabato la palestra del venerdì, domenica riposo. Dal 4 gennaio la settimana tipo.
+ */
+export const conSettimana29 = (p: Piano): Piano => conCambio(p, { '2026-12-29': FERMO, '2026-12-30': FERMO, '2026-12-31': 1, '2027-01-01': 0, '2027-01-02': 4, '2027-01-03': FERMO })

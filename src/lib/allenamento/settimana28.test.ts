@@ -3,7 +3,7 @@ import { db, scriviMeta, type Corsa } from '../../db/db'
 import { kmDiOggi } from '../corsa/adattiva'
 import { trovaEsercizio } from '../esercizi/catalogo'
 import { giornoDelPiano, leggiPiano, type GiornoPiano, type Piano } from './piano'
-import { conDueGiorni, conSettimana28, DAL_28, GIORNI_28 } from './settimana28'
+import { conDueGiorni, conSettimana28, conSettimana29, DAL_28, GIORNI_28 } from './settimana28'
 
 const g = (tipo: GiornoPiano['tipo'], nome: string, kg?: number): GiornoPiano => ({ tipo, nome, esercizi: kg ? [{ esercizio: 'leg', serie: 3, rip: 10, recupero: 90, kg }] : [] })
 const vecchio: Piano = { giorni: [g('palestra', 'A', 80), g('riposo', 'R'), g('corsa', 'C'), g('palestra', 'B'), g('corsa', 'L'), g('riposo', 'R'), g('palestra', 'D')], cambi: { '2026-12-26': 4, '2026-12-30': 0 }, pause: { '2026-12-24': 'Pausa festività' } }
@@ -42,6 +42,13 @@ describe('settimana dal 28 dicembre', () => {
     expect(dopo.cambi).toEqual(cambi)
     expect(conDueGiorni({ giorni: prima, prima: { al: DAL_28, giorni: vecchio.giorni } }).giorni[1].esercizi).toHaveLength(8)
     expect(conDueGiorni(vecchio)).toBe(vecchio)
+  })
+
+  it('dal 29 al 3: riposo, riposo, palestra, corsa da 2 km, palestra, riposo; poi la settimana tipo', () => {
+    const p = conSettimana29({ giorni: GIORNI_28 })
+    const giorni = ['2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03', '2027-01-04', '2027-01-05'].map((d) => giornoDelPiano(p, d))
+    expect(giorni.map((x) => x.tipo)).toEqual(['riposo', 'riposo', 'palestra', 'corsa', 'palestra', 'riposo', 'corsa', 'palestra'])
+    expect([giorni[2].nome, giorni[3].corsa?.km, giorni[4].nome]).toEqual([GIORNI_28[1].nome, 2, GIORNI_28[4].nome])
   })
 
   it('tutti gli esercizi esistono', () => {

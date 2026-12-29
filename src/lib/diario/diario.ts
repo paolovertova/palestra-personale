@@ -10,6 +10,9 @@ import { db, leggiMeta, scriviMeta } from '../../db/db'
 
 /** L'umore del «Come stai oggi?», da 1 a 5. */
 export const UMORI = ['Triste', 'Giù', 'Normale', testo('Contento'), 'Felice']
+/** Dal voto (1-10) all'umore (1-5): due voti per faccia. */
+export const umoreDaVoto = (voto: number) => Math.ceil(voto / 2)
+export const nomeUmore = (voto: number) => UMORI[umoreDaVoto(voto) - 1]
 
 export const PASTI = [
   { id: 'colazione', nome: 'Colazione' },

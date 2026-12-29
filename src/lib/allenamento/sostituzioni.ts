@@ -6,7 +6,7 @@ import { dopoStessoGruppo } from './aggiunte'
 import { PIANO_CIBO_PAOLO } from '../diario/pianoCiboPaolo'
 import { db, leggiMeta, scriviMeta } from '../../db/db'
 import type { Programma } from '../corsa/corsa'
-import { conDueGiorni, conInizioLeggero, conSettimana28, conSettimanaNormale, conTreCorseLente, domenicaZavorrati, GIORNI_NORMALI } from './settimana28'
+import { conDueGiorni, conInizioLeggero, conSettimana28, conSettimana29, conSettimanaNormale, conTreCorseLente, domenicaZavorrati, GIORNI_NORMALI } from './settimana28'
 import { cediAlBackup, CORSA_RIFERIMENTO, pianoDiEsempio, pianoDiPartenza } from './pianoPaolo'
 import { conAggiunta, conCambio, fonteDelGiorno, giorno, giornoDelPiano, RIPOSO, scambia, type GiornoPiano, type Piano, type VocePiano } from './piano'
 
@@ -135,6 +135,7 @@ const INIZIO_LEGGERO = '2026-12-28-inizio-leggero'
 const SETTIMANA_NORMALE = '2026-12-28-settimana-normale'
 const TRE_LENTE = '2026-12-28-corse-lente'
 const PROTEINE_WHEY = '2026-12-29-proteine-whey'
+const SETTIMANA_29 = '2026-12-29-giorni-in-ordine'
 const PIADINA_26 = '2026-12-26-piadina-pollo'
 const CIBO_28 = '2026-12-28-cibo-nuovi-giorni'
 const DUE_GIORNI = '2026-12-28-due-palestra'
@@ -216,12 +217,13 @@ export async function applicaSostituzioni(): Promise<void> {
     const dueGiorni = ricostruito || !fatte.includes(DUE_GIORNI)
     const domenica = ricostruito || !fatte.includes(DOMENICA_27)
     const normale = ricostruito || !fatte.includes(SETTIMANA_NORMALE)
+    const ordine = ricostruito || !fatte.includes(SETTIMANA_29)
     const lente = ricostruito || !fatte.includes(TRE_LENTE)
     const leggero = ricostruito || !fatte.includes(INIZIO_LEGGERO)
     const piadina = !fatte.includes(PIADINA_26)
     const proteine = !fatte.includes(PROTEINE_WHEY)
     const cibo28 = !fatte.includes(CIBO_28)
-    if (!daFare.length && !giorniDaFare.length && !corsa && !adattiva && !treEMezzo && !settimana && !sabato && !cibo && !ciboGiorni && !goblet && !merenda && !pranzo22 && !gobletSu && !pasti2122 && !corsa23 && !natale && !ciboNatale && !tre && !cibo28 && !piadina && !leggero && !normale && !lente && !proteine && !dueGiorni && !domenica && fatte.includes(PIANO_RITROVATO)) return
+    if (!daFare.length && !giorniDaFare.length && !corsa && !adattiva && !treEMezzo && !settimana && !sabato && !cibo && !ciboGiorni && !goblet && !merenda && !pranzo22 && !gobletSu && !pasti2122 && !corsa23 && !natale && !ciboNatale && !tre && !cibo28 && !piadina && !leggero && !normale && !lente && !ordine && !proteine && !dueGiorni && !domenica && fatte.includes(PIANO_RITROVATO)) return
     // dicembre 2026: la prossima corsa da 3,5 km (non 4)
     if (treEMezzo) await scriviMeta('corsa-km-scelti', { data: '2026-12-18', km: 3.5 })
     // il piano alimentare di Paolo, da lunedì 21 dicembre (solo se non ne ha già messo uno)
@@ -328,9 +330,10 @@ export async function applicaSostituzioni(): Promise<void> {
         const saltati = await leggiMeta<string[]>('rientro-saltati', [])
         await scriviMeta('rientro-saltati', [...new Set([...saltati, ...GIORNI_NORMALI])])
       }
+      if (ordine) dopo = conSettimana29(dopo)
       await scriviMeta('piano', dopo)
     }
-    await scriviMeta('sostituzioni', [...fatte, ...daFare.map((s) => s.id), ...giorniDaFare.map((c) => c.id), ...(corsa ? [PROGRAMMA_NUOVO.id] : []), ...(adattiva ? [CORSA_ADATTIVA] : []), ...(treEMezzo ? [CORSA_3_5] : []), ...(settimana ? [SETTIMANA_14_DIC] : []), ...(sabato ? [RIPRISTINA_19_DIC] : []), ...(cibo ? [PIANO_CIBO] : []), ...(ciboGiorni ? [PIANO_CIBO_GIORNI] : []), ...(goblet ? [GOBLET_21] : []), ...(merenda ? [MERENDA_21] : []), ...(pranzo22 ? [PRANZO_22] : []), ...(gobletSu ? [GOBLET_DOPO_GAMBE] : []), ...(pasti2122 ? [PASTI_21_22] : []), ...(corsa23 ? [CORSA_23] : []), ...(natale ? [PAUSA_NATALE] : []), ...(ciboNatale ? [CIBO_NATALE] : []), ...(tre && piano ? [SETTIMANA_28] : []), ...(ciboSpostato ? [CIBO_28] : []), ...(piadina ? [PIADINA_26] : []), ...(proteine ? [PROTEINE_WHEY] : []), ...(leggero && piano ? [INIZIO_LEGGERO] : []), ...(normale && piano ? [SETTIMANA_NORMALE] : []), ...(lente && piano ? [TRE_LENTE] : []), ...(dueGiorni && (piano || ricostruito) ? [DUE_GIORNI] : []), ...(domenica && piano ? [DOMENICA_27] : []), ...(fatte.includes(PIANO_RITROVATO) ? [] : [PIANO_RITROVATO])])
+    await scriviMeta('sostituzioni', [...fatte, ...daFare.map((s) => s.id), ...giorniDaFare.map((c) => c.id), ...(corsa ? [PROGRAMMA_NUOVO.id] : []), ...(adattiva ? [CORSA_ADATTIVA] : []), ...(treEMezzo ? [CORSA_3_5] : []), ...(settimana ? [SETTIMANA_14_DIC] : []), ...(sabato ? [RIPRISTINA_19_DIC] : []), ...(cibo ? [PIANO_CIBO] : []), ...(ciboGiorni ? [PIANO_CIBO_GIORNI] : []), ...(goblet ? [GOBLET_21] : []), ...(merenda ? [MERENDA_21] : []), ...(pranzo22 ? [PRANZO_22] : []), ...(gobletSu ? [GOBLET_DOPO_GAMBE] : []), ...(pasti2122 ? [PASTI_21_22] : []), ...(corsa23 ? [CORSA_23] : []), ...(natale ? [PAUSA_NATALE] : []), ...(ciboNatale ? [CIBO_NATALE] : []), ...(tre && piano ? [SETTIMANA_28] : []), ...(ciboSpostato ? [CIBO_28] : []), ...(piadina ? [PIADINA_26] : []), ...(proteine ? [PROTEINE_WHEY] : []), ...(leggero && piano ? [INIZIO_LEGGERO] : []), ...(normale && piano ? [SETTIMANA_NORMALE] : []), ...(lente && piano ? [TRE_LENTE] : []), ...(ordine && piano ? [SETTIMANA_29] : []), ...(dueGiorni && (piano || ricostruito) ? [DUE_GIORNI] : []), ...(domenica && piano ? [DOMENICA_27] : []), ...(fatte.includes(PIANO_RITROVATO) ? [] : [PIANO_RITROVATO])])
     if (ricostruito) await cediAlBackup()
   } catch {
     /* se non riesce ci riprova alla prossima apertura */

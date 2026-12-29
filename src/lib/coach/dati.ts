@@ -90,7 +90,7 @@ export function profiloTesto(d: Dati, nome: string, eta?: number): string {
   const ben = d.benessere.filter((b) => b.id >= giorno(piuGiorni(d.oggi, -7))).sort((a, b) => a.id.localeCompare(b.id))
   if (ben.length) {
     r.push('Come sta (ultimi 7 giorni):')
-    for (const b of ben) r.push(`- ${b.id}: ${b.sonnoOre ? `dormito ${b.sonnoOre} ore, ` : ''}umore ${UMORI[b.umore - 1]?.toLowerCase() ?? b.umore}${b.dolori.length ? `, dolori: ${b.dolori.join(', ')}` : ''}.`)
+    for (const b of ben) r.push(`- ${b.id}: ${b.sonnoOre ? `dormito ${b.sonnoOre} ore, ` : ''}umore ${UMORI[b.umore - 1]?.toLowerCase() ?? b.umore}${b.voto ? ` (${b.voto} su 10)` : ''}${b.dolori.length ? `, dolori: ${b.dolori.join(', ')}` : ''}.`)
   }
   const pasti = (d.pasti ?? []).filter(([data]) => data >= giorno(piuGiorni(d.oggi, -7)))
   if (pasti.length) {
