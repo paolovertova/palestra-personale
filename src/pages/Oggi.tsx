@@ -1,7 +1,7 @@
 import { cassetto, ROSA } from '../app/versione'
 import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowLeftRight, Bike, CalendarDays, Check, ChevronRight, Moon, PersonStanding, Play, TriangleAlert, Plus, Undo2, X } from 'lucide-react'
+import { ArrowLeftRight, BedDouble, Bike, CalendarDays, Check, ChevronRight, PersonStanding, Play, TriangleAlert, Plus, Undo2, X } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Bilanciere, Fiamma } from '../components/scene/Icone'
@@ -240,6 +240,7 @@ function Schermata({ oggi }: { oggi: string }) {
 }
 
 function Giorno({ data, g, piano, settimana }: { data: string; g: GiornoPiano; piano: Piano; settimana: string[] }) {
+  const drago = useCompagno()
   const [cambia, setCambia] = useState(false)
   const titolo = data === giorno() ? 'Oggi' : NOMI_GIORNI[giornoSettimana(daGiorno(data))]
   const fonte = fonteDelGiorno(piano, data)
@@ -284,9 +285,9 @@ function Giorno({ data, g, piano, settimana }: { data: string; g: GiornoPiano; p
       {g.tipo === 'mobilita' && <GiornoMobilita g={g} />}
       {g.tipo === 'riposo' && (
         <Card className="overflow-hidden p-0!">
-          <Disegno scena="riposo" className="block aspect-[390/190] w-full sm:aspect-[390/120]" />
+          <Disegno scena="riposo" drago={drago?.forma ?? 0} className="block aspect-[390/190] w-full sm:aspect-[390/120]" />
           <div className="flex items-start gap-3 p-5">
-          {pausa ? <span className="shrink-0 text-4xl leading-none" aria-hidden="true">{festa?.emoji ?? '🎉'}</span> : <Moon className="mt-0.5 size-6 shrink-0 text-acct" aria-hidden="true" />}
+          {pausa ? <span className="shrink-0 text-4xl leading-none" aria-hidden="true">{festa?.emoji ?? '🎉'}</span> : <BedDouble className="mt-0.5 size-6 shrink-0 text-acct" aria-hidden="true" />}
           <div>
             <p className="font-semibold">{pausa ? `${pausa}${festa ? ` · ${festa.nome}` : ''}` : 'Giorno di riposo'}</p>
             <p className="mt-1 text-[15px] text-mut">{pausa ? 'Niente allenamento oggi: goditi le feste, non conta come giorno saltato.' : 'Recuperare fa parte dell’allenamento. Se ti va: una camminata di 20 minuti o 10 minuti di mobilità.'}</p>

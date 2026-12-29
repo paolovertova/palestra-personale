@@ -117,10 +117,18 @@ export const OGGETTI: Record<string, () => THREE.Object3D> = {
       p(cil(0.1, 0.1, 1.5), m('#0f8f6c'), 0, 0, 0, [0, 0, H]),
     ).rotateZ(0.35)
   },
-  luna: () =>
+  letto: () =>
     gruppo(
-      p(sagoma(forma((s) => { s.absarc(0, 0, 0.85, 0.8, Math.PI * 2 - 0.8, false); s.absarc(0.42, 0, 0.635, -1.297, 1.297, true) }), 0.4, 0.05), m('#ffcf55'), 0.05, 0, 0, [0, 0, -0.35]),
-      ...[[0.62, 0.3, 0.22], [0.42, -0.2, 0.13]].map(([x, y, r]) => p(sagoma(forma((s) => { for (let i = 0; i < 10; i++) { const a = H + (i * Math.PI) / 5; const q = i % 2 ? r * 0.5 : r; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q) } }), 0.08, 0.04), m('#ffffff'), x, y)),
+      p(box(1.24, 0.24, 1.7, 0.08), m('#b8743f'), 0, -0.5),
+      p(box(1.32, 1.02, 0.17, 0.09), m('#c98450'), 0, -0.2, -0.86),
+      p(box(1.32, 0.6, 0.15, 0.08), m('#c98450'), 0, -0.41, 0.86),
+      ...[-0.52, 0.52].flatMap((x) => [-0.84, 0.84].map((z) => p(cil(0.08, 0.06, 0.24), m('#8a4f28'), x, -0.72, z))),
+      p(box(1.14, 0.27, 1.56, 0.12), m('#ffffff'), 0, -0.28),
+      p(box(0.86, 0.24, 0.44, 0.11), m('#fff3d6'), 0, -0.04, -0.54, [0.24, 0, 0]),
+      p(box(1.26, 0.3, 1.06, 0.14), m('#4f7dff'), 0, -0.2, 0.26),
+      p(box(1.28, 0.32, 0.22, 0.1), m('#a9c4ff'), 0, -0.18, -0.24),
+      // la stellina sulla coperta
+      p(sagoma(forma((s) => { for (let i = 0; i < 10; i++) { const a = H + (i * Math.PI) / 5; const q = i % 2 ? 0.13 : 0.27; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q) } }), 0.03, 0.03), m('#ffcf55'), 0, -0.03, 0.3, [-H, 0, 0]),
     ),
   capsula: () =>
     gruppo(

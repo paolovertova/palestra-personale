@@ -350,6 +350,8 @@ h3 {
 @keyframes vapore { 0% { opacity: 0; transform: translateY(16px); } 35% { opacity: 0.4; } 100% { opacity: 0; transform: translateY(-26px); } }
 .vapore-piccolo { animation: vapore-piccolo 2.4s ease-in-out infinite; }
 @keyframes vapore-piccolo { 0%, 100% { opacity: 0.35; transform: translateY(1.5px); } 50% { opacity: 0.9; transform: translateY(-1px); } }
+.culla { animation: culla 7s ease-in-out infinite; }
+@keyframes culla { 50% { transform: translateY(-4px); } }
 .galleggia { animation: galleggia 6s ease-in-out infinite; }
 @keyframes galleggia { 50% { transform: translateY(-11px) rotate(16deg); } }
 .onda { animation: onda 6s linear infinite; }

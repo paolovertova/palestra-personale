@@ -87,7 +87,7 @@ export function Capsula({ nome, presa, className }: { nome: string; presa: boole
   )
 }
 
-/** Il disegnino di un giorno del piano: manubrio, scarpa, tappetino o luna. */
+/** Il disegnino di un giorno del piano: manubrio, scarpa, tappetino o letto. */
 export function IconaGiorno({ tipo, viva = false, className }: { tipo: GiornoPiano['tipo']; viva?: boolean; className?: string }) {
   return (
     <svg viewBox="0 0 36 28" className={clsx(className, viva && `giorno-${tipo}`, 'overflow-visible')} aria-hidden="true">
@@ -119,8 +119,11 @@ export function IconaGiorno({ tipo, viva = false, className }: { tipo: GiornoPia
       )}
       {tipo === 'riposo' && (
         <>
-          <path d="M20,3 a11,11 0 1 0 9,17 a10,10 0 0 1 -9,-17Z" fill={ROSA ? '#e0962a' : '#ffe08a'} />
-          <path d="M27,4 l1,2.4 2.4,1 -2.4,1 -1,2.4 -1,-2.4 -2.4,-1 2.4,-1Z" fill={ROSA ? '#e0962a' : '#c9b8ff'} />
+          <path d="M4,5 v20 M32,14 v11" stroke="#d08a52" strokeWidth="3.6" strokeLinecap="round" />
+          <rect x="4" y="17.5" width="28" height="4.6" rx="1.6" fill="#d08a52" />
+          <rect x="6.4" y="11" width="9" height="6.6" rx="3" fill={ROSA ? '#ffc9e0' : '#fff3d6'} />
+          <path d="M14,18 v-3 q0,-4.500 4.500,-4.500 h8.500 q4.600,0 4.600,4.500 v3Z" fill={ROSA ? '#e0408a' : '#4f7dff'} />
+          <path d="M14,18 v-3 q0,-4.500 4.500,-4.500 h1.500 v7.500Z" fill={ROSA ? '#ffb3d6' : '#a9c4ff'} />
         </>
       )}
     </svg>

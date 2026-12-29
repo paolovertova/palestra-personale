@@ -433,6 +433,45 @@ function Palestra({ u, id }: Pezzi) {
   )
 }
 
+/** Il riposo di Zeus: dorme acciambellato su una nuvola, col fuoco del colore della sua forma. */
+function RiposoZeus({ u, id, forma }: Pezzi & { forma: number }) {
+  return (
+    <>
+      <defs>
+        <Sfumatura id={`${id}c`} colori={['#0a1030', '#262b70', '#5f52a6']} />
+        <Sfumatura id={`${id}n`} colori={['#dfe3ff', '#8f8fd6']} />
+        <Alone id={`${id}a`} colore="#ffeec4" />
+      </defs>
+      <rect width="390" height="230" fill={u('c')} />
+      <Stelle n={34} alto={150} />
+      <circle cx="66" cy="84" r="74" fill={u('a')} opacity=".7" />
+      <circle cx="66" cy="84" r="25" fill="#fff3cf" />
+      <g fill="#efdcaa">
+        <circle cx="58" cy="78" r="5" />
+        <circle cx="74" cy="92" r="6.5" />
+        <circle cx="73" cy="73" r="2.8" />
+      </g>
+      <Cadente x={250} y={50} />
+      <Nuvola x={6} y={176} s={0.9} colore="#7f7fca" o={0.55} />
+      <Nuvola x={318} y={150} s={0.8} colore="#7f7fca" o={0.5} />
+      <g className="culla">
+        <path d="M92,222 a21,21 0 0 1 4,-41 a30,30 0 0 1 50,-12 a40,40 0 0 1 70,-2 a32,32 0 0 1 54,10 a23,23 0 0 1 22,45Z" fill={u('n')} opacity=".75" />
+        <g className="respira" style={{ transformOrigin: '180px 196px' }}>
+          <image href={`${import.meta.env.BASE_URL}riposo/zeus-${forma}.webp`} x="38" y="36" width="312" height="195" />
+        </g>
+        <path d="M78,222 a16,16 0 0 1 6,-31 a22,22 0 0 1 36,-5 a27,27 0 0 1 44,4 a25,25 0 0 1 44,-1 a24,24 0 0 1 41,-1 a18,18 0 0 1 32,8 a13,13 0 0 1 8,26Z" fill={u('n')} />
+      </g>
+      {[0, 1, 2].map((i) => (
+        <Vivo key={i} c="zeta" d={i * 1.2}>
+          <text x="172" y="142" fontSize="17" fontWeight="800" fill="#dfe4ff" fontFamily="var(--font-titolo)">
+            z
+          </text>
+        </Vivo>
+      ))}
+    </>
+  )
+}
+
 function Riposo({ u, id }: Pezzi) {
   return (
     <>
@@ -611,7 +650,7 @@ function Stagione({ u, id, mese }: Pezzi & { mese: number }) {
   )
 }
 
-export function Disegno({ scena, momento = 'giorno', mese = 0, giorno, className }: { scena: Scena; momento?: Momento; mese?: number; giorno?: number; className?: string }) {
+export function Disegno({ scena, momento = 'giorno', mese = 0, giorno, drago, className }: { scena: Scena; momento?: Momento; mese?: number; giorno?: number; /** La forma di Zeus: se c'è, il riposo è il suo. */ drago?: number; className?: string }) {
   const id = useId().replace(/:/g, '')
   const ref = useRef<SVGSVGElement>(null)
   const visibile = usaVisibile(ref)
@@ -625,7 +664,7 @@ export function Disegno({ scena, momento = 'giorno', mese = 0, giorno, className
     coach: () => <CoachRobot {...p} />,
     progressi: () => <Progressi {...p} />,
     palestra: () => <Palestra {...p} />,
-    riposo: () => <Riposo {...p} />,
+    riposo: () => (drago === undefined || ROSA ? <Riposo {...p} /> : <RiposoZeus {...p} forma={drago} />),
     cielo: () => <Cielo {...p} momento={momento} mese={mese} giorno={giorno} />,
     stagione: () => <Stagione {...p} mese={mese} />,
   }

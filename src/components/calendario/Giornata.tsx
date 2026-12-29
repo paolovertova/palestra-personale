@@ -21,6 +21,7 @@ import { FotoUscita } from '../oggi/Ricordi'
 import { TastoVoto } from '../oggi/VotoCorsa'
 import { TessereStella } from '../oggi/Stelle'
 import { IconaMedicina, IconaPasto } from '../scene/Icone'
+import { useCompagno } from '../../hooks/useCompagno'
 import { Disegno, FONDO, momentoDi, type Scena } from '../scene/Scene'
 import { Bottone, classiBottone } from '../ui/Bottone'
 import { Card } from '../ui/Card'
@@ -34,6 +35,7 @@ export function Giornata({ x, d, oggi, impegni, onNuovo, onModifica }: { x: Gior
   const pasti = pastiDelPiano(cibo, x.data)
   const conPasti = PASTI.filter((p) => pasti?.[p.id]?.length)
   const festa = festaDi(x.data)
+  const drago = useCompagno()
   const scena: Scena = festa ? 'cielo' : SCENA[x.tipo]
   const corse = d.corse.filter((c) => c.data === x.data)
   const sedute = d.sedute.filter((s) => s.data === x.data && serieLavoro(s).length)
@@ -43,7 +45,7 @@ export function Giornata({ x, d, oggi, impegni, onNuovo, onModifica }: { x: Gior
     <Card className="overflow-hidden p-0!">
       <div className="sotto-scena relative text-white" style={{ background: FONDO[scena] }}>
         <div className="relative overflow-hidden">
-          <Disegno scena={scena} momento={festa ? 'notte' : momentoDi(new Date().getHours())} mese={Number(x.data.slice(5, 7)) - 1} giorno={Number(x.data.slice(8))} className="block aspect-[390/170] w-full" />
+          <Disegno scena={scena} drago={drago?.forma ?? 0} momento={festa ? 'notte' : momentoDi(new Date().getHours())} mese={Number(x.data.slice(5, 7)) - 1} giorno={Number(x.data.slice(8))} className="block aspect-[390/170] w-full" />
           <div className="absolute inset-x-0 -bottom-px h-16" style={{ background: `linear-gradient(0deg, ${FONDO[scena]}, transparent)` }} />
         </div>
         <div className="relative px-5 pt-1 pb-4">
