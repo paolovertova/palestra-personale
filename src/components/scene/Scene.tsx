@@ -1,4 +1,4 @@
-import { useId, useRef, type ReactNode } from 'react'
+import { useId, useRef, type ReactNode, type CSSProperties } from 'react'
 import { ROSA } from '../../app/versione'
 import { usaRosa } from './rosa'
 import { usaVisibile } from '../ui/movimento'
@@ -433,77 +433,160 @@ function Palestra({ u, id }: Pezzi) {
   )
 }
 
-/** Il bordo della carica: un'onda che scende di 28 in 28, così il giro non si vede. */
-const ONDA = `M96,60 ${Array.from({ length: 6 }, () => 'q9,7 0,14 t0,14').join(' ')}`
-/** Il riposo è una batteria che si ricarica: dal cavo arriva la corrente, la carica sale dal rosso al verde e alla fine il fulmine si accende. */
-function Batteria({ u, id }: Pezzi) {
+/** Un'onda larga `p` ripetuta oltre i bordi: spostandola di `p` il giro non si vede. */
+const onda = (y: number, a: number, p: number) => `M${-p * 2},${y} ${`q${p / 4},${-a} ${p / 2},0 t${p / 2},0 `.repeat(Math.ceil(390 / p) + 4)}V240 H${-p * 2}Z`
+/** Una foglia di palma dalla base alla punta, con le foglioline ai lati che si accorciano verso la fine. */
+function palma(lungo: number, giu: number) {
+  const punto = (t: number) => [t * lungo, -Math.sin(t * Math.PI * 0.62) * lungo * 0.3 + t * t * giu]
+  const l: string[] = []
+  for (let i = 1; i <= 20; i++) {
+    const t = i / 20
+    const [x, y] = punto(t)
+    const [px, py] = punto(t - 0.02)
+    const verso = Math.atan2(y - py, x - px)
+    const m = lungo * 0.36 * Math.sin(Math.PI * (0.2 + t * 0.7))
+    for (const v of [-1, 1]) {
+      // ogni fogliolina parte inclinata in avanti e si piega verso il basso
+      const a = verso + v * (1.05 - t * 0.55)
+      const [fx, fy] = [x + Math.cos(a) * m, y + Math.sin(a) * m + m * 0.2]
+      const [mx, my] = [x + Math.cos(a) * m * 0.5, y + Math.sin(a) * m * 0.5]
+      const [nx, ny] = [-Math.sin(a) * 2.1, Math.cos(a) * 2.1]
+      l.push(`M${x.toFixed(1)},${y.toFixed(1)} Q${(mx + nx).toFixed(1)},${(my + ny).toFixed(1)} ${fx.toFixed(1)},${fy.toFixed(1)} Q${(mx - nx).toFixed(1)},${(my - ny).toFixed(1)} ${x.toFixed(1)},${y.toFixed(1)}Z`)
+    }
+  }
+  const [cx, cy] = punto(0.5)
+  const [fx, fy] = punto(1)
+  return { foglie: l.join(''), nervo: `M0,0 Q${(cx * 2 - fx / 2).toFixed(1)},${(cy * 2 - fy / 2).toFixed(1)} ${fx.toFixed(1)},${fy.toFixed(1)}` }
+}
+const PALME = [
+  { x: -8, y: 34, l: 104, giu: 74, r: 14, s: 1, d: 0, c: '#1b1547' },
+  { x: -10, y: 52, l: 92, giu: 84, r: 42, s: 1, d: -1.6, c: '#120f36' },
+  { x: 398, y: 38, l: 98, giu: 78, r: 20, s: -1, d: -0.9, c: '#1b1547' },
+  { x: 400, y: 58, l: 84, giu: 76, r: 48, s: -1, d: -2.6, c: '#120f36' },
+].map((p) => ({ ...p, ...palma(p.l, p.giu) }))
+const ERBA = [[6, 46, -12], [16, 62, 4], [27, 44, 15], [38, 30, 26], [352, 28, -26], [362, 44, -14], [374, 60, -3], [385, 46, 11]]
+/** Il ragazzo visto di spalle: prima tutte le sagome col filo d'oro del sole, poi i colori sopra. */
+const SPALLE: { d: string; c: string }[] = [
+  // gambe incrociate
+  { d: 'M177,168 C158,166 137,172 127,181 C120,189 128,196 142,197 C160,199 180,197 195,197 C210,197 230,199 248,197 C262,196 270,189 263,181 C253,172 232,166 213,168Z', c: 'pant' },
+  // braccia
+  { d: 'M166,136 C162,146 156,155 151,162 C146,169 141,174 137,178 C138,182 143,182 146,180 C152,174 158,168 162,161 C167,153 171,146 173,138Z', c: 'pelle' },
+  { d: 'M224,136 C228,146 234,155 239,162 C244,169 249,174 253,178 C252,182 247,182 244,180 C238,174 232,168 228,161 C223,153 219,146 217,138Z', c: 'pelle' },
+  // collo e maglietta
+  { d: 'M188.500,96 V111 Q195,117 201.500,111 V96Z', c: 'pelle' },
+  { d: 'M188,108 C184,112 177,113.500 173,116 C169,119 169,124 170,130 C172,140 174,148 174.500,156 C175,164 174.500,169 174,173 C188,177 202,177 216,173 C215.500,169 215,164 215.500,156 C216,148 218,140 220,130 C221,124 221,119 217,116 C213,113.500 206,112 202,108 Q195,113.500 188,108Z', c: 'tela' },
+  { d: 'M174,115.500 C167,117 164,124 161.500,134 C160.800,137 161,138 163,139 C166,140.500 170,141 173,140.500 C175,134 176,126 176,120Z', c: 'tela' },
+  { d: 'M216,115.500 C223,117 226,124 228.500,134 C229.200,137 229,138 227,139 C224,140.500 220,141 217,140.500 C215,134 214,126 214,120Z', c: 'tela' },
+  // orecchie e testa
+  { d: 'M183.500,86 c-3.200,-1.600 -4.200,2 -3.200,5 c.8,2.600 2.600,4 4.200,3.400Z M206.500,86 c3.200,-1.600 4.200,2 3.200,5 c-.8,2.600 -2.600,4 -4.200,3.400Z', c: 'pelle' },
+  { d: 'M183,88 C180,82 181,74 185,70 C184,67 188,64 191,65.500 C194,61.500 200,62.500 201,65 C205,63.500 209,68 207.500,71 C211,75 210,83 207,88 C206.500,94 204,99.500 201,101 L198.500,99.500 L196,102 L193,99.500 L190,101.500 C186,99 183.500,94 183,88Z', c: 'capelli' },
+]
+/** Il riposo: un ragazzo che medita davanti al mare al tramonto. I cerchi di luce respirano piano: si possono seguire. */
+function Medita({ u, id }: Pezzi) {
   return (
     <>
       <defs>
-        <Sfumatura id={`${id}c`} colori={['#080d26', '#141d4c', '#24407c']} />
-        <Alone id={`${id}a`} colore="#4df0b0" />
-        <linearGradient id={`${id}k`} gradientUnits="userSpaceOnUse" x1="96" y1="0" x2="294" y2="0">
-          {['#ff4a3a', '#ff9a2e', '#ffd84a', '#7df07a', '#22dba0'].map((c, i) => (
-            <stop key={c} offset={i / 4} stopColor={c} />
-          ))}
+        <Sfumatura id={`${id}c`} colori={['#141849', '#4a3488', '#b9558c', '#ffa877', '#ffcf93']} />
+        <Sfumatura id={`${id}m`} colori={['#f59a86', '#a2589c', '#4b3a88', '#1d1b54']} />
+        <Sfumatura id={`${id}s`} colori={['#fff8d6', '#ffd58a', '#ff9f6b']} />
+        <Sfumatura id={`${id}i`} colori={['#8a5599', '#d97f8c']} />
+        <Sfumatura id={`${id}r`} colori={['#5a4a8e', '#1c1a4a', '#100e30']} />
+        <Sfumatura id={`${id}pelle`} colori={['#f6cbae', '#e2a288']} />
+        <Sfumatura id={`${id}pant`} colori={['#2a2f6b', '#171a45']} />
+        <Sfumatura id={`${id}capelli`} colori={['#7a4e38', '#4a2c26']} />
+        <Sfumatura id={`${id}tela`} colori={['#a9e0f5', '#5fa9d2']} />
+        <linearGradient id={`${id}o`} gradientUnits="userSpaceOnUse" x1="0" y1="150" x2="0" y2="194">
+          <stop offset="0" stopColor="#ffdf9c" />
+          <stop offset="1" stopColor="#ffb98a" stopOpacity="0" />
         </linearGradient>
-        <linearGradient id={`${id}m`} x1="0" y1="0" x2="0" y2="1">
-          {['#f3f7ff', '#a9b8dc', '#5a6a98', '#8b9bc6'].map((c, i) => (
-            <stop key={c} offset={[0, 0.3, 0.8, 1][i]} stopColor={c} />
-          ))}
-        </linearGradient>
-        <linearGradient id={`${id}v`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity=".55" />
-          <stop offset=".34" stopColor="#fff" stopOpacity=".08" />
-          <stop offset=".72" stopColor="#000" stopOpacity="0" />
-          <stop offset="1" stopColor="#000" stopOpacity=".34" />
-        </linearGradient>
-        <clipPath id={`${id}d`}>
-          <rect x="96" y="92" width="198" height="84" rx="15" />
-        </clipPath>
+        <radialGradient id={`${id}a`}>
+          <stop offset=".25" stopColor="#ffe6a8" stopOpacity=".85" />
+          <stop offset=".55" stopColor="#ffb274" stopOpacity=".3" />
+          <stop offset="1" stopColor="#ff9a70" stopOpacity="0" />
+        </radialGradient>
       </defs>
-      <rect width="390" height="230" fill={u('c')} />
-      <Stelle n={30} alto={150} />
-      <Vivo c="batteria-alone" o="195px 134px">
-        <ellipse cx="195" cy="134" rx="190" ry="118" fill={u('a')} opacity=".55" />
-      </Vivo>
-      <path d="M0,204 Q195,190 390,204 V230 H0Z" fill="#0b1233" />
-      <ellipse cx="195" cy="200" rx="122" ry="9" fill="#000" opacity=".4" />
-      {/* il cavo, con la corrente che corre */}
-      <path d="M-6,206 C40,210 22,134 74,134" fill="none" stroke="#060a1e" strokeWidth="9" strokeLinecap="round" />
-      <path d="M-6,206 C40,210 22,134 74,134" fill="none" stroke="#33447c" strokeWidth="5" strokeLinecap="round" />
-      <path d="M-6,206 C40,210 22,134 74,134" fill="none" stroke="#8ff6ff" strokeWidth="3.4" strokeLinecap="round" strokeDasharray="7 23" className="corrente" />
-      <rect x="66" y="122" width="22" height="24" rx="5" fill={u('m')} />
-      {/* il guscio */}
-      <rect x="300" y="112" width="18" height="44" rx="6" fill={u('m')} />
-      <rect x="86" y="82" width="218" height="104" rx="23" fill={u('m')} />
-      <rect x="92" y="88" width="206" height="92" rx="18" fill="#0a1030" />
-      <g clipPath={u('d')}>
-        <rect x="96" y="92" width="198" height="84" fill={u('k')} />
-        {Array.from({ length: 12 }, (_, i) => (
-          <Vivo key={i} c="bolla-su" d={-i * 0.47}>
-            <circle cx={106 + caso(i + 3) * 176} cy="172" r={1.6 + caso(i + 20) * 2.6} fill="#fff" opacity=".55" />
+      <rect width="390" height="172" fill={u('c')} />
+      <Stelle n={30} alto={84} />
+      <circle cx="195" cy="116" r="128" fill={u('a')} />
+      <g fill="none" stroke="#fff3cc">
+        {[66, 80, 95].map((r, i) => (
+          <Vivo key={r} c="respiro-luce" d={i * 0.35} o="195px 116px">
+            <circle cx="195" cy="116" r={r} opacity={0.55 - i * 0.17} strokeWidth={1.3 - i * 0.2} />
           </Vivo>
         ))}
-        {/* il buio che si ritira: quello che lascia scoperto è la carica */}
-        <g className="carica">
-          <g className="onda-giu">
-            <path d={`${ONDA} H320 V60Z`} fill="#111a42" />
-            <path d={ONDA} fill="none" stroke="#fff" strokeWidth="3" opacity=".85" />
+      </g>
+      <circle cx="195" cy="116" r="53" fill={u('s')} />
+      <g fill="#ffd9c0">
+        <Nuvola x={52} y={104} s={0.62} colore="#ffc6b0" o={0.5} />
+        <Nuvola x={290} y={88} s={0.75} colore="#ffb9b0" o={0.42} />
+      </g>
+      <path d="M-5,166 L22,146 L40,152 L66,128 L88,146 L104,143 L138,166Z M262,166 L292,148 L308,152 L338,122 L360,142 L395,134 V166Z" fill={u('i')} opacity=".9" />
+      {/* tre gabbiani lontani */}
+      {[[92, 82, 1], [112, 74, 0.8], [286, 68, 0.9]].map(([x, y, k], i) => (
+        <Vivo key={x} c="gabbiano" d={-i * 2.3}>
+          <path d={`M${x - 7 * k},${y - 2 * k} q${4 * k},${-3 * k} ${7 * k},${2 * k} q${3 * k},${-5 * k} ${7 * k},${-2 * k}`} fill="none" stroke="#3a2462" strokeWidth="1.5" strokeLinecap="round" />
+        </Vivo>
+      ))}
+      {/* il mare, a strati che vanno in versi diversi */}
+      <rect y="164" width="390" height="66" fill={u('m')} />
+      <g className="mare" style={{ '--p': '48px', animationDuration: '6s' } as CSSProperties}>
+        <path d={onda(176, 3, 48)} fill="#a8609f" opacity=".42" />
+      </g>
+      <g className="mare" style={{ '--p': '-70px', animationDuration: '7.5s' } as CSSProperties}>
+        <path d={onda(188, 4.5, 70)} fill="#5b4596" opacity=".6" />
+        <path d={onda(188, 4.5, 70)} fill="none" stroke="#ffd9b8" strokeWidth=".9" opacity=".45" />
+      </g>
+      <g fill="#fff0b8">
+        {Array.from({ length: 22 }, (_, i) => {
+          const y = 167 + i * 2.8
+          const w = (10 + caso(i + 60) * 34) * (1 - i / 34)
+          return (
+            <Vivo key={i} c="luccichio" d={-caso(i + 8) * 3} o={`195px ${y}px`}>
+              <rect x={195 + (caso(i + 30) - 0.5) * (70 + i * 7) - w / 2} y={y} width={w} height={1.3 + i * 0.05} rx=".8" opacity={0.95 - i * 0.025} />
+            </Vivo>
+          )
+        })}
+      </g>
+      {/* lo scoglio con la schiuma intorno */}
+      <path d="M76,240 C82,214 98,202 122,197 C150,190 240,190 268,197 C292,202 308,214 314,240Z" fill={u('r')} />
+      <path d="M118,198.500 C150,190 240,190 272,198.500 C244,204 146,204 118,198.500Z" fill="#8b74bb" opacity=".75" />
+      <path d="M134,208 l-14,22 M176,206 l5,24 M252,208 l16,22" stroke="#0c0a28" strokeWidth="1.6" opacity=".4" />
+      <g className="mare" style={{ '--p': '90px', animationDuration: '8s' } as CSSProperties}>
+        <path d={onda(214, 6, 90)} fill="#2c2a6c" opacity=".9" />
+        <path d={onda(214, 6, 90)} fill="none" stroke="#ffe4cf" strokeWidth="1.500" opacity=".6" />
+      </g>
+      <g className="mare" style={{ '--p': '-120px', animationDuration: '9s' } as CSSProperties}>
+        <path d={onda(224, 5, 120)} fill="#1a1a50" />
+        <path d={onda(224, 5, 120)} fill="none" stroke="#c9b6ff" strokeWidth="1.100" opacity=".4" />
+      </g>
+      <ellipse cx="195" cy="196.500" rx="72" ry="4" fill="#0f0d30" opacity=".5" />
+      <Vivo c="petto" o="195px 196px">
+        <g fill="none" stroke={u('o')} strokeWidth="3" strokeLinejoin="round">
+          {SPALLE.map(({ d }) => (
+            <path key={d} d={d} />
+          ))}
+        </g>
+        {SPALLE.map(({ d, c }) => (
+          <path key={d} d={d} fill={u(c)} />
+        ))}
+        {/* il colletto e due pieghe morbide della maglietta */}
+        <path d="M188,108.500 Q195,114.500 202,108.500" fill="none" stroke="#3f86ad" strokeWidth="1.600" strokeLinecap="round" />
+        <path d="M173,140 C174,134 175,128 175,123 M217,140 C216,134 215,128 215,123 M177,165 q5,3 10,3 M213,162 q-4,4 -9,5" fill="none" stroke="#3f86ad" strokeWidth="1" strokeLinecap="round" opacity=".5" />
+        <path d="M134,184 q24,-8 46,2 M256,184 q-24,-8 -46,2" fill="none" stroke="#7a86d8" strokeWidth="1.2" strokeLinecap="round" opacity=".55" />
+        <path d="M187,72 q3,5 1,11 M194,68 q2,7 0,14 M201,70 q3,6 1,13 M190,88 q2,4 1,8 M200,87 q0,5 -2,8" fill="none" stroke="#a87855" strokeWidth="1.1" strokeLinecap="round" opacity=".65" />
+      </Vivo>
+      {/* davanti: le palme e l'erba mosse dal vento */}
+      {PALME.map((p) => (
+        <g key={p.x} transform={`translate(${p.x},${p.y}) scale(${p.s},1) rotate(${p.r})`}>
+          <g className="palma" style={{ animationDelay: `${p.d}s` }}>
+            <path d={p.foglie} fill={p.c} />
+            <path d={p.nervo} fill="none" stroke={p.c} strokeWidth="2.2" strokeLinecap="round" />
           </g>
         </g>
-        {[145, 195, 245].map((x) => (
-          <path key={x} d={`M${x},92 V176`} stroke="#0a1030" strokeWidth="3" opacity=".3" />
-        ))}
-        <rect x="96" y="92" width="198" height="84" fill={u('v')} />
-      </g>
-      <rect x="106" y="96" width="178" height="9" rx="4.5" fill="#fff" opacity=".34" />
-      <Vivo c="fulmine" o="195px 134px">
-        <path d="M203,98 L172,139 H192 L185,171 L219,127 H198Z" fill="#fff" stroke="#0a1030" strokeWidth="5" strokeLinejoin="round" style={{ paintOrder: 'stroke' }} />
-      </Vivo>
-      {[[120, 70], [270, 66], [332, 104], [70, 92], [196, 62], [346, 150]].map(([x, y], i) => (
-        <Vivo key={x} c="favilla" d={i * 0.13} o={`${x}px ${y}px`}>
-          <path d={`M${x},${y - 7} l2,5 5,2 -5,2 -2,5 -2,-5 -5,-2 5,-2Z`} fill={i % 2 ? '#ffe27a' : '#8dffd0'} />
+      ))}
+      {ERBA.map(([x, h, k], i) => (
+        <Vivo key={x} c="stelo" d={-i * 0.7} o={`${x}px 234px`}>
+          <path d={`M${x - 4.5},236 Q${x + k * 0.1 - 4},${236 - h * 0.55} ${x + k},${236 - h} Q${x + k * 0.35 + 6},${236 - h * 0.5} ${x + 4.5},236Z`} fill={i % 2 ? '#0d0b2c' : '#171341'} />
         </Vivo>
       ))}
     </>
@@ -702,7 +785,7 @@ export function Disegno({ scena, momento = 'giorno', mese = 0, giorno, className
     coach: () => <CoachRobot {...p} />,
     progressi: () => <Progressi {...p} />,
     palestra: () => <Palestra {...p} />,
-    riposo: () => (ROSA ? <Riposo {...p} /> : <Batteria {...p} />),
+    riposo: () => (ROSA ? <Riposo {...p} /> : <Medita {...p} />),
     cielo: () => <Cielo {...p} momento={momento} mese={mese} giorno={giorno} />,
     stagione: () => <Stagione {...p} mese={mese} />,
   }

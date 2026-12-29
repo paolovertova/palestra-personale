@@ -1,7 +1,7 @@
 import { cassetto, ROSA } from '../app/versione'
 import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowLeftRight, BatteryCharging, Bike, CalendarDays, Check, ChevronRight, PersonStanding, Play, TriangleAlert, Plus, Undo2, X } from 'lucide-react'
+import { ArrowLeftRight, Bike, CalendarDays, Check, ChevronRight, PersonStanding, Play, TriangleAlert, Plus, Undo2, Waves, X } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Bilanciere, Fiamma } from '../components/scene/Icone'
@@ -286,7 +286,7 @@ function Giorno({ data, g, piano, settimana }: { data: string; g: GiornoPiano; p
         <Card className="overflow-hidden p-0!">
           <Disegno scena="riposo" className="block aspect-[390/190] w-full sm:aspect-[390/160]" />
           <div className="flex items-start gap-3 p-5">
-          {pausa ? <span className="shrink-0 text-4xl leading-none" aria-hidden="true">{festa?.emoji ?? '🎉'}</span> : <BatteryCharging className="mt-0.5 size-6 shrink-0 text-acct" aria-hidden="true" />}
+          {pausa ? <span className="shrink-0 text-4xl leading-none" aria-hidden="true">{festa?.emoji ?? '🎉'}</span> : <Waves className="mt-0.5 size-6 shrink-0 text-acct" aria-hidden="true" />}
           <div>
             <p className="font-semibold">{pausa ? `${pausa}${festa ? ` · ${festa.nome}` : ''}` : 'Giorno di riposo'}</p>
             <p className="mt-1 text-[15px] text-mut">{pausa ? 'Niente allenamento oggi: goditi le feste, non conta come giorno saltato.' : 'Recuperare fa parte dell’allenamento. Se ti va: una camminata di 20 minuti o 10 minuti di mobilità.'}</p>
