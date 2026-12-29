@@ -11,7 +11,7 @@ import { CerchioUmore } from './Volto'
 // l'emoji che vola quando salvi, una per umore (Triste … Felice)
 const UMORI_EMOJI = ['😢', '😕', '🙂', '😊', '😄']
 
-/** «Come stai oggi?»: la faccina da girare. Il sonno arriva dal Garmin; nella versione rosa, che non ce l'ha, si segna qui. È un diario: non cambia l'allenamento né la corsa. */
+/** «Come stai oggi?»: la fiammella da accendere. Il sonno arriva dal Garmin; nella versione rosa, che non ce l'ha, si segna qui. È un diario: non cambia l'allenamento né la corsa. */
 export function CheckIn({ data, attuale, sonno, onSalvato }: { data: string; attuale?: Benessere; /** Le ore prese dal Garmin. */ sonno?: number; onSalvato: () => void }) {
   // nei giorni segnati prima del cerchio c'è solo l'umore da 1 a 5
   const [voto, setVoto] = useState<number | undefined>(attuale && (attuale.voto ?? attuale.umore * 2))
