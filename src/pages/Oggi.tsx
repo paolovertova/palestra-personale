@@ -56,6 +56,7 @@ import { caricaDati, leggiMobilita } from '../lib/coach/dati'
 import { formatoRitmo, NOMI_CORSA, ritmo } from '../lib/corsa/corsa'
 import { CICLO, leggiAlleggerito, leggiLeggeri, senzaLeggeri, settimanaCiclo } from '../lib/allenamento/scarico'
 import { LaGiornata } from '../components/oggi/LaGiornata'
+import { useCompagno } from '../hooks/useCompagno'
 import { Paese3D } from '../components/tre/Paese3D'
 import { DentroLUovo, Uovo } from '../components/oggi/Uovo'
 import { segnaDopo, siPresenta, uovoRotto } from '../lib/diario/uovo'
@@ -113,6 +114,7 @@ function Schermata({ oggi }: { oggi: string }) {
   const impegni = useLiveQuery(async () => prossimi(await leggiAppuntamenti(), oggi, 2), [oggi])
   const malato = !!dati && eMalato(dati.d.piano, oggi)
   const ora = new Date().getHours()
+  const drago = useCompagno()
   const saluto = ora < 12 ? 'Buongiorno' : ora < 18 ? 'Buon pomeriggio' : 'Buonasera'
 
   return (
@@ -132,10 +134,17 @@ function Schermata({ oggi }: { oggi: string }) {
       >
         {ROSA ? (
           <p className="max-w-xl text-[15px] leading-snug font-medium">«{fraseDelGiorno(oggi)}»</p>
-        ) : rotto ? null : (
-          <button type="button" onClick={() => setUovo(true)} className="-my-1 inline-flex min-h-14 items-center gap-2.5 self-start rounded-2xl bg-white/12 pr-4 pl-2 text-[15px] font-semibold active:scale-97">
-            <Oggetto nome="uovo" fermo gira className="w-11" /> Rompi l’uovo di oggi
-          </button>
+        ) : (
+          <div className="-my-1 flex flex-wrap gap-2">
+            {!rotto && (
+              <button type="button" onClick={() => setUovo(true)} className="inline-flex min-h-14 items-center gap-2.5 rounded-2xl bg-white/12 pr-4 pl-2 text-[15px] font-semibold active:scale-97">
+                <Oggetto nome="uovo" fermo gira className="w-11" /> Rompi l’uovo di oggi
+              </button>
+            )}
+            <Link to="/compagno" className={clsx('inline-flex items-center gap-2 rounded-2xl bg-white/12 px-4 text-[15px] font-semibold active:scale-97', rotto ? 'min-h-11' : 'min-h-14')}>
+              <Fiamma className="size-5" /> {drago?.nome || 'Il drago'}
+            </Link>
+          </div>
         )}
       </Testata>
 

@@ -12,11 +12,11 @@ export const salvaNome = (nome: string) => scriviMeta('compagno-nome', nome.trim
 
 /** Le trasformazioni: a che livello arrivano cosa portano e i loro colori. */
 export const FORME = [
-  { nome: 'Cucciolo', da: 1, porta: 'Verde menta, corna piccole.', colori: ['#62c9a4', '#ffc9a3'] },
-  { nome: 'Giovane', da: 4, porta: 'Azzurro e bianco, le corna si ramificano.', colori: ['#4f9fe6', '#f4f8ff'] },
-  { nome: 'Forte', da: 9, porta: 'Viola e rosa, la criniera si allunga.', colori: ['#8a6fe0', '#ffb3dc'] },
-  { nome: 'Campione', da: 15, porta: 'Rosso e oro, conquista la perla magica.', colori: ['#e0524a', '#ffcb5c'] },
-  { nome: 'Leggenda', da: 22, porta: 'Bianco con le squame bordate d’oro.', colori: ['#f3ecdc', '#f6bd3c'] },
+  { nome: 'Cucciolo', da: 1, porta: 'Nero come l’inchiostro, criniera di fuoco rosso.', colori: ['#1b1a21', '#c42a1c'] },
+  { nome: 'Giovane', da: 4, porta: 'Il fuoco diventa azzurro, le corna si allungano.', colori: ['#1b1a21', '#2f9bff'] },
+  { nome: 'Forte', da: 9, porta: 'Fiamme viola, la criniera si allunga.', colori: ['#1b1a21', '#8a4dff'] },
+  { nome: 'Campione', da: 15, porta: 'Fiamme d’oro, conquista la perla magica.', colori: ['#1b1a21', '#ffb52e'] },
+  { nome: 'Leggenda', da: 22, porta: 'Bianco e oro, col fuoco rosso.', colori: ['#f4eee2', '#d8331f'] },
 ]
 /** Quanto è grande a un certo livello, da 0 a 1: cresce un pochino a ogni livello. */
 export const etaDi = (livello: number) => Math.min(1, (livello - 1) / 21)

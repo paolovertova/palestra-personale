@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import type { Momento } from '../scene/Scene'
 import { corridore, mat, pezzo } from './corridore3d'
+import { creaDrago, type Aspetto } from './drago'
 
 type V3 = [number, number, number]
 const LUCI: Record<Momento, { sole: string; forza: number; da: V3; alto: string; basso: string; ambiente: number; astro: V3; colore: string; nubi: string }> = {
@@ -49,10 +50,22 @@ interface Opzioni {
   mese: number
   giorno: number
   calmo: boolean
+  /** Hai toccato il drago. */
+  onDrago: () => void
+}
+export interface ScenaPaese {
+  /** Fa entrare il drago (o lo cambia, se è cresciuto). */
+  drago: (a: Pick<Aspetto, 'eta' | 'forza' | 'forma'>, dorme: boolean) => void
+  /** Un giro veloce di gioia. */
+  gioia: () => void
+  smonta: () => void
 }
 
+/** Quanto è grande il drago nel paese. */
+const GRANDE = 1.95
+
 /** Il paesino di Oggi: cambia con l'ora e la stagione, a Natale c'è l'albero e a Capodanno i fuochi. Lancia un errore se non c'è il 3D. */
-export function montaPaese(casa: HTMLElement, { momento, mese, giorno, calmo }: Opzioni): () => void {
+export function montaPaese(casa: HTMLElement, { momento, mese, giorno, calmo, onDrago }: Opzioni): ScenaPaese {
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' })
   r.setPixelRatio(Math.min(2, devicePixelRatio))
   r.shadowMap.enabled = true
@@ -289,12 +302,52 @@ export function montaPaese(casa: HTMLElement, { momento, mese, giorno, calmo }: 
   io.g.scale.setScalar(1.05)
   scena.add(io.g)
 
+  /* ---------- il drago: vola a serpente sopra le case, di notte dorme attorcigliato al campanile ---------- */
+  let drago: ReturnType<typeof creaDrago> | null = null
+  let dorme = 0
+  let vuoleDormire = 0
+  let volo = 2.2
+  let fretta = 0
+  const letto = new THREE.Vector3()
+  const via = (u: number, s: number, dove: THREE.Vector3) => {
+    const a = volo - u * 2.15
+    dove.set(Math.cos(a) * 5, 5.15 + Math.sin(a * 2 + 0.5) * 0.75 + Math.sin(u * 15 - s * 1.8) * 0.42 * Math.min(1, u * 5 + 0.15), 0.7 + Math.sin(a) * 3.3 + Math.cos(u * 13 - s * 1.6) * 0.3)
+    if (dorme > 0.001) {
+      const b = 1.1 - u * 9.2
+      const raggio = 0.86 + u * 0.32 + Math.sin(s * 0.9) * 0.015
+      dove.lerp(letto.set(0.1 + Math.cos(b) * raggio, 3.35 - u * 1.25, -1.5 + Math.sin(b) * raggio), dorme * dorme * (3 - 2 * dorme))
+    }
+    dove.divideScalar(GRANDE)
+  }
+  const togli = (o: THREE.Object3D) =>
+    o.traverse((x) => {
+      const { geometry, material } = x as Partial<THREE.Mesh>
+      geometry?.dispose()
+      const m = material as THREE.MeshPhysicalMaterial | undefined
+      m?.map?.dispose()
+      m?.bumpMap?.dispose()
+      m?.dispose()
+    })
+  /** Il dito è sul drago? Si guarda quanto è vicino al corpo, con un po' di margine. */
+  const sulDrago = (x: number, y: number) => {
+    if (!drago) return false
+    const q = tela.getBoundingClientRect()
+    const v = new THREE.Vector3()
+    return drago.punti.some((p, i) => {
+      if (i % 4) return false
+      v.copy(p).multiplyScalar(GRANDE).project(camera)
+      return Math.hypot(q.left + ((v.x + 1) / 2) * q.width - x, q.top + ((1 - v.y) / 2) * q.height - y) < 30
+    })
+  }
+
   /* ---------- un dito di lato gira il paese, poi torna al suo posto ---------- */
   let giro = calmo ? 0 : -0.5
   let voluto = 0
   let presa: number | null = null
+  let mosso = 0
   tela.addEventListener('pointerdown', (e) => {
     presa = e.clientX
+    mosso = 0
     try {
       tela.setPointerCapture(e.pointerId)
     } catch {
@@ -303,12 +356,14 @@ export function montaPaese(casa: HTMLElement, { momento, mese, giorno, calmo }: 
   })
   tela.addEventListener('pointermove', (e) => {
     if (presa === null) return
+    mosso += Math.abs(e.clientX - presa)
     voluto = Math.max(-0.95, Math.min(0.95, voluto - (e.clientX - presa) * 0.006))
     presa = e.clientX
     if (calmo) disegna(1000)
   })
   const lascia = () => (presa = null)
   tela.addEventListener('pointerup', lascia)
+  tela.addEventListener('click', (e) => mosso < 9 && sulDrago(e.clientX, e.clientY) && onDrago())
   tela.addEventListener('pointercancel', lascia)
 
   let prima = 0
@@ -330,6 +385,13 @@ export function montaPaese(casa: HTMLElement, { momento, mese, giorno, calmo }: 
     io.g.rotation.y = Math.atan2(Math.sin(a) * 4.6, -Math.cos(a) * 1.75)
     io.gambe.forEach((o, i) => (o.rotation.x = Math.sin(passo + i * Math.PI) * 0.85))
     io.braccia.forEach((o, i) => (o.rotation.x = -Math.sin(passo + i * Math.PI) * 0.8))
+
+    if (drago) {
+      dorme = calmo ? vuoleDormire : dorme + (vuoleDormire - dorme) * Math.min(1, dt * 1.2)
+      fretta = Math.max(0, fretta - dt / 2.5)
+      if (!calmo) volo += dt * (0.34 + Math.sin(Math.PI * fretta) * 1.9) * (1 - dorme)
+      drago.muovi(calmo ? 1 : s, dorme, Math.max(Math.sin(Math.PI * fretta), Math.sin(s * 0.45) ** 9))
+    }
 
     if (cade) {
       const p = cade.geometry.attributes.position
@@ -376,19 +438,34 @@ export function montaPaese(casa: HTMLElement, { momento, mese, giorno, calmo }: 
   const vista = new IntersectionObserver(([e]) => !calmo && r.setAnimationLoop(e.isIntersecting ? disegna : null))
   vista.observe(casa)
 
-  return () => {
+  return {
+    drago: (a, sonno) => {
+      vuoleDormire = sonno ? 1 : 0
+      if (!drago) dorme = vuoleDormire
+      else {
+        scena.remove(drago.g)
+        togli(drago.g)
+      }
+      drago = creaDrago({ ...a, piccolo: true, via })
+      drago.g.scale.setScalar(GRANDE)
+      // le ombre del paese sono ferme: la sua resterebbe disegnata a terra
+      drago.g.traverse((o) => (o.castShadow = o.receiveShadow = false))
+      scena.add(drago.g)
+      if (calmo) disegna(prima + 1000)
+    },
+    gioia: () => {
+      if (!fretta && !vuoleDormire) fretta = 1
+    },
+    smonta: () => {
     r.setAnimationLoop(null)
     occhio.disconnect()
     vista.disconnect()
-    scena.traverse((o) => {
-      const { geometry, material } = o as Partial<THREE.Mesh>
-      geometry?.dispose()
-      ;(material as THREE.Material | undefined)?.dispose()
-    })
+    togli(scena)
     morbido.dispose()
     sole.dispose()
     r.dispose()
     r.forceContextLoss()
     tela.remove()
+    },
   }
 }

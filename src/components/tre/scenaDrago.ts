@@ -9,7 +9,7 @@ export interface ScenaDrago {
   smonta: () => void
 }
 
-export function montaDrago(casa: HTMLElement, a: Aspetto & { calmo: boolean }): ScenaDrago {
+export function montaDrago(casa: HTMLElement, a: Omit<Aspetto, 'piccolo' | 'via'> & { calmo: boolean }): ScenaDrago {
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' })
   r.setPixelRatio(Math.min(2, devicePixelRatio))
   r.toneMapping = THREE.NeutralToneMapping
@@ -24,32 +24,30 @@ export function montaDrago(casa: HTMLElement, a: Aspetto & { calmo: boolean }): 
   dietro.position.set(3, 2.5, -3)
   scena.add(sole, dietro)
 
-  const drago = creaDrago(a)
+  const drago = creaDrago({ ...a, piccolo: false })
   drago.muovi(0.6)
   scena.add(drago.g)
   const ombra = new THREE.Mesh(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: 'varying vec2 v;void main(){v=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 v;void main(){gl_FragColor=vec4(.02,.03,.1,.42*smoothstep(.5,.05,length(v)));}' }))
   ombra.scale.set(0.9 + a.eta * 0.5, 1, 0.6 + a.eta * 0.3)
-  if (!a.piccolo) {
-    sole.castShadow = true
-    r.shadowMap.enabled = true
-    r.shadowMap.type = THREE.PCFShadowMap
-    sole.shadow.mapSize.setScalar(1024)
-    sole.shadow.normalBias = 0.02
-    Object.assign(sole.shadow.camera, { left: -2.4, right: 2.4, top: 2.6, bottom: -1.5 })
-    scena.add(ombra)
-  }
+  sole.castShadow = true
+  r.shadowMap.enabled = true
+  r.shadowMap.type = THREE.PCFShadowMap
+  sole.shadow.mapSize.setScalar(1024)
+  sole.shadow.normalBias = 0.02
+  Object.assign(sole.shadow.camera, { left: -2.6, right: 2.6, top: 3, bottom: -2 })
+  ombra.position.y = -0.28
+  scena.add(ombra)
 
-  // il piccolo si guarda da vicino, sul muso; nella sua pagina si vede tutto
   const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 40)
-  const alto = a.piccolo ? 0.8 + a.eta * 0.62 : 0.72 + a.eta * 0.48
-  const lontano = a.piccolo ? 4.3 + a.eta * 1.5 : 5 + a.eta * 3.4
+  const alto = 0.96 + a.eta * 0.3
+  const lontano = 6.6 + a.eta * 1.7
   const misura = () => {
     const [w, h] = [casa.clientWidth || 1, casa.clientHeight || 1]
     r.setSize(w, h, false)
     camera.aspect = w / h
-    const d = lontano * Math.max(1, 0.98 / camera.aspect)
-    camera.position.set(a.piccolo ? -0.12 : 0, alto + 0.32, d)
-    camera.lookAt(a.piccolo ? -0.12 : 0, alto, 0)
+    const d = lontano * Math.max(1, 0.95 / camera.aspect)
+    camera.position.set(0, alto + 0.25, d)
+    camera.lookAt(0, alto, 0)
     camera.updateProjectionMatrix()
     r.render(scena, camera)
   }
@@ -57,7 +55,7 @@ export function montaDrago(casa: HTMLElement, a: Aspetto & { calmo: boolean }): 
   guarda.observe(casa)
   misura()
 
-  let giro = 0.32
+  let giro = -0.12
   let voluto = giro
   let felice = 0
   let dorme = 0
@@ -71,7 +69,7 @@ export function montaDrago(casa: HTMLElement, a: Aspetto & { calmo: boolean }): 
     const f = 1 - felice
     tempo += dt * (1 - dorme * 0.6 + (felice > 0 ? 1.6 : 0))
     giro += (voluto - giro) * Math.min(1, dt * 7)
-    drago.muovi(tempo, dorme)
+    drago.muovi(tempo, dorme, Math.sin(Math.PI * felice))
     drago.g.rotation.y = giro + (felice > 0 ? Math.PI * 2 * f * f * (3 - 2 * f) : 0)
     drago.g.position.y = felice > 0 ? Math.sin(Math.PI * f) * 0.28 : 0
     r.render(scena, camera)

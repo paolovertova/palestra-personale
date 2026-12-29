@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react'
 import type { ScenaDrago } from './scenaDrago'
 
 /** Il drago in 3D. Si scarica da solo; se il telefono non fa il 3D non compare e `onErrore` avvisa. */
-export function Drago3D({ eta, forza, forma, piccolo = false, dorme, scena, onErrore, className }: { eta: number; forza: number; forma: number; piccolo?: boolean; dorme: boolean; scena: RefObject<ScenaDrago | null>; onErrore?: () => void; className?: string }) {
+export function Drago3D({ eta, forza, forma, dorme, scena, onErrore, className }: { eta: number; forza: number; forma: number; dorme: boolean; scena: RefObject<ScenaDrago | null>; onErrore?: () => void; className?: string }) {
   const casa = useRef<HTMLDivElement>(null)
   const [pronto, setPronto] = useState(false)
   const sonno = useRef(dorme)
@@ -13,12 +13,10 @@ export function Drago3D({ eta, forza, forma, piccolo = false, dorme, scena, onEr
   }, [onErrore])
   useEffect(() => {
     let via = false
-    // quello piccolo aspetta un momento: prima si apre l'app, poi arriva lui
-    new Promise((ok) => setTimeout(ok, piccolo ? 700 : 0))
-      .then(() => (via ? null : import('./scenaDrago')))
+    import('./scenaDrago')
       .then((m) => {
-        if (via || !m || !casa.current) return
-        scena.current = m.montaDrago(casa.current, { eta, forza, forma, piccolo, calmo: matchMedia('(prefers-reduced-motion: reduce)').matches })
+        if (via || !casa.current) return
+        scena.current = m.montaDrago(casa.current, { eta, forza, forma, calmo: matchMedia('(prefers-reduced-motion: reduce)').matches })
         scena.current.sonno(sonno.current)
         setPronto(true)
       })
@@ -29,7 +27,7 @@ export function Drago3D({ eta, forza, forma, piccolo = false, dorme, scena, onEr
       scena.current = null
       setPronto(false)
     }
-  }, [eta, forza, forma, piccolo, scena])
+  }, [eta, forza, forma, scena])
   useEffect(() => {
     sonno.current = dorme
     scena.current?.sonno(dorme)

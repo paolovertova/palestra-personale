@@ -4,7 +4,7 @@ import { preparaAudio } from '../../lib/strumenti/suoni'
 import { sbloccaVoce } from '../../lib/assistente/voce'
 import { BarraTimer } from '../../components/allenamento/BarraTimer'
 import { ContoGrande } from '../../components/allenamento/ContoGrande'
-import { Draghetto } from '../../components/compagno/Draghetto'
+import { Crescita } from '../../components/compagno/Crescita'
 import { Sfondo } from '../../components/scene/Sfondo'
 import { Promemoria } from '../../components/oggi/Promemoria'
 import { Festa } from '../../components/ui/Festa'
@@ -93,7 +93,7 @@ export function Struttura() {
       {/* Su iPhone e iPad la barra di stato (ora, batteria) è trasparente: a schermo largo una fascia copre il contenuto che scorre sotto (sul telefono ci pensa la barra in alto) */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-30 hidden h-[env(safe-area-inset-top)] bg-bg lg:block" />
       <BarraSchede />
-      {!ROSA && <Draghetto />}
+      {!ROSA && <Crescita />}
       <BarraTimer />
       <ContoGrande />
       <Promemoria />
