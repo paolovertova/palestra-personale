@@ -433,6 +433,83 @@ function Palestra({ u, id }: Pezzi) {
   )
 }
 
+/** Il bordo della carica: un'onda che scende di 28 in 28, così il giro non si vede. */
+const ONDA = `M96,60 ${Array.from({ length: 6 }, () => 'q9,7 0,14 t0,14').join(' ')}`
+/** Il riposo è una batteria che si ricarica: dal cavo arriva la corrente, la carica sale dal rosso al verde e alla fine il fulmine si accende. */
+function Batteria({ u, id }: Pezzi) {
+  return (
+    <>
+      <defs>
+        <Sfumatura id={`${id}c`} colori={['#080d26', '#141d4c', '#24407c']} />
+        <Alone id={`${id}a`} colore="#4df0b0" />
+        <linearGradient id={`${id}k`} gradientUnits="userSpaceOnUse" x1="96" y1="0" x2="294" y2="0">
+          {['#ff4a3a', '#ff9a2e', '#ffd84a', '#7df07a', '#22dba0'].map((c, i) => (
+            <stop key={c} offset={i / 4} stopColor={c} />
+          ))}
+        </linearGradient>
+        <linearGradient id={`${id}m`} x1="0" y1="0" x2="0" y2="1">
+          {['#f3f7ff', '#a9b8dc', '#5a6a98', '#8b9bc6'].map((c, i) => (
+            <stop key={c} offset={[0, 0.3, 0.8, 1][i]} stopColor={c} />
+          ))}
+        </linearGradient>
+        <linearGradient id={`${id}v`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity=".55" />
+          <stop offset=".34" stopColor="#fff" stopOpacity=".08" />
+          <stop offset=".72" stopColor="#000" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity=".34" />
+        </linearGradient>
+        <clipPath id={`${id}d`}>
+          <rect x="96" y="92" width="198" height="84" rx="15" />
+        </clipPath>
+      </defs>
+      <rect width="390" height="230" fill={u('c')} />
+      <Stelle n={30} alto={150} />
+      <Vivo c="batteria-alone" o="195px 134px">
+        <ellipse cx="195" cy="134" rx="190" ry="118" fill={u('a')} opacity=".55" />
+      </Vivo>
+      <path d="M0,204 Q195,190 390,204 V230 H0Z" fill="#0b1233" />
+      <ellipse cx="195" cy="200" rx="122" ry="9" fill="#000" opacity=".4" />
+      {/* il cavo, con la corrente che corre */}
+      <path d="M-6,206 C40,210 22,134 74,134" fill="none" stroke="#060a1e" strokeWidth="9" strokeLinecap="round" />
+      <path d="M-6,206 C40,210 22,134 74,134" fill="none" stroke="#33447c" strokeWidth="5" strokeLinecap="round" />
+      <path d="M-6,206 C40,210 22,134 74,134" fill="none" stroke="#8ff6ff" strokeWidth="3.4" strokeLinecap="round" strokeDasharray="7 23" className="corrente" />
+      <rect x="66" y="122" width="22" height="24" rx="5" fill={u('m')} />
+      {/* il guscio */}
+      <rect x="300" y="112" width="18" height="44" rx="6" fill={u('m')} />
+      <rect x="86" y="82" width="218" height="104" rx="23" fill={u('m')} />
+      <rect x="92" y="88" width="206" height="92" rx="18" fill="#0a1030" />
+      <g clipPath={u('d')}>
+        <rect x="96" y="92" width="198" height="84" fill={u('k')} />
+        {Array.from({ length: 12 }, (_, i) => (
+          <Vivo key={i} c="bolla-su" d={-i * 0.47}>
+            <circle cx={106 + caso(i + 3) * 176} cy="172" r={1.6 + caso(i + 20) * 2.6} fill="#fff" opacity=".55" />
+          </Vivo>
+        ))}
+        {/* il buio che si ritira: quello che lascia scoperto è la carica */}
+        <g className="carica">
+          <g className="onda-giu">
+            <path d={`${ONDA} H320 V60Z`} fill="#111a42" />
+            <path d={ONDA} fill="none" stroke="#fff" strokeWidth="3" opacity=".85" />
+          </g>
+        </g>
+        {[145, 195, 245].map((x) => (
+          <path key={x} d={`M${x},92 V176`} stroke="#0a1030" strokeWidth="3" opacity=".3" />
+        ))}
+        <rect x="96" y="92" width="198" height="84" fill={u('v')} />
+      </g>
+      <rect x="106" y="96" width="178" height="9" rx="4.5" fill="#fff" opacity=".34" />
+      <Vivo c="fulmine" o="195px 134px">
+        <path d="M203,98 L172,139 H192 L185,171 L219,127 H198Z" fill="#fff" stroke="#0a1030" strokeWidth="5" strokeLinejoin="round" style={{ paintOrder: 'stroke' }} />
+      </Vivo>
+      {[[120, 70], [270, 66], [332, 104], [70, 92], [196, 62], [346, 150]].map(([x, y], i) => (
+        <Vivo key={x} c="favilla" d={i * 0.13} o={`${x}px ${y}px`}>
+          <path d={`M${x},${y - 7} l2,5 5,2 -5,2 -2,5 -2,-5 -5,-2 5,-2Z`} fill={i % 2 ? '#ffe27a' : '#8dffd0'} />
+        </Vivo>
+      ))}
+    </>
+  )
+}
+
 function Riposo({ u, id }: Pezzi) {
   return (
     <>
@@ -625,7 +702,7 @@ export function Disegno({ scena, momento = 'giorno', mese = 0, giorno, className
     coach: () => <CoachRobot {...p} />,
     progressi: () => <Progressi {...p} />,
     palestra: () => <Palestra {...p} />,
-    riposo: () => <Riposo {...p} />,
+    riposo: () => (ROSA ? <Riposo {...p} /> : <Batteria {...p} />),
     cielo: () => <Cielo {...p} momento={momento} mese={mese} giorno={giorno} />,
     stagione: () => <Stagione {...p} mese={mese} />,
   }

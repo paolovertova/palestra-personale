@@ -368,6 +368,20 @@ h3 {
 @keyframes coriandolino { 0% { transform: translateY(-70px) rotate(0); opacity: 0; } 12% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(130px) rotate(400deg); opacity: 0; } }
 .pulviscolo { opacity: 0.35; animation: pulviscolo 8s ease-in-out infinite; }
 @keyframes pulviscolo { 0%, 100% { opacity: 0; transform: translateY(16px); } 50% { opacity: 0.6; transform: translate(7px, -14px); } }
+.carica { transform: translateX(150px); animation: carica 9s cubic-bezier(0.4, 0.1, 0.5, 1) infinite; }
+@keyframes carica { 0%, 3% { transform: translateX(12px); } 68%, 92% { transform: translateX(216px); } 100% { transform: translateX(12px); } }
+.onda-giu { animation: onda-giu 1.5s linear infinite; }
+@keyframes onda-giu { to { transform: translateY(28px); } }
+.corrente { animation: corrente 0.8s linear infinite; }
+@keyframes corrente { to { stroke-dashoffset: -30; } }
+.bolla-su { animation: bolla-su 3.4s ease-in infinite; }
+@keyframes bolla-su { 0% { opacity: 0; transform: translateY(6px); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-78px); } }
+.batteria-alone { opacity: 0.6; animation: batteria-alone 9s ease-in-out infinite; }
+@keyframes batteria-alone { 0%, 3%, 100% { opacity: 0.12; transform: scale(0.8); } 66% { opacity: 0.6; transform: scale(0.96); } 72% { opacity: 1; transform: scale(1.1); } 92% { opacity: 0.8; transform: scale(1); } }
+.fulmine { animation: fulmine 9s ease-in-out infinite; }
+@keyframes fulmine { 0%, 100% { opacity: 0.55; transform: scale(0.92); } 64% { opacity: 0.8; transform: scale(0.96); } 71% { opacity: 1; transform: scale(1.26); } 77%, 90% { opacity: 1; transform: scale(1.08); } }
+.favilla { opacity: 0; animation: favilla 9s ease-out infinite backwards; }
+@keyframes favilla { 0%, 67% { opacity: 0; transform: scale(0.2) rotate(0); } 72% { opacity: 1; transform: scale(1.35) rotate(50deg); } 84%, 100% { opacity: 0; transform: scale(0.3) rotate(110deg); } }
 .zeta { opacity: 0; animation: zeta 3.6s ease-out infinite; }
 @keyframes zeta { 0% { opacity: 0; transform: translate(0, 0) scale(1); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(-34px, -62px) scale(1.12); } }
 .cadente { opacity: 0; animation: cadente 9s ease-in infinite; }
