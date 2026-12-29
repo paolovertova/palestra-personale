@@ -222,7 +222,7 @@ function Schermata({ oggi }: { oggi: string }) {
         />}
         <section aria-labelledby="titolo-altro">
           <h2 id="titolo-altro" className="mb-2.5 text-xl font-bold">Hai fatto altro?</h2>
-          <div className="grid grid-cols-2 gap-2 [&>*]:min-h-16 [&>*]:justify-start! [&>*]:pl-3! max-[359px]:[&>*]:gap-1! max-[359px]:[&>*]:pr-1! max-[359px]:[&>*]:pl-2! max-[359px]:[&>*]:text-[13px]!">
+          <div className="grid grid-cols-2 gap-2 [&>:not(div)]:text-left [&>:not(div)]:leading-tight! [&>:not(div)]:whitespace-normal! [&>:not(div)]:min-h-16 [&>:not(div)]:justify-start! [&>:not(div)]:pl-3! max-[359px]:[&>:not(div)]:gap-1! max-[359px]:[&>:not(div)]:pr-1! max-[359px]:[&>:not(div)]:pl-2! max-[359px]:[&>:not(div)]:text-[13px]!">
             <Link to={`/corsa?data=${oggi}`} className={classiBottone()}>
               <Oggetto nome="scarpa" fermo className="w-11" /> Una corsa
             </Link>

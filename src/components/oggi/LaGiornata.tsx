@@ -112,7 +112,7 @@ function Tondo({ nome, stato, quota, onApri, children }: { nome: string; stato: 
   const fatto = quota >= 1
   return (
     <button type="button" onClick={onApri} className="grid min-w-0 justify-items-center rounded-2xl py-1 text-center transition-transform active:scale-94">
-      <span className="relative grid size-17 place-items-center">
+      <span className="relative grid size-17 place-items-center max-[359px]:size-14.5">
         <svg viewBox="0 0 68 68" className="absolute inset-0 -rotate-90" aria-hidden="true">
           <circle cx="34" cy="34" r="30" fill="var(--s2)" stroke="var(--s3)" strokeWidth="5" />
           <circle cx="34" cy="34" r="30" fill="none" stroke={fatto ? 'var(--g-costanza)' : 'var(--acc)'} strokeWidth="5" strokeLinecap="round" pathLength={1} strokeDasharray={`${quota} 2`} opacity={quota ? 1 : 0} className="transition-[stroke-dasharray] duration-700" />
@@ -124,7 +124,7 @@ function Tondo({ nome, stato, quota, onApri, children }: { nome: string; stato: 
           </span>
         )}
       </span>
-      <span className="mt-1.5 text-[13px] leading-tight font-semibold">{nome}</span>
+      <span className="mt-1.5 text-[13px] leading-tight font-semibold max-[359px]:text-[11.5px] max-[359px]:tracking-tight">{nome}</span>
       <span className="text-[12px] leading-tight text-mut tabular-nums">{stato}</span>
     </button>
   )

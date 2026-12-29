@@ -21,9 +21,11 @@ export function TastoCamminata({ data }: { data: string }) {
     <>
       <Bottone onClick={() => setApri(true)}>
         <Oggetto nome="cartello" fermo className="w-11" />
-        {km ? `Camminata: ${numero(km)} km` : 'Camminata'}
+        <span className="min-w-0 text-left leading-tight">
+          Camminata{!!km && <span className="block text-[15px] whitespace-nowrap text-acct tabular-nums max-[359px]:text-[13px]">{numero(km)} km</span>}
+        </span>
       </Bottone>
-      {!!km && <FotoUscita rif={rifCamminata(data)} data={data} />}
+      {!!km && <FotoUscita rif={rifCamminata(data)} data={data} className="order-last col-span-2 [&>label]:flex-1" />}
       {apri && <Scrivi data={data} km={km} onChiudi={() => setApri(false)} />}
     </>
   )

@@ -120,7 +120,7 @@ export default function Calendario() {
           {!notifiche && 'Notification' in window && (
             <Card className="flex flex-wrap items-center gap-3 py-4">
               <Bell className="size-5 text-acct" aria-hidden="true" />
-              <p className="min-w-0 flex-1 text-[15px]">Vuoi gli avvisi dei promemoria mentre l’app è aperta?</p>
+              <p className="min-w-0 flex-1 max-[359px]:min-w-52 text-[15px]">Vuoi gli avvisi dei promemoria mentre l’app è aperta?</p>
               <Bottone piccolo onClick={() => void chiediPermessoNotifiche().then(setNotifiche)}>
                 Attiva gli avvisi
               </Bottone>
