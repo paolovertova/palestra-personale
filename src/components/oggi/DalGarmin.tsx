@@ -16,10 +16,10 @@ export function DalGarmin({ data }: { data: string }) {
   const prendi = async (testo: string) => {
     const letto = leggiAppunti(testo, data)
     if (!letto) return setAiuto('vuoto')
-    await salvaSalute(letto)
+    const sonnoNuovo = await salvaSalute(letto)
     setAiuto(null)
     setScritto('')
-    festeggia(letto.data === data ? 'Presi dal Garmin! ⌚' : 'Erano di un altro giorno: li ho messi lì')
+    festeggia(!sonnoNuovo ? 'Passi presi. Il sonno è ancora quello di ieri: apri Garmin Connect' : letto.data === data ? 'Presi dal Garmin! ⌚' : 'Erano di un altro giorno: li ho messi lì')
   }
   const tocca = async () => {
     let testo: string

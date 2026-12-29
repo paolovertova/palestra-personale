@@ -29,3 +29,15 @@ it('punteggio e HRV a mano', () => {
 it('ore scritte e arrotondate', () => {
   expect([scriviOre(8.53), scriviOre(8), oreTonde(8.53), oreTonde(7.8)]).toEqual(['8 h 32 min', '8 h', 8.5, 8])
 })
+
+// due notti come le copia il comando: prima tutti i nomi, poi tutte le durate, attaccate all'ultimo nome
+const NOTTI = `In Bed\nCore\nDeep\nAwake\nCore\nREM\nIn Bed\nCore\nDeep\nAwake\nREM7:00:00\n3:00:00\n1:00:00\n30:00\n2:00:00\n30:00\n8:00:30\n3:30\n5:27:00\n2:00\n2:28:00`
+
+it('dalle fasi prende solo l’ultima notte, senza «In Bed» e i risvegli', () => {
+  expect(leggi(`passi: 604\n${NOTTI}`)).toEqual({ data: OGGI, passi: 604, sonnoOre: 7.98 })
+  expect(leggi(NOTTI)).toEqual({ data: OGGI, sonnoOre: 7.98 })
+  // la prima fase finita prima di «In Bed»
+  expect(leggi('In Bed\nCore\nCore\nIn Bed\nREM\n5:00:00\n5:00:00\n30:00\n8:00:00\n7:30:00')).toEqual({ data: OGGI, sonnoOre: 8 })
+  expect(leggi('passi: 604\nCore\nREM7:00:00')).toEqual({ data: OGGI, passi: 604 })
+  expect(leggi('il core del testo alle 8:32')).toBeNull()
+})

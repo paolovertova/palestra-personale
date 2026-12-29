@@ -1,8 +1,10 @@
 import { db, leggiMeta, scriviMeta } from '../../db/db'
+import { daGiorno, giorno, piuGiorni } from '../allenamento/piano'
 
 /**
  * Passi e sonno presi dall'app Salute dell'iPhone (dove li scrive il Garmin). Un'app web non può leggere Salute:
- * un Comando Rapido copia un testo come «data: 2026-12-29 passi: 549 sonno: 8:32» e qui si legge dagli appunti.
+ * un Comando Rapido copia «passi: 549» e poi le fasi del sonno, prima tutti i nomi (In Bed, Core, Deep…) e poi tutte le durate,
+ * e qui si legge dagli appunti. Va bene anche «sonno: 8:32».
  * Meta "salute:AAAA-MM-GG". I passi si vedono e basta: non pesano su nessun obiettivo.
  */
 export interface Salute {
@@ -50,6 +52,31 @@ function leggiSonno(t: string): number | undefined {
   return ore > 0 && ore <= 18 ? Math.round(ore * 100) / 100 : undefined
 }
 
+const FASI = /\b(?:in bed|a letto|awake|veglia|core|principale|deep|profondo|rem|asleep|unspecified)(?![a-zà-ù])/gi
+const LETTO = /in bed|a letto/i
+const SVEGLIO = /awake|veglia/i
+
+/**
+ * Il sonno dell'ultima notte dalle fasi: il comando ne porta spesso due, e ogni notte comincia con «In Bed» (tutta la notte, da non sommare).
+ * Se la prima fase è finita prima di «In Bed» (cominciano insieme) si riprende, finché ci sta nel tempo passato a letto.
+ */
+function sonnoDalleFasi(t: string): number | undefined {
+  const nomi = t.match(FASI) ?? []
+  const durate = (t.match(/\d+:\d{2}(?::\d{2})?/g) ?? []).map((x) => x.split(':').reduce((s, n) => s * 60 + Number(n), 0))
+  if (nomi.length < 2 || nomi.length !== durate.length || !nomi.some((n) => LETTO.test(n))) return undefined
+  const letto = nomi.findLastIndex((n) => LETTO.test(n))
+  let da = letto + 1
+  let tot = durate.slice(da).reduce((a, b) => a + b, 0)
+  while (letto > 0) {
+    const i = da > letto ? letto - 1 : da - 1
+    if (i < 0 || LETTO.test(nomi[i]) || tot + durate[i] > durate[letto] + 60) break
+    tot += durate[i]
+    da = i
+  }
+  const ore = Math.round(nomi.reduce((s, n, i) => (i < da || LETTO.test(n) || SVEGLIO.test(n) ? s : s + durate[i]), 0) / 36) / 100
+  return ore > 0 && ore <= 18 ? ore : undefined
+}
+
 /** Un numero scritto a mano: vuoto o fuori misura non si salva. */
 export function leggiCampo(t: string, max: number): number | undefined {
   const n = Math.round(numero(t.trim()))
@@ -59,10 +86,14 @@ export function leggiCampo(t: string, max: number): number | undefined {
 export const salvaAMano = async (data: string, x: { punteggio?: number; hrv?: number }) => scriviMeta(`salute:${data}`, { ...(await leggiSalute(data)), ...x })
 
 /** Legge il testo del Comando Rapido. Null se non è il suo, o se non c'è né un numero di passi né il sonno. */
-export function leggiAppunti(testo: string, oggi: string): (Pick<Salute, 'passi' | 'sonnoOre'> & { data: string }) | null {
+export function leggiAppunti(tutto: string, oggi: string): (Pick<Salute, 'passi' | 'sonnoOre'> & { data: string }) | null {
+  // le fasi stanno in fondo, senza titolo: prima si staccano, se no le durate sembrerebbero passi
+  const inizio = tutto.search(FASI)
+  const dalleFasi = inizio < 0 ? undefined : sonnoDalleFasi(tutto.slice(inizio))
+  const testo = inizio < 0 ? tutto : tutto.slice(0, inizio)
   const pezzo = (nome: string) => new RegExp(`${nome}\\s*:([\\s\\S]*?)(?=(?:data|passi|sonno)\\s*:|$)`, 'i').exec(testo)?.[1]
   const passi = leggiPassi(pezzo('passi') ?? '')
-  const sonnoOre = leggiSonno(pezzo('sonno') ?? '')
+  const sonnoOre = dalleFasi ?? leggiSonno(pezzo('sonno') ?? '')
   if (passi === undefined && sonnoOre === undefined) return null
   const d = pezzo('data') ?? ''
   const iso = /(\d{4})-(\d{2})-(\d{2})/.exec(d)
@@ -78,9 +109,15 @@ export const scriviOre = (ore: number) => {
   return `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`
 }
 
-/** Salva i dati del giorno (quello che manca resta com'era). Se «Come stai» è già segnato, ne aggiorna solo le ore. */
-export async function salvaSalute({ data, ...s }: Salute & { data: string }) {
-  await scriviMeta(`salute:${data}`, { ...(await leggiSalute(data)), ...s })
+/**
+ * Salva i dati del giorno (quello che manca resta com'era). Se «Come stai» è già segnato, ne aggiorna solo le ore.
+ * Un sonno identico a quello di ieri è ancora la notte vecchia (il Garmin non ha sincronizzato): non si prende e si torna false.
+ */
+export async function salvaSalute({ data, sonnoOre, ...s }: Salute & { data: string }): Promise<boolean> {
+  const vecchio = sonnoOre !== undefined && (await leggiSalute(giorno(piuGiorni(daGiorno(data), -1))))?.sonnoOre === sonnoOre
+  const nuovo = vecchio ? undefined : sonnoOre
+  await scriviMeta(`salute:${data}`, { ...(await leggiSalute(data)), ...s, ...(nuovo === undefined ? {} : { sonnoOre: nuovo }) })
   const b = await db.benessere.get(data)
-  if (b && s.sonnoOre) await db.benessere.put({ ...b, sonnoOre: oreTonde(s.sonnoOre) })
+  if (b && nuovo) await db.benessere.put({ ...b, sonnoOre: oreTonde(nuovo) })
+  return !vecchio
 }
