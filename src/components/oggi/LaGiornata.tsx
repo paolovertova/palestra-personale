@@ -1,11 +1,13 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { Check } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { cassetto } from '../../app/versione'
+import { cassetto, ROSA } from '../../app/versione'
 import { eMalato, giorno, giornoDelPiano } from '../../lib/allenamento/piano'
 import type { Dati } from '../../lib/coach/analisi'
 import { integratoriCompleti, obiettiviDelGiorno, obiettiviDellaSettimana, type Obiettivo } from '../../lib/diario/obiettivi'
 import { pianoRispettato } from '../../lib/diario/pianoCibo'
+import { leggiSalute } from '../../lib/diario/salute'
 import { ListaPasti } from '../cibo/ListaPasti'
 import { StellaOro } from '../scene/Stella'
 import { Oggetto, OGGETTO_DEL_GIORNO } from '../tre/Oggetto'
@@ -13,6 +15,7 @@ import { Card } from '../ui/Card'
 import { festeggia } from '../ui/Festa'
 import { Finestra } from '../ui/Finestra'
 import { CheckIn } from './CheckIn'
+import { DalGarmin } from './DalGarmin'
 import { ListaIntegratori } from './ListaIntegratori'
 import { TessereStella } from './Stelle'
 
@@ -23,6 +26,7 @@ const giorniSu = (n: number, su: number) => `Questa settimana ${n} ${n === 1 ? '
 export function LaGiornata({ d, onAllenamento }: { d: Dati; onAllenamento: () => void }) {
   const oggi = giorno(d.oggi)
   const [aperto, setAperto] = useState<Obiettivo['id'] | null>(null)
+  const salute = useLiveQuery(() => leggiSalute(oggi), [oggi])
   const malato = eMalato(d.piano, oggi)
   const lista = obiettiviDelGiorno(d, oggi)
   const sett = obiettiviDellaSettimana(d)
@@ -66,6 +70,7 @@ export function LaGiornata({ d, onAllenamento }: { d: Dati; onAllenamento: () =>
           <Oggetto nome="cuore" className="w-11" />
         </Tondo>
       </div>
+      {!ROSA && <DalGarmin data={oggi} />}
       <h3 className="mt-5 mb-2.5 flex items-center gap-1.5 text-[15px] font-semibold">
         <StellaOro className="size-5" /> Stelle bonus
       </h3>
@@ -95,7 +100,7 @@ export function LaGiornata({ d, onAllenamento }: { d: Dati; onAllenamento: () =>
       )}
       {aperto === 'umore' && (
         <Finestra titolo="Come stai oggi?" onChiudi={() => setAperto(null)}>
-          <CheckIn data={oggi} attuale={come} onSalvato={() => setAperto(null)} />
+          <CheckIn data={oggi} attuale={come} sonno={salute?.sonnoOre} onSalvato={() => setAperto(null)} />
         </Finestra>
       )}
     </Card>

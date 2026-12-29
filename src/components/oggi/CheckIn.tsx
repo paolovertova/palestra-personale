@@ -3,6 +3,7 @@ import clsx from 'clsx'
 import { useState } from 'react'
 import { db, type Benessere } from '../../db/db'
 import { UMORI } from '../../lib/diario/diario'
+import { oreTonde } from '../../lib/diario/salute'
 import { Faccia, Luna } from '../scene/Icone'
 import { Bottone } from '../ui/Bottone'
 import { scoppio } from '../ui/Festa'
@@ -12,9 +13,9 @@ import { scoppio } from '../ui/Festa'
 const UMORI_EMOJI = ['😢', '😕', '🙂', '😊', '😄']
 
 /** «Come stai oggi?»: solo umore e ore di sonno. È un diario: non cambia l'allenamento né la corsa. */
-export function CheckIn({ data, attuale, onSalvato }: { data: string; attuale?: Benessere; onSalvato: () => void }) {
+export function CheckIn({ data, attuale, sonno, onSalvato }: { data: string; attuale?: Benessere; /** Le ore prese dal Garmin, da cui partire. */ sonno?: number; onSalvato: () => void }) {
   // sonno e fatica restano a «normale» (3): non si chiedono più
-  const [b, setB] = useState<Benessere>(attuale ?? { id: data, sonnoOre: 7, sonno: 3, fatica: 3, umore: 3, dolori: [] })
+  const [b, setB] = useState<Benessere>(attuale ?? { id: data, sonnoOre: sonno ? oreTonde(sonno) : 7, sonno: 3, fatica: 3, umore: 3, dolori: [] })
   const imposta = (x: Partial<Benessere>) => setB((v) => ({ ...v, ...x }))
   const ore = b.sonnoOre ?? 7
 
