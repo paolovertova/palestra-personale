@@ -46,6 +46,8 @@ interface Scena {
   elasticoMani?: boolean
   /** Il cavo che arriva da destra, all'altezza del viso. */
   cavo?: boolean
+  /** Il rullo a terra, sotto a questo punto: tra due articolazioni, a che frazione nella posa A e nella B. */
+  rullo?: [string, string, number, number]
   /** La gamba lontana sta su un gradino: il punto fermo resta in alto. */
   gradino?: boolean
   dallAlto?: boolean
@@ -114,6 +116,12 @@ export const SCENE: Record<string, Scena> = {
   cucciolo: { tappeto: true, testaSopra: true, B: { t: 32, c: -6, testa: 30, b: [12, 4, 0], g: [92, 180, 180] } },
   respiro: { tappeto: true, fermo: 'hp', A: { t: 180, testa: 186, b: [6, -22], g: [-88, 2, -88] }, B: { t: 180, c: -3, testa: 186, b: [0, -28], g: [-88, 2, -88] } },
   gambeMuro: { muro: 1, tappeto: true, B: { t: 180, testa: 186, b: [24, 4], g: [-84, -86, -170] } },
+  /* rullo ed elastico */
+  rulloSchiena: { tappeto: true, fermo: 'hp', rullo: ['hp', 's', 0.78, 0.78], A: { t: 207, testa: 222, b: [-110, 118], g: [-50, 80, 0] }, B: { t: 207, c: 4, testa: 186, b: [-130, 100], g: [-50, 80, 0] } },
+  rulloCosce: { tappeto: true, fermo: 'hp', rullo: ['hp', 'k', 0.35, 0.82], A: { t: -6, testa: -2, b: [84, 6, 0], g: [180, 180, 130] }, B: { t: -6, testa: -14, b: [100, 6, 0], g: [180, 180, 130] } },
+  rulloPolpacci: { tappeto: true, fermo: 'hp', rullo: ['k', 'a', 0.2, 0.58], A: { t: -114, testa: -94, b: [104, 92, 180], g: [-12, -6, -90] }, B: { t: -114, testa: -94, b: [104, 92, 180], g: [-12, -6, -110] } },
+  elasticoDorsali: { cavo: true, B: { t: -28, testa: -14, b: [-24, -22], b2: [112, 70], g: [62, 100, 0], g2: [104, 106, 0] } },
+  passiElastico: { fronte: true, elastico: true, fermo: 'a2', A: { t: -90, b: [48, 146], b2: [132, 34], g: [76, 92], g2: [104, 88] }, B: { t: -90, b: [48, 146], b2: [132, 34], g: [64, 82], g2: [112, 92] } },
   /* ginocchia, anche e postura: forza senza pesi */
   sediaMuro: { muro: -1, B: { t: -90, b: [70, 30], g: [4, 90, 0] } },
   gradino: { fermo: 'a2', gradino: true, A: { t: -88, b: [60, 10], g: [56, 80, 0], g2: [88, 91, 0] }, B: { t: -74, b: [30, 0], g: [62, 66, -16], g2: [28, 122, 0] } },
@@ -434,6 +442,9 @@ export function svgCorpo(modello: string, posizione: 'A' | 'B', m: MuscoliFigura
       (sc.gradino ? `<rect x="-34" y="${-GRADINO}" width="46" height="${GRADINO}" rx="2" fill="var(--tappeto)" stroke="var(--tratto)" stroke-width="1.5"/>` : '') +
       (sc.tappeto ? `<rect x="${n1(b.x0 + 1)}" y="-1" width="${n1(b.x1 - b.x0 - 2)}" height="5" rx="2.5" fill="var(--tappeto)"/>` : '') +
       (sc.muro ? `<rect x="${sc.muro === 1 ? n1(muro) : -900}" y="-900" width="${sc.muro === 1 ? 900 : n1(900 + muro)}" height="${900 + terra}" fill="var(--muro)"/><path d="M${n1(muro)},-900 V${terra}" stroke="var(--tratto)" stroke-width="1.5" opacity=".55"/>` : '')
+  const [ra, rb] = (sc.rullo?.slice(0, 2) ?? []).map((k) => j[k as string])
+  const q = sc.rullo?.[posizione === 'A' ? 2 : 3] as number
+  const rullo = sc.rullo ? `<circle cx="${n1(ra[0] + (rb[0] - ra[0]) * q + scelta.dx)}" cy="-10" r="9" fill="#3ddc97" stroke="var(--tratto)" stroke-width="1.8"/><circle cx="${n1(ra[0] + (rb[0] - ra[0]) * q + scelta.dx)}" cy="-10" r="3.4" fill="var(--terra)" stroke="var(--tratto)" stroke-width="1.2"/>` : ''
   const sbarra = sc.sbarra ? `<path d="M${n1(b.x0 - 14)},0 H${n1(b.x1 + 14)}" stroke="var(--tratto)" stroke-width="7" stroke-linecap="round"/><path d="M${n1(b.x0 - 14)},0 H${n1(b.x1 + 14)}" stroke="#8b96b8" stroke-width="3.5" stroke-linecap="round"/>` : ''
   const centro = sc.giro === 'spalle' ? [j.s, j.s2] : sc.giro === 'bacino' ? [j.hp] : []
   const giri = centro
@@ -444,7 +455,7 @@ export function svgCorpo(modello: string, posizione: 'A' | 'B', m: MuscoliFigura
   const cavo = sc.cavo ? `<path d="M${n1(j.w[0] + 5)},${n1(j.w[1] - 1)} L150,${n1(j.w[1] - 4)}" stroke="var(--giro)" stroke-width="2"/><circle cx="${n1(j.w[0] + 4)}" cy="${n1(j.w[1] - 1)}" r="3" fill="var(--giro)"/>` : ''
   const corpo = `<g transform="translate(${n1(scelta.dx)} ${n1(scelta.dy)})">${scelta.d.svg}${elastico}${tra}${cavo}${giri}</g>`
   const esc = etichetta.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
-  return `<svg viewBox="${n1(b.x0)} ${n1(b.y0)} ${n1(b.x1 - b.x0)} ${n1((sc.sbarra ? terra + 6 : b.y1) - b.y0)}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc}">${attrezzi}${sc.sbarra ? corpo + sbarra : corpo}</svg>`
+  return `<svg viewBox="${n1(b.x0)} ${n1(b.y0)} ${n1(b.x1 - b.x0)} ${n1((sc.sbarra ? terra + 6 : b.y1) - b.y0)}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc}">${attrezzi}${rullo}${sc.sbarra ? corpo + sbarra : corpo}</svg>`
 }
 
 export const corpoInDuePose = (modello: string | undefined) => haCorpo(modello) && !!SCENE[modello].A

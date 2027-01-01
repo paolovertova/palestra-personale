@@ -118,7 +118,7 @@ const TUTTI: Movimento[] = [
   { id: 'scivolamenti-muro', nome: 'Scivolamenti al muro', tipo: 'mobilita', livello: 1, zona: 'Spalle e scapole', principali: ['spalle', 'schiena'], modello: 'scivolamentiMuro', ripetizioni: 10,
     passi: ['Schiena al muro, braccia a «W»: gomiti piegati, dorso delle mani verso il muro.', 'Fai salire le braccia fino a una «Y».', 'Scendi piano tirando giù le scapole.'], attenzione: 'Le costole restano basse: non inarcare la schiena. Se le mani non toccano il muro non forzare.' },
   { id: 'bastone-sopra', nome: 'Asciugamano sopra la testa', tipo: 'mobilita', livello: 1, zona: 'Spalle', principali: ['spalle', 'petto'], modello: 'bastoneSopra', ripetizioni: 10,
-    passi: ['In piedi, un asciugamano teso tra le mani, presa molto larga.', 'Porta le braccia tese davanti e poi sopra la testa.', 'Se arrivi comodo vai un po’ dietro, poi torna piano.'], attenzione: 'Più la presa è larga, più è facile: stringila di un dito alla volta nelle settimane. Non inarcare la schiena.' },
+    passi: ['In piedi, un asciugamano (o l’elastico lungo) teso tra le mani, presa molto larga.', 'Porta le braccia tese davanti e poi sopra la testa.', 'Se arrivi comodo vai un po’ dietro, poi torna piano.'], attenzione: 'Più la presa è larga, più è facile: stringila di un dito alla volta nelle settimane. Non inarcare la schiena.' },
   { id: 'scala-muro', nome: 'Le dita salgono sul muro', tipo: 'mobilita', livello: 1, zona: 'Spalle', principali: ['spalle', 'dorsali'], modello: 'scalaMuro', ripetizioni: 6, perLato: true,
     passi: ['Davanti al muro, una mano appoggiata.', 'Cammina con le dita verso l’alto, più su che puoi.', 'In cima respira 2 volte e scendi piano.'], attenzione: 'La spalla resta lontana dall’orecchio. Segna mentalmente dove arrivi: nelle settimane deve salire.' },
   { id: 'mento-dietro', nome: 'Mento indietro', tipo: 'mobilita', livello: 1, zona: 'Collo e postura', principali: ['schiena'], modello: 'mentoDietro', ripetizioni: 10,
@@ -143,6 +143,18 @@ const TUTTI: Movimento[] = [
     passi: ['Sdraiato, polpacci appoggiati su una sedia.', 'Inspira dal naso in 4 secondi gonfiando la pancia.', 'Espira dalla bocca in 6 secondi, lasciando scendere le costole.'], attenzione: 'Non è allungamento: serve a far capire al corpo che la giornata è finita.' },
   { id: 'gambe-muro', nome: 'Gambe al muro', tipo: 'statico', livello: 1, zona: 'Gambe e schiena', principali: ['femorali', 'polpacci'], modello: 'gambeMuro', secondi: 90,
     passi: ['Sdraiato, gambe su contro il muro.', 'Braccia lungo i fianchi, chiudi gli occhi.', 'Respira piano.'], attenzione: 'Se tira dietro le cosce allontana un po’ il sedere dal muro.' },
+
+  // rullo ed elastico: in palestra ci sono
+  { id: 'rullo-schiena', nome: 'Schiena alta sul rullo', tipo: 'mobilita', livello: 1, zona: 'Schiena alta', principali: ['schiena'], modello: 'rulloSchiena', ripetizioni: 8,
+    passi: ['Rullo di traverso sotto le scapole, sedere a terra, mani dietro la testa.', 'Lascia andare piano la schiena alta all’indietro, sopra il rullo.', 'Torna su e sposta il rullo di due dita ogni 2-3 volte.'], attenzione: 'Mai sotto la zona lombare né sotto il collo. Senza rullo: un asciugamano arrotolato.' },
+  { id: 'rullo-cosce', nome: 'Cosce sul rullo', tipo: 'palestra', livello: 1, zona: 'Quadricipiti', principali: ['quadricipiti'], modello: 'rulloCosce', secondi: 40, perLato: true,
+    passi: ['A pancia in giù sugli avambracci, il rullo sotto una coscia.', 'Scorri piano dall’anca fino a poco sopra il ginocchio.', 'Dove senti più duro fermati e respira 3 volte.'], attenzione: 'Non passare sul ginocchio. Deve essere sopportabile: se stringi i denti, metti meno peso.' },
+  { id: 'rullo-polpacci', nome: 'Polpacci sul rullo', tipo: 'palestra', livello: 1, zona: 'Polpacci', principali: ['polpacci'], modello: 'rulloPolpacci', secondi: 30, perLato: true,
+    passi: ['Seduto, mani dietro, il rullo sotto un polpaccio.', 'Scorri piano da sopra la caviglia a sotto il ginocchio.', 'Gira un po’ il piede in dentro e in fuori.'], attenzione: 'Non passare dietro al ginocchio. Per premere meno tieni il sedere a terra.' },
+  { id: 'elastico-dorsali', nome: 'Spalla aperta con l’elastico', tipo: 'palestra', livello: 1, zona: 'Dorsali e spalle', principali: ['dorsali', 'spalle'], modello: 'elasticoDorsali', secondi: 30, perLato: true,
+    passi: ['Elastico lungo agganciato in alto, infila una mano.', 'Fai due passi indietro e piegati avanti con il sedere indietro.', 'Lascia che l’elastico ti allunghi il braccio, respira.'], attenzione: 'Si sente sotto l’ascella, non in cima alla spalla: se pizzica, abbassa l’aggancio. Senza elastico: tieniti a un palo.' },
+  { id: 'passi-elastico', nome: 'Passi di lato con l’elastico', tipo: 'dinamico', livello: 1, zona: 'Fianchi e glutei', principali: ['glutei'], modello: 'passiElastico', ripetizioni: 10, perLato: true,
+    passi: ['Elastico corto appena sopra le ginocchia, gambe un po’ piegate.', 'Fai un passo di lato e richiama l’altro piede piano.', 'Tieni sempre l’elastico in tensione.'], attenzione: 'Le ginocchia guardano le punte dei piedi, non cedono in dentro.' },
 
   // ---------- forza leggera: ginocchia, anche, scapole ----------
   { id: 'sedia-muro', nome: 'Sedia al muro', tipo: 'forza', livello: 1, zona: 'Ginocchia', principali: ['quadricipiti'], modello: 'sediaMuro', secondi: 45,
@@ -237,23 +249,23 @@ export const SCHEDE: Record<Momento, Scheda> = {
   },
   primapesi: {
     nome: 'Prima dei pesi', tipo: 'dinamico', quando: 'Appena arrivi in palestra',
-    descrizione: 'Scapole, spalle, schiena e anche pronte per trazioni, dip e gambe.',
+    descrizione: 'Con rullo ed elastico: schiena alta, scapole, spalle e anche pronte per trazioni, dip e gambe.',
     perche: 'Le spalle lavorano bene se le scapole si muovono bene. Dopo fai comunque 1-2 serie leggere del primo esercizio.',
     giri: 2,
     movimenti: {
-      1: ['braccia', 'bastone-sopra', 'scivolamenti-muro', 'piegamenti-scapole', 'apertura-elastico', 'cerniera', 'squat-alto'],
-      2: ['braccia', 'bastone-sopra', 'piegamenti-scapole', 'apertura-elastico', 'sospensione-attiva', 'cerniera', 'squat-alto'],
-      3: ['bastone-sopra', 'piegamenti-scapole', 'apertura-elastico', 'sospensione-attiva', 'cerniera', 'squat-alto'],
+      1: ['rullo-schiena', 'bastone-sopra', 'piegamenti-scapole', 'apertura-elastico', 'passi-elastico', 'cerniera', 'squat-alto'],
+      2: ['rullo-schiena', 'bastone-sopra', 'apertura-elastico', 'sospensione-attiva', 'passi-elastico', 'squat-alto'],
+      3: ['rullo-schiena', 'bastone-sopra', 'apertura-elastico', 'sospensione-attiva', 'passi-elastico'],
     },
   },
   palestra: {
     nome: 'Dopo i pesi', tipo: 'palestra', quando: 'A fine allenamento',
-    descrizione: 'Petto, dorsali, spalle, e le gambe che hai usato.',
+    descrizione: 'Prima il rullo su cosce e polpacci, poi petto, dorsali, spalle e gambe.',
     perche: 'Petto e dorsali accorciati tirano le spalle in avanti: allungarli aiuta a stare dritto.',
     movimenti: {
-      1: ['appeso', 'petto-muro', 'cucciolo', 'spalla-incrociata', 'tricipite', 'dorsali-laterale', 'bicipiti-muro', 'quadricipite', 'femorali-supino', 'figura4'],
-      2: ['appeso', 'petto-muro', 'cucciolo', 'spalla-incrociata', 'tricipite', 'quadricipite', 'femorali-supino', 'figura4'],
-      3: ['appeso', 'petto-muro', 'cucciolo', 'spalla-incrociata', 'quadricipite', 'femorali-supino', 'figura4'],
+      1: ['rullo-cosce', 'rullo-polpacci', 'appeso', 'petto-muro', 'elastico-dorsali', 'spalla-incrociata', 'quadricipite', 'femorali-supino', 'figura4'],
+      2: ['rullo-cosce', 'rullo-polpacci', 'appeso', 'petto-muro', 'elastico-dorsali', 'quadricipite', 'femorali-supino', 'figura4'],
+      3: ['rullo-cosce', 'appeso', 'petto-muro', 'elastico-dorsali', 'quadricipite', 'femorali-supino', 'figura4'],
     },
   },
   ginocchia: {

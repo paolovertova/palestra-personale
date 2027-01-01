@@ -1,6 +1,6 @@
 import { ROSA } from '../../app/versione'
 import type { TipoCorsa } from '../../db/db'
-import { leggiMeta, scriviMeta } from '../../db/db'
+import { db, leggiMeta, scriviMeta } from '../../db/db'
 
 /** Un esercizio del piano: quante serie, quante ripetizioni (o secondi), quanto recupero. */
 export interface VocePiano {
@@ -193,16 +193,28 @@ export const PIANO_INIZIALE: Piano = ROSA ? PIANO_VUOTO : {
   ],
 }
 
+/** Arrivato il giorno della fase dopo, il piano passa a quella. */
+function passaFase(p: Piano): Piano {
+  if (!p.prossimo || p.prossimo.dal > giorno()) return p
+  const { prossimo, ...resto } = p
+  return { ...resto, giorni: prossimo.giorni, prima: { al: prossimo.dal, giorni: p.giorni } }
+}
+
 /** Il piano di adesso: se è arrivato il giorno della fase dopo, passa a quella (e la salva). */
 export async function leggiPiano(): Promise<Piano> {
   const p = await leggiMeta<Piano>('piano', PIANO_INIZIALE)
-  if (!p.prossimo || p.prossimo.dal > giorno()) return p
-  const { prossimo, ...resto } = p
-  const nuovo: Piano = { ...resto, giorni: prossimo.giorni, prima: { al: prossimo.dal, giorni: p.giorni } }
+  const nuovo = passaFase(p)
   // fuori dalla lettura in corso (le letture «dal vivo» non possono scrivere)
-  setTimeout(() => void salvaPiano(nuovo), 0)
+  if (nuovo !== p) setTimeout(() => void salvaFase().catch(() => undefined), 0)
   return nuovo
 }
+/** Rilegge il piano mentre lo salva: se nel frattempo è cambiato, il cambio non si perde. */
+const salvaFase = () =>
+  db.transaction('rw', db.meta, async () => {
+    const p = (await db.meta.get('piano'))?.valore as Piano | undefined
+    const nuovo = p && passaFase(p)
+    if (nuovo && nuovo !== p) await salvaPiano(nuovo)
+  })
 export const salvaPiano = (p: Piano) => scriviMeta('piano', p)
 
 /* ---------- date (sempre l'ora locale, mai UTC) ---------- */
