@@ -4,7 +4,7 @@ import { Check, ChevronRight, Dumbbell, Footprints, Moon, Sun, type LucideIcon }
 import { Link } from 'react-router'
 import type { GiornoPiano } from '../../lib/allenamento/piano'
 import { leggiMobilita } from '../../lib/coach/dati'
-import { curaDelGiorno, fattaNelGiorno, spuntaCura, type Quando } from '../../lib/mobilita/cura'
+import { curaDelGiorno, fattaNelGiorno, spuntaCura, vociContate, type Quando } from '../../lib/mobilita/cura'
 import { durataRoutine, routinePronte, SCHEDE, trovaMovimento } from '../../lib/mobilita/movimenti'
 import { useImpostazioni } from '../../store/impostazioni'
 import { Figura } from '../figure/Figura'
@@ -32,7 +32,7 @@ export function CuraDelCorpo({ data, g, oggi }: { data: string; g: GiornoPiano; 
       <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2 className="text-xl font-bold">Per il tuo corpo</h2>
         <span className="shrink-0 text-[14px] text-mut tabular-nums">
-          {quante} di {voci.length}
+          {quante} di {vociContate(voci, fatte).length}
         </span>
       </div>
       <ol className="relative grid gap-1">
@@ -60,7 +60,7 @@ export function CuraDelCorpo({ data, g, oggi }: { data: string; g: GiornoPiano; 
               <Link to={`/mobilita/${v.r.id}`} className="flex min-h-16 min-w-0 flex-1 items-center gap-2.5">
                 <span className="min-w-0 flex-1">
                   <span className="block text-[13px] text-mut">
-                    {nome} · {durataRoutine(v.r, trovaMovimento)} min
+                    {v.extra ? `${nome}, se hai voglia` : nome} · {durataRoutine(v.r, trovaMovimento)} min
                   </span>
                   <span className={clsx('block leading-tight font-semibold', v.fatta && 'text-mut')}>{SCHEDE[v.momento].nome}</span>
                 </span>

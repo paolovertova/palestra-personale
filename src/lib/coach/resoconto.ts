@@ -5,7 +5,7 @@ import { massimale, serieLavoro, volumeSeduta } from '../allenamento/calcoli'
 import { daGiorno, eMalato, giorno, giornoDelPiano, lunediDi, numero, piuGiorni } from '../allenamento/piano'
 import { formatoRitmo } from '../corsa/corsa'
 import { trovaEsercizio } from '../esercizi/catalogo'
-import { CURA_DAL, curaDelGiorno, fattaNelGiorno } from '../mobilita/cura'
+import { CURA_DAL, curaDelGiorno, fattaNelGiorno, vociContate } from '../mobilita/cura'
 import { eserciziFermi, fattoIl, type Dati, type Punto } from './analisi'
 
 export type Periodo = 'settimana' | 'mese'
@@ -84,7 +84,7 @@ function conti(d: Dati, date: string[]) {
   for (const x of sani) {
     if (x < CURA_DAL) continue
     const r = d.mobilita.filter((m) => m.data === x).map((m) => m.routine)
-    const voci = curaDelGiorno(giornoDelPiano(d.piano, x))
+    const voci = vociContate(curaDelGiorno(giornoDelPiano(d.piano, x)), r)
     const n = voci.filter((v) => fattaNelGiorno(r, v.momento)).length
     if (x === oggi && n < voci.length) curaPrevista += n
     else curaPrevista += voci.length

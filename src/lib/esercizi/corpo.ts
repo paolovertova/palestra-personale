@@ -102,6 +102,9 @@ export const SCENE: Record<string, Scena> = {
   /* mobilità */
   scivolamentiMuro: { fronte: true, A: { t: -90, b: [12, -84], b2: [168, -96], g: [84, 88], g2: [96, 92] }, B: { t: -90, b: [-58, -72], b2: [-122, -108], g: [84, 88], g2: [96, 92] } },
   mentoDietro: { muro: -1, A: { t: -90, testa: -52, b: [92, 86], g: [88, 91, 0] }, B: { t: -90, testa: -94, b: [92, 86], g: [88, 91, 0] } },
+  bastoneSopra: { fronte: true, elasticoMani: true, A: { t: -90, b: [62, 66], b2: [118, 114], g: [84, 88], g2: [96, 92] }, B: { t: -90, b: [-56, -60], b2: [-124, -120], g: [84, 88], g2: [96, 92] } },
+  scalaMuro: { muro: 1, A: { t: -90, b: [50, -75], b2: [92, 84], g: [88, 91, 0] }, B: { t: -90, b: [-62, -66], b2: [92, 84], g: [88, 91, 0] } },
+  gambaTesa: { tappeto: true, fermo: 'hp', A: { t: 180, testa: 186, b: [24, 4], g: [0, 0, -86], g2: [-50, 80, 0] }, B: { t: 180, testa: 186, b: [24, 4], g: [-40, -40, -126], g2: [-50, 80, 0] } },
   cerchioAnca: { fronte: true, fermo: 'a2', A: { t: -90, b: [48, 146], b2: [150, 120], g: [70, 96], g2: [92, 90] }, B: { t: -93, b: [48, 146], b2: [150, 120], g: [2, 96], g2: [92, 90] } },
   dondolio: { tappeto: true, fermo: 'w', A: { t: -5, testa: -12, b: [90, 90, 0], g: [88, 180, 180] }, B: { t: -2, testa: -6, b: [48, 44, 0], g: [44, 180, 180] } },
   estensioneToracica: { tappeto: true, fermo: 'hp', A: { t: 182, testa: 206, b: [-120, -30], g: [-50, 80, 0] }, B: { t: 176, c: 5, testa: 168, b: [196, 190], g: [-50, 80, 0] } },

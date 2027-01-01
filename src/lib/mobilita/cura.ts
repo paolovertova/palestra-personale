@@ -9,7 +9,11 @@ export type Quando = 'mattina' | 'prima' | 'dopo' | 'sera'
 export interface VoceCura {
   momento: Momento
   quando: Quando
+  /** In più, se c'è voglia: non conta tra quelle previste. */
+  extra?: boolean
 }
+/** Le voci che contano: le previste, e quelle in più solo se fatte. */
+export const vociContate = (voci: VoceCura[], fatte: string[]) => voci.filter((v) => !v.extra || fattaNelGiorno(fatte, v.momento))
 
 /**
  * Cosa fare oggi per il corpo, oltre all'allenamento. La mattina sempre; attorno a corse e pesi si prepara e si scioglie;
@@ -19,7 +23,7 @@ export function curaDelGiorno(g: GiornoPiano): VoceCura[] {
   const mattina: VoceCura = { momento: 'mobilita', quando: 'mattina' }
   if (g.tipo === 'corsa') {
     const breve = (g.corsa?.tipo ?? 'facile') === 'facile'
-    return [mattina, { momento: 'dinamico', quando: 'prima' }, { momento: 'statico', quando: 'dopo' }, ...(breve ? [{ momento: 'postura', quando: 'sera' } as VoceCura] : [])]
+    return [mattina, { momento: 'dinamico', quando: 'prima' }, { momento: 'statico', quando: 'dopo' }, ...(breve ? [{ momento: 'postura', quando: 'sera', extra: true } as VoceCura] : [])]
   }
   if (g.tipo === 'palestra') return [mattina, { momento: 'primapesi', quando: 'prima' }, { momento: 'palestra', quando: 'dopo' }]
   if (g.tipo === 'mobilita') return [mattina, { momento: 'sera', quando: 'sera' }]

@@ -31,8 +31,8 @@ describe('cura del corpo di ogni giorno', () => {
         if (['mobilita', 'dinamico', 'primapesi'].includes(r.momento!)) expect(x!.secondi && ['statico', 'palestra'].includes(x!.tipo), `${r.id}: ${id}`).toBeFalsy()
       }
       const min = durataRoutine(r, trovaMovimento)
-      expect(min, `${r.id} dura ${min}`).toBeGreaterThanOrEqual(3)
-      expect(min, `${r.id} dura ${min}`).toBeLessThanOrEqual(25)
+      expect(min, `${r.id} dura ${min}`).toBeGreaterThanOrEqual(10)
+      expect(min, `${r.id} dura ${min}`).toBeLessThanOrEqual(12)
     }
     expect(MOMENTI.map((x) => SCHEDE[x].nome).length).toBe(8)
     // ogni movimento della raccolta serve a qualcosa: nessun id ripetuto

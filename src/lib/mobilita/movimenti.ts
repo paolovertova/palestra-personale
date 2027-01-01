@@ -117,6 +117,10 @@ const TUTTI: Movimento[] = [
   // ---------- mobilità: sempre in movimento ----------
   { id: 'scivolamenti-muro', nome: 'Scivolamenti al muro', tipo: 'mobilita', livello: 1, zona: 'Spalle e scapole', principali: ['spalle', 'schiena'], modello: 'scivolamentiMuro', ripetizioni: 10,
     passi: ['Schiena al muro, braccia a «W»: gomiti piegati, dorso delle mani verso il muro.', 'Fai salire le braccia fino a una «Y».', 'Scendi piano tirando giù le scapole.'], attenzione: 'Le costole restano basse: non inarcare la schiena. Se le mani non toccano il muro non forzare.' },
+  { id: 'bastone-sopra', nome: 'Asciugamano sopra la testa', tipo: 'mobilita', livello: 1, zona: 'Spalle', principali: ['spalle', 'petto'], modello: 'bastoneSopra', ripetizioni: 10,
+    passi: ['In piedi, un asciugamano teso tra le mani, presa molto larga.', 'Porta le braccia tese davanti e poi sopra la testa.', 'Se arrivi comodo vai un po’ dietro, poi torna piano.'], attenzione: 'Più la presa è larga, più è facile: stringila di un dito alla volta nelle settimane. Non inarcare la schiena.' },
+  { id: 'scala-muro', nome: 'Le dita salgono sul muro', tipo: 'mobilita', livello: 1, zona: 'Spalle', principali: ['spalle', 'dorsali'], modello: 'scalaMuro', ripetizioni: 6, perLato: true,
+    passi: ['Davanti al muro, una mano appoggiata.', 'Cammina con le dita verso l’alto, più su che puoi.', 'In cima respira 2 volte e scendi piano.'], attenzione: 'La spalla resta lontana dall’orecchio. Segna mentalmente dove arrivi: nelle settimane deve salire.' },
   { id: 'mento-dietro', nome: 'Mento indietro', tipo: 'mobilita', livello: 1, zona: 'Collo e postura', principali: ['schiena'], modello: 'mentoDietro', ripetizioni: 10,
     passi: ['In piedi con la schiena al muro, sguardo dritto.', 'Porta indietro il mento, come per fare il doppio mento.', 'Tieni 3 secondi e rilascia.'], attenzione: 'La testa scivola indietro, non si piega in alto o in basso. Il muro serve da guida.' },
   { id: 'torsione-quadrupedia', nome: 'Torsione a quattro zampe', tipo: 'mobilita', livello: 1, zona: 'Schiena alta', principali: ['schiena'], modello: 'torsioneQuadrupedia', ripetizioni: 8, perLato: true,
@@ -141,8 +145,10 @@ const TUTTI: Movimento[] = [
     passi: ['Sdraiato, gambe su contro il muro.', 'Braccia lungo i fianchi, chiudi gli occhi.', 'Respira piano.'], attenzione: 'Se tira dietro le cosce allontana un po’ il sedere dal muro.' },
 
   // ---------- forza leggera: ginocchia, anche, scapole ----------
-  { id: 'sedia-muro', nome: 'Sedia al muro', tipo: 'forza', livello: 1, zona: 'Ginocchia', principali: ['quadricipiti'], modello: 'sediaMuro', secondi: 30,
+  { id: 'sedia-muro', nome: 'Sedia al muro', tipo: 'forza', livello: 1, zona: 'Ginocchia', principali: ['quadricipiti'], modello: 'sediaMuro', secondi: 45,
     passi: ['Schiena al muro, piedi avanti.', 'Scendi come se ti sedessi su una sedia e resta lì.', 'Peso su tutto il piede.'], attenzione: 'Più stai alto, meno carichi il ginocchio. Parti alto e scendi nelle settimane.' },
+  { id: 'gamba-tesa', nome: 'Alzate della gamba tesa', tipo: 'forza', livello: 1, zona: 'Ginocchia', principali: ['quadricipiti'], modello: 'gambaTesa', ripetizioni: 10, perLato: true,
+    passi: ['Sdraiato, una gamba piegata e l’altra tesa.', 'Stringi forte la coscia della gamba tesa e alzala fino all’altro ginocchio.', 'Tieni 2 secondi e scendi piano.'], attenzione: 'Rinforza la coscia senza piegare il ginocchio: è la scelta giusta anche nei giorni in cui lo senti.' },
   { id: 'gradino', nome: 'Discesa lenta dal gradino', tipo: 'forza', livello: 2, zona: 'Ginocchia e anche', principali: ['quadricipiti', 'glutei'], modello: 'gradino', ripetizioni: 8, perLato: true,
     passi: ['Su un gradino basso con una gamba sola, l’altra davanti nel vuoto.', 'Scendi in 3 secondi finché il tallone sfiora terra.', 'Risali spingendo con la gamba sul gradino.'], attenzione: 'Il ginocchio guarda la punta del piede e non cade in dentro. Se fa male scegli un gradino più basso.' },
   { id: 'alzate-fianco', nome: 'Alzate della gamba sul fianco', tipo: 'forza', livello: 1, zona: 'Fianco e gluteo', principali: ['glutei'], modello: 'alzateFianco', ripetizioni: 12, perLato: true,
@@ -200,22 +206,23 @@ interface Scheda {
 export const SCHEDE: Record<Momento, Scheda> = {
   mobilita: {
     nome: 'Risveglio', tipo: 'mobilita', quando: 'Ogni mattina',
-    descrizione: 'Collo, schiena alta, spalle, anche e caviglie. Sempre in movimento, niente posizioni tenute.',
+    descrizione: 'Schiena alta e spalle prima di tutto, poi anche, caviglie e collo. Sempre in movimento, niente posizioni tenute.',
     perche: 'Appena alzato sei rigido: muoversi piano scioglie senza tirare. Poco ma ogni giorno vale più di tanto una volta.',
     movimenti: {
-      1: ['gatto-mucca', 'torsione-quadrupedia', 'dondolio', 'caviglia-muro', 'cerchio-anca', 'scivolamenti-muro', 'mento-dietro'],
-      2: ['gatto-mucca', 'torsione-quadrupedia', 'squat-profondo', 'caviglia-muro', 'cerchio-anca', 'scivolamenti-muro', 'mento-dietro'],
-      3: ['gatto-mucca', 'grande-allungamento', 'squat-profondo', 'caviglia-muro', 'cerchio-anca', 'scivolamenti-muro', 'mento-dietro'],
+      1: ['braccia', 'gatto-mucca', 'torsione-quadrupedia', 'dondolio', 'estensione-toracica', 'scivolamenti-muro', 'bastone-sopra', 'scala-muro', 'caviglia-muro', 'cerchio-anca', 'mento-dietro'],
+      2: ['gatto-mucca', 'torsione-quadrupedia', 'estensione-toracica', 'scivolamenti-muro', 'bastone-sopra', 'scala-muro', 'caviglia-muro', 'cerchio-anca'],
+      3: ['gatto-mucca', 'torsione-quadrupedia', 'scivolamenti-muro', 'bastone-sopra', 'scala-muro', 'caviglia-muro', 'cerchio-anca'],
     },
   },
   dinamico: {
     nome: 'Prima della corsa', tipo: 'dinamico', quando: 'Subito prima di correre',
     descrizione: 'Caviglie, anche e gambe in movimento. Poi parti camminando 5 minuti.',
     perche: 'Gli allungamenti tenuti prima di correre non riducono gli infortuni: meglio preparare il corpo ai gesti della corsa.',
+    giri: 2,
     movimenti: {
-      1: ['punte-piedi', 'slanci', 'slanci-laterali', 'affondo-dietro', 'marcia'],
-      2: ['punte-piedi', 'slanci', 'slanci-laterali', 'affondo-dietro', 'marcia', 'calciata'],
-      3: ['punte-piedi', 'slanci', 'slanci-laterali', 'affondo-dietro', 'marcia', 'skip'],
+      1: ['punte-piedi', 'cerchi-anche', 'slanci', 'slanci-laterali', 'affondo-dietro', 'marcia', 'calciata'],
+      2: ['punte-piedi', 'slanci', 'slanci-laterali', 'affondo-dietro', 'marcia'],
+      3: ['punte-piedi', 'slanci', 'slanci-laterali', 'marcia', 'skip'],
     },
   },
   statico: {
@@ -223,19 +230,20 @@ export const SCHEDE: Record<Momento, Scheda> = {
     descrizione: 'Polpacci, davanti e dietro delle cosce, anche e glutei.',
     perche: 'Serve a restare elastico, non a togliere i dolori del giorno dopo. Due minuti di camminata prima di fermarti.',
     movimenti: {
-      1: ['polpaccio-muro', 'soleo-muro', 'quadricipite', 'flessori', 'femorali-supino'],
-      2: ['polpaccio-muro', 'soleo-muro', 'quadricipite', 'flessori', 'femorali-supino', 'figura4'],
-      3: ['polpaccio-muro', 'soleo-muro', 'quadricipite', 'flessori', 'femorali-supino', 'figura4', 'farfalla'],
+      1: ['polpaccio-muro', 'soleo-muro', 'quadricipite', 'flessori', 'femorali-supino', 'figura4', 'farfalla', 'cane-giu', 'gambe-muro'],
+      2: ['polpaccio-muro', 'soleo-muro', 'quadricipite', 'flessori', 'femorali-supino', 'figura4', 'farfalla'],
+      3: ['polpaccio-muro', 'soleo-muro', 'quadricipite', 'flessori', 'femorali-supino', 'gambe-muro'],
     },
   },
   primapesi: {
     nome: 'Prima dei pesi', tipo: 'dinamico', quando: 'Appena arrivi in palestra',
     descrizione: 'Scapole, spalle, schiena e anche pronte per trazioni, dip e gambe.',
     perche: 'Le spalle lavorano bene se le scapole si muovono bene. Dopo fai comunque 1-2 serie leggere del primo esercizio.',
+    giri: 2,
     movimenti: {
-      1: ['braccia', 'piegamenti-scapole', 'apertura-elastico', 'cerniera', 'squat-alto'],
-      2: ['braccia', 'piegamenti-scapole', 'apertura-elastico', 'sospensione-attiva', 'cerniera', 'squat-alto'],
-      3: ['braccia', 'piegamenti-scapole', 'apertura-elastico', 'sospensione-attiva', 'cerniera', 'squat-alto', 'affondo-dietro'],
+      1: ['braccia', 'bastone-sopra', 'scivolamenti-muro', 'piegamenti-scapole', 'apertura-elastico', 'cerniera', 'squat-alto'],
+      2: ['braccia', 'bastone-sopra', 'piegamenti-scapole', 'apertura-elastico', 'sospensione-attiva', 'cerniera', 'squat-alto'],
+      3: ['bastone-sopra', 'piegamenti-scapole', 'apertura-elastico', 'sospensione-attiva', 'cerniera', 'squat-alto'],
     },
   },
   palestra: {
@@ -243,9 +251,9 @@ export const SCHEDE: Record<Momento, Scheda> = {
     descrizione: 'Petto, dorsali, spalle, e le gambe che hai usato.',
     perche: 'Petto e dorsali accorciati tirano le spalle in avanti: allungarli aiuta a stare dritto.',
     movimenti: {
-      1: ['appeso', 'petto-muro', 'cucciolo', 'quadricipite', 'figura4'],
-      2: ['appeso', 'petto-muro', 'cucciolo', 'spalla-incrociata', 'quadricipite', 'figura4'],
-      3: ['appeso', 'petto-muro', 'cucciolo', 'spalla-incrociata', 'tricipite', 'quadricipite', 'figura4', 'femorali-supino'],
+      1: ['appeso', 'petto-muro', 'cucciolo', 'spalla-incrociata', 'tricipite', 'dorsali-laterale', 'bicipiti-muro', 'quadricipite', 'femorali-supino', 'figura4'],
+      2: ['appeso', 'petto-muro', 'cucciolo', 'spalla-incrociata', 'tricipite', 'quadricipite', 'femorali-supino', 'figura4'],
+      3: ['appeso', 'petto-muro', 'cucciolo', 'spalla-incrociata', 'quadricipite', 'femorali-supino', 'figura4'],
     },
   },
   ginocchia: {
@@ -254,30 +262,30 @@ export const SCHEDE: Record<Momento, Scheda> = {
     perche: 'Per il ginocchio di chi corre la strada con più prove è rinforzare anche e cosce insieme. Le gambe in palestra sono la terza volta della settimana.',
     giri: 2,
     movimenti: {
-      1: ['sedia-muro', 'ponte', 'alzate-fianco', 'polpacci-piegati', 'punte-su'],
-      2: ['sedia-muro', 'gradino', 'ponte', 'alzate-fianco', 'polpacci-piegati'],
-      3: ['sedia-muro', 'gradino', 'ponte-una-gamba', 'plank-fianco', 'polpacci-piegati'],
+      1: ['sedia-muro', 'gamba-tesa', 'alzate-fianco', 'polpacci-piegati'],
+      2: ['sedia-muro', 'gradino', 'ponte', 'alzate-fianco'],
+      3: ['sedia-muro', 'gradino', 'ponte-una-gamba', 'plank-fianco'],
     },
   },
   postura: {
-    nome: 'Spalle e postura', tipo: 'forza', quando: 'La sera delle corse brevi',
+    nome: 'Spalle e postura', tipo: 'forza', quando: 'La sera delle corse brevi, se hai voglia',
     descrizione: 'Scapole, cuffia dei rotatori, schiena alta e addome profondo.',
     perche: 'La postura cambia coi muscoli che ti tengono su, non pensandoci. Bilancia tutte le spinte che fai in palestra.',
     giri: 2,
     movimenti: {
-      1: ['braccio-y', 'apertura-elastico', 'cagnolino', 'insetto-morto'],
-      2: ['braccio-y', 'apertura-elastico', 'cagnolino', 'insetto-morto', 'piegamenti-scapole'],
-      3: ['braccio-y', 'apertura-elastico', 'cagnolino', 'insetto-morto', 'piegamenti-scapole', 'plank-fianco'],
+      1: ['braccio-y', 'apertura-elastico', 'cagnolino', 'insetto-morto', 'scivolamenti-muro'],
+      2: ['braccio-y', 'apertura-elastico', 'cagnolino', 'insetto-morto'],
+      3: ['braccio-y', 'apertura-elastico', 'cagnolino', 'plank-fianco'],
     },
   },
   sera: {
     nome: 'Sera tranquilla', tipo: 'statico', quando: 'Prima di dormire',
-    descrizione: 'Schiena alta, anche e respiro lento, sul tappeto vicino al letto.',
+    descrizione: 'Schiena alta, spalle, anche e respiro lento, sul tappeto vicino al letto.',
     perche: 'Allunghi senza fretta e con l’espirazione lunga ti rilassi prima di dormire.',
     movimenti: {
-      1: ['toraciche', 'estensione-toracica', 'flessori', 'bambino', 'respiro'],
-      2: ['toraciche', 'estensione-toracica', 'flessori', 'figura4', 'bambino', 'respiro'],
-      3: ['toraciche', 'estensione-toracica', 'flessori', 'piccione', 'gambe-muro', 'respiro'],
+      1: ['toraciche', 'estensione-toracica', 'scala-muro', 'cucciolo', 'petto-muro', 'flessori', 'figura4', 'gambe-muro', 'respiro'],
+      2: ['toraciche', 'estensione-toracica', 'cucciolo', 'flessori', 'figura4', 'gambe-muro', 'respiro'],
+      3: ['toraciche', 'estensione-toracica', 'cucciolo', 'flessori', 'piccione', 'gambe-muro', 'respiro'],
     },
   },
 }
@@ -312,7 +320,8 @@ export function durataRoutine(r: Routine, trova: (id: string) => Movimento | und
     const m = trova(id)
     if (!m) continue
     const d = dose(m, r.livello)
-    const una = d.secondi ?? (d.ripetizioni ?? 10) * 3
+    // i gesti di riscaldamento sono svelti, quelli di mobilità e forza lenti e con una pausa
+    const una = d.secondi ?? (d.ripetizioni ?? 10) * (m.tipo === 'dinamico' ? 2.5 : 4)
     sec += una * (m.perLato ? 2 : 1) + 10
   }
   return Math.max(1, Math.round((sec * (r.giri ?? 1)) / 60))
