@@ -71,7 +71,7 @@ export function LaGiornata({ d, onAllenamento }: { d: Dati; onAllenamento: () =>
           <Oggetto nome="cuore" className="w-11" />
         </Tondo>
       </div>
-      {!ROSA && <DalGarmin data={oggi} />}
+      {!ROSA && <DalGarmin data={oggi} malato={malato} />}
       <h3 className="mt-5 mb-2.5 flex items-center gap-1.5 text-[15px] font-semibold">
         <StellaOro className="size-5" /> Stelle bonus
       </h3>

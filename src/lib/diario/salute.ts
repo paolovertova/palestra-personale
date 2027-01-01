@@ -5,7 +5,7 @@ import { daGiorno, giorno, piuGiorni } from '../allenamento/piano'
  * Passi e sonno presi dall'app Salute dell'iPhone (dove li scrive il Garmin). Un'app web non può leggere Salute:
  * un Comando Rapido copia «passi: 549» e poi le fasi del sonno, prima tutti i nomi (In Bed, Core, Deep…) e poi tutte le durate,
  * e qui si legge dagli appunti. Va bene anche «sonno: 8:32».
- * Meta "salute:AAAA-MM-GG". I passi si vedono e basta: non pesano su nessun obiettivo.
+ * Meta "salute:AAAA-MM-GG". I passi hanno la loro barra, ma non pesano sulla giornata perfetta (arrivano solo quando si prendono dal Garmin).
  */
 export interface Salute {
   passi?: number
@@ -14,6 +14,10 @@ export interface Salute {
   punteggio?: number
   hrv?: number
 }
+
+/** I passi da fare ogni giorno. */
+export const PASSI_AL_GIORNO = 7000
+export const scriviPassi = (n: number) => n.toLocaleString('it-IT', { useGrouping: 'always' })
 
 export const leggiSalute = (data: string) => leggiMeta<Salute | null>(`salute:${data}`, null)
 
