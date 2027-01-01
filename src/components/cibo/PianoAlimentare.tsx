@@ -2,7 +2,7 @@ import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowLeftRight, ChevronLeft, ChevronRight, FileUp, Sparkles, Trash2, Undo2 } from 'lucide-react'
 import { useState } from 'react'
-import { daGiorno, dataLunga, giorno, NOMI_GIORNI, piuGiorni } from '../../lib/allenamento/piano'
+import { daGiorno, dataLunga, giorno, giornoDelPiano, leggiPiano, NOMI_GIORNI, NOMI_TIPO_GIORNO, pianoDel, piuGiorni } from '../../lib/allenamento/piano'
 import { chiediGemini, ErroreGemini } from '../../lib/assistente/gemini'
 import { annullaCibo, nomeData, salvaConAnnulla, siPuoAnnullare } from '../../lib/diario/annullaCibo'
 import { PASTI, type IdPasto, type Pasti } from '../../lib/diario/diario'
@@ -47,11 +47,16 @@ function Settimana({ piano, onRifai }: { piano: PianoCibo; onRifai: () => void }
   const [scelto, setScelto] = useState(oggi)
   const [scambia, setScambia] = useState(false)
   const fatti = useLiveQuery(tuttiIFatti, [])
+  const allenamenti = useLiveQuery(leggiPiano, [])
   const lunedi = lunediDi(scelto)
   const giorni = Array.from({ length: 7 }, (_, i) => giorno(piuGiorni(daGiorno(lunedi), i)))
   const sposta = (n: number) => setScelto(giorno(piuGiorni(daGiorno(scelto), 7 * n)))
   const p = pastiDelPiano(piano, scelto)
   const festa = festaDi(scelto)
+  // cosa si fa davvero quel giorno: se l'allenamento è stato spostato, l'etichetta del piano alimentare non vale più
+  const scritta = etichettaDi(piano, scelto)
+  const vera = allenamenti && NOMI_TIPO_GIORNO[giornoDelPiano(pianoDel(allenamenti, scelto), scelto).tipo].toLowerCase()
+  const etichetta = scritta && vera && !scritta.startsWith(vera) ? vera : scritta
   const freccia = 'grid size-11 shrink-0 place-items-center rounded-full text-ink transition-transform active:scale-90'
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
@@ -78,7 +83,7 @@ function Settimana({ piano, onRifai }: { piano: PianoCibo; onRifai: () => void }
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-2xl font-extrabold first-letter:uppercase">{scelto === oggi ? 'Oggi' : nomeData(scelto)}</h2>
-            <p className="text-[14px] text-mut">{(!vuoto(p) && etichettaDi(piano, scelto)) || dataLunga(scelto)}</p>
+            <p className="text-[14px] text-mut">{(!vuoto(p) && etichetta) || dataLunga(scelto)}</p>
           </div>
           {p && (
             <Bottone piccolo variante="trasparente" onClick={() => setScambia(true)}>

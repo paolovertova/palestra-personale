@@ -13,7 +13,12 @@ export interface VocePiano {
   superserie?: string
   /** Peso di partenza scelto da te (es. dal piano importato): vale finché non hai uno storico. */
   kg?: number
+  /** Le serie sono già quelle giuste: una giornata leggera abbassa solo il peso. */
+  fisse?: boolean
 }
+
+/** Quante serie fare: una in meno nelle giornate leggere. */
+export const serieDi = (v: VocePiano, leggera: unknown) => Math.max(1, v.serie - (leggera && !v.fisse ? 1 : 0))
 
 export type TipoGiorno = 'palestra' | 'corsa' | 'mobilita' | 'riposo'
 

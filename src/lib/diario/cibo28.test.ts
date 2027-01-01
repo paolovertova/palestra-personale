@@ -1,6 +1,6 @@
 import { piadina26 } from './cibo28'
 import { describe, expect, it } from 'vitest'
-import { conCibo28 } from './cibo28'
+import { conCibo28, conPastiRiletti } from './cibo28'
 import { cambiaPasto, etichettaDi, pastiDelPiano } from './pianoCibo'
 import { PIANO_CIBO_PAOLO } from './pianoCiboPaolo'
 
@@ -44,4 +44,21 @@ describe('sabato 26 dicembre', () => {
     expect(pastiDelPiano(p, '2027-01-02')?.pranzo?.[0]).toMatch(/^Pasta/)
     expect(piadina26(p)).toBe(p)
   })
+})
+
+it('i pasti riletti valgono questa settimana e le prossime, lunedì e martedì restano', () => {
+  const q = conPastiRiletti(p)
+  const di = (d: string) => pastiDelPiano(q, d)!
+  expect(di('2026-12-28')).toEqual(del('2026-12-28'))
+  expect(di('2026-12-29')).toEqual(del('2026-12-29'))
+  for (const [a, b] of [['2026-12-30', '2027-01-06'], ['2026-12-31', '2027-01-07'], ['2027-01-02', '2027-01-09'], ['2027-01-03', '2027-01-10']]) expect(di(b)).toEqual(di(a))
+  expect([di('2026-12-30').pranzo![0], di('2026-12-31').cena![0]].every((x) => /impanata/.test(x))).toBe(true)
+  expect(di('2027-01-08').pranzo![0]).toMatch(/gamberetti.*panna/)
+  expect(di('2027-01-09').pranzo![0]).toMatch(/^Piadina con pollo/)
+  expect(di('2027-01-09').cena![0]).toMatch(/libero/)
+  expect(di('2027-01-10').cena![0]).toMatch(/^Hamburger di scottona/)
+  expect(JSON.stringify([q.giorni, q.idee])).not.toMatch(/frittata|Pasta[^"]*(tonno|pollo)/i)
+  // le proteine a merenda solo venerdì 1
+  expect(di('2027-01-01').merenda![0]).toMatch(/proteine.*mandarino/)
+  expect(di('2027-01-08').merenda).toEqual(del('2027-01-08').merenda)
 })

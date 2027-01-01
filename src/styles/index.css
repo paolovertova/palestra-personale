@@ -517,3 +517,8 @@ h3 {
 /* I cuori delle coccole al drago */
 @keyframes cuore { 0% { transform: translateY(0) scale(0.4); opacity: 0; } 20% { opacity: 1; transform: translateY(-18px) scale(1.1); } 100% { transform: translateY(-150px) scale(0.8) rotate(12deg); opacity: 0; } }
 .cuore { animation: cuore 1.2s ease-out both; }
+
+/* l'onda dell'acqua bevuta: scorre di metà, che è uguale all'altra metà */
+.onda-acqua { animation: onda-acqua 5s linear infinite; }
+@keyframes onda-acqua { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .onda-acqua { animation: none; } }

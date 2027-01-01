@@ -9,7 +9,7 @@ import { GIORNI_PAOLO, togliCorsaDoppia } from './pianoPaolo'
 import { applicaSostituzioni } from './sostituzioni'
 
 const tipi = (p: Piano) => ['21', '22', '23', '24', '25', '26', '27', '28', '29', '30', '31'].map((d) => giornoDelPiano(pianoDel(p, `2026-12-${d}`), `2026-12-${d}`).tipo)
-const GIUSTI = ['palestra', 'riposo', 'corsa', 'riposo', 'riposo', 'corsa', 'palestra', 'corsa', 'riposo', 'riposo', 'palestra']
+const GIUSTI = ['palestra', 'riposo', 'corsa', 'riposo', 'riposo', 'corsa', 'palestra', 'corsa', 'riposo', 'riposo', 'riposo']
 const vuota = async () => {
   for (const t of db.tables) await t.clear()
 }
@@ -26,12 +26,15 @@ describe('app vuota (appena rimessa nella Home)', () => {
     const p = await leggiPiano()
     expect(tipi(p)).toEqual(GIUSTI)
     expect(giornoDelPiano(p, '2026-12-25').nome).toBe('Pausa festività')
-    // domenica 27 zavorrati, giovedì 31 corpo libero con leg press, goblet squat e affondi
+    // domenica 27 zavorrati, martedì 5 corpo libero con leg press, goblet squat e affondi
     expect(giornoDelPiano(p, '2026-12-27').esercizi[0].esercizio).toBe('trazioni-zavorrate')
-    expect(giornoDelPiano(pianoDel(p, '2026-12-31'), '2026-12-31').esercizi.map((x) => x.esercizio)).toEqual(['trazioni', 'dip', 'leg', 'panca-manubri', 'goblet-squat', 'affondi', 'alzate-cavo', 'curl-martello'])
-    expect(JSON.stringify(p)).not.toContain('"lat"')
-    // la settimana dal 28 è quella normale, con tre corse tranquille e niente di alleggerito
-    expect(['2026-12-28', '2027-01-01', '2027-01-07', '2027-01-09'].map((x) => giornoDelPiano(pianoDel(p, x), x).corsa?.km)).toEqual([2, 2, 3.25, 3.75])
+    expect(giornoDelPiano(pianoDel(p, '2027-01-05'), '2027-01-05').esercizi.map((x) => x.esercizio)).toEqual(['trazioni', 'dip', 'leg', 'panca-manubri', 'goblet-squat', 'affondi', 'alzate-cavo', 'curl-martello'])
+    // la lat machine solo sabato 2, che è l'unico giorno alleggerito
+    expect(JSON.stringify(p.prossimo)).not.toContain('"lat"')
+    expect(giornoDelPiano(pianoDel(p, '2027-01-02'), '2027-01-02').esercizi[0].esercizio).toBe('lat')
+    expect([await leggiRientriSaltati()].map((s) => ['2027-01-02', '2027-01-04', '2027-01-05'].map((x) => inRientro(x, p, [], s)))[0]).toEqual([true, false, false])
+    // dal 4 gennaio la settimana normale, con tre corse tranquille
+    expect(['2026-12-28', '2027-01-04', '2027-01-07', '2027-01-09'].map((x) => giornoDelPiano(pianoDel(p, x), x).corsa?.km)).toEqual([2, 2, 3.25, 3.75])
     expect(inRientro('2026-12-29', { ...p, malato: ['2026-12-26', '2026-12-27'] }, [], await leggiRientriSaltati())).toBe(false)
   })
 

@@ -10,6 +10,9 @@ import { daGiorno, giorno, piuGiorni } from '../allenamento/piano'
 export interface Salute {
   passi?: number
   sonnoOre?: number
+  /** Le ore le hai scritte tu: il Garmin non le cambia più, ma le sue restano qui. */
+  sonnoMio?: boolean
+  sonnoGarmin?: number
   /** Punteggio del sonno (0-100) e HRV (ms): Garmin non li manda a Salute, si scrivono a mano. */
   punteggio?: number
   hrv?: number
@@ -86,8 +89,22 @@ export function leggiCampo(t: string, max: number): number | undefined {
   const n = Math.round(numero(t.trim()))
   return t.trim() && n >= 1 && n <= max ? n : undefined
 }
-/** Punteggio del sonno e HRV; undefined toglie quello che c'era. */
-export const salvaAMano = async (data: string, x: { punteggio?: number; hrv?: number }) => scriviMeta(`salute:${data}`, { ...(await leggiSalute(data)), ...x })
+/** Ore e minuti di sonno scritti a mano, in ore. Vuoti o impossibili = niente. */
+export function leggiOre(ore: string, minuti: string): number | undefined {
+  const tot = Math.round(numero(ore.trim() || '0') * 60 + numero(minuti.trim() || '0'))
+  return tot > 0 && tot <= 18 * 60 ? Math.round((tot / 60) * 100) / 100 : undefined
+}
+/** Quello che scrivi tu vince sul Garmin. Le ore vuote rimettono quelle del Garmin; punteggio e HRV vuoti si tolgono. */
+export async function salvaAMano(data: string, { sonnoOre, ...x }: { sonnoOre?: number; punteggio?: number; hrv?: number }) {
+  const s = (await leggiSalute(data)) ?? {}
+  const garmin = s.sonnoMio ? s.sonnoGarmin : s.sonnoOre
+  const uguale = (o?: number) => o !== undefined && sonnoOre !== undefined && Math.round(o * 60) === Math.round(sonnoOre * 60)
+  const mio = sonnoOre !== undefined && !uguale(garmin)
+  const ore = mio ? sonnoOre : garmin
+  await scriviMeta(`salute:${data}`, { ...s, ...x, sonnoOre: ore, sonnoGarmin: garmin, sonnoMio: mio })
+  const b = await db.benessere.get(data)
+  if (b && ore !== undefined) await db.benessere.put({ ...b, sonnoOre: oreTonde(ore) })
+}
 
 /** Legge il testo del Comando Rapido. Null se non è il suo, o se non c'è né un numero di passi né il sonno. */
 export function leggiAppunti(tutto: string, oggi: string): (Pick<Salute, 'passi' | 'sonnoOre'> & { data: string }) | null {
@@ -118,10 +135,12 @@ export const scriviOre = (ore: number) => {
  * Un sonno identico a quello di ieri è ancora la notte vecchia (il Garmin non ha sincronizzato): non si prende e si torna false.
  */
 export async function salvaSalute({ data, sonnoOre, ...s }: Salute & { data: string }): Promise<boolean> {
-  const vecchio = sonnoOre !== undefined && (await leggiSalute(giorno(piuGiorni(daGiorno(data), -1))))?.sonnoOre === sonnoOre
+  const ieri = await leggiSalute(giorno(piuGiorni(daGiorno(data), -1)))
+  const vecchio = sonnoOre !== undefined && (ieri?.sonnoGarmin ?? ieri?.sonnoOre) === sonnoOre
   const nuovo = vecchio ? undefined : sonnoOre
-  await scriviMeta(`salute:${data}`, { ...(await leggiSalute(data)), ...s, ...(nuovo === undefined ? {} : { sonnoOre: nuovo }) })
+  const prima = await leggiSalute(data)
+  await scriviMeta(`salute:${data}`, { ...prima, ...s, ...(nuovo === undefined ? {} : { sonnoGarmin: nuovo, ...(prima?.sonnoMio ? {} : { sonnoOre: nuovo }) }) })
   const b = await db.benessere.get(data)
-  if (b && nuovo) await db.benessere.put({ ...b, sonnoOre: oreTonde(nuovo) })
+  if (b && nuovo && !prima?.sonnoMio) await db.benessere.put({ ...b, sonnoOre: oreTonde(nuovo) })
   return !vecchio
 }

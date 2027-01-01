@@ -113,3 +113,15 @@ export function conTreCorseLente(p: Piano): Piano {
  * venerdì la corsa facile da 2 km, sabato la palestra del venerdì, domenica riposo. Dal 4 gennaio la settimana tipo.
  */
 export const conSettimana29 = (p: Piano): Piano => conCambio(p, { '2026-12-29': FERMO, '2026-12-30': FERMO, '2026-12-31': 1, '2027-01-01': 0, '2027-01-02': 4, '2027-01-03': FERMO })
+
+/** La palestra di sabato 2 gennaio, più leggera: lat machine al posto delle trazioni, dip senza zavorra, pesi abbassati dall'app. */
+const SABATO_2: GiornoPiano = {
+  tipo: 'palestra',
+  nome: 'Palestra leggera',
+  esercizi: [v('lat', 4, 10), v('dip', 3, 8, 150), v('rem', 3, 10), v('leg-curl', 3, 12), v('croci', 3, 12), v('curl', 3, 10), v('push', 3, 12), v('plank-laterale', 2, 30)].map((x) => ({ ...x, fisse: true })),
+}
+/** Giovedì 31 e venerdì 1 riposo, sabato 2 palestra leggera, domenica 3 riposo. Da lunedì 4 la settimana tipo. */
+export function conSabatoLeggero(p: Piano): Piano {
+  const dopo = conCambio(p, { '2026-12-31': FERMO, '2027-01-01': FERMO, '2027-01-02': null, '2027-01-03': FERMO })
+  return { ...dopo, leggere: [...(p.leggere ?? []).filter((x) => x !== DAL_28), DAL_28], speciali: { ...dopo.speciali, '2027-01-02': SABATO_2 } }
+}

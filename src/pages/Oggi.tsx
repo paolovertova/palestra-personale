@@ -50,6 +50,7 @@ import {
   type GiornoPiano,
   type Piano,
   type VocePiano,
+  serieDi as serieNelGiorno,
 } from '../lib/allenamento/piano'
 import { fattoIl, serieDiGiorni } from '../lib/coach/analisi'
 import { caricaDati, leggiMobilita } from '../lib/coach/dati'
@@ -535,9 +536,9 @@ function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
   const livello = useImpostazioni((s) => s.livelloMobilita)
   if (!info) return null
   const stretching = routinePronte().find((r) => r.id === `palestra-${livello}`)!
-  const totali = g.esercizi.reduce((t, v) => t + Math.max(1, v.serie - (info.leggera ? 1 : 0)), 0)
+  const serieDi = (v: VocePiano) => serieNelGiorno(v, info.leggera)
+  const totali = g.esercizi.reduce((t, v) => t + serieDi(v), 0)
   const fatte = info.sedute.reduce((t, s) => t + serieLavoro(s).length, 0)
-  const serieDi = (v: VocePiano) => Math.max(1, v.serie - (info.leggera ? 1 : 0))
   // il primo esercizio non ancora finito: è lì che porta «Inizia»
   const prossimo = g.esercizi.findIndex((v) => info.sedute.filter((s) => s.esercizio === v.esercizio).reduce((t, s) => t + serieLavoro(s).length, 0) < serieDi(v))
   const finito = prossimo < 0 && fatte > 0
@@ -555,7 +556,7 @@ function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
           </button>
         </Card>
       )}
-      {info.leggera === 'rientro' && <Rientro data={data} />}
+      {info.leggera === 'rientro' && <Rientro data={data} fisse={g.esercizi.every((v) => v.fisse)} />}
       <Card className="overflow-hidden p-0!">
         {!finito && <Disegno scena="palestra" className="block aspect-[390/145] w-full sm:aspect-[390/110]" />}
         <div className="p-5 pt-4">

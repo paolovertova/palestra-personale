@@ -45,3 +45,25 @@ export function piadina26(p: PianoCibo): PianoCibo {
   const quale = (['pranzo', 'cena'] as const).find((k) => pasti?.[k]?.some((x) => /pasta/i.test(x)))
   return quale ? cambiaPasto(p, '2026-12-26', quale, [PIADINA_POLLO], false) : p
 }
+
+/**
+ * La settimana riletta con Paolo il 1° gennaio, giorno per giorno: via quello che non mangia mai (frittata, pasta col tonno,
+ * pasta col pollo), la carne col riso bollito sempre impanata. Vale da mercoledì 30 e per tutte le settimane dopo.
+ */
+const RISO_IMPANATA = 'Riso bollito 80 g, carne impanata 150 g, insalata'
+const PASTA_GAMBERETTI = 'Pasta 100 g con gamberetti 150 g (circa 20) e panna 50 ml'
+const RILETTI: [string, 'pranzo' | 'cena', string][] = [
+  ['2026-12-30', 'pranzo', RISO_IMPANATA],
+  ['2026-12-30', 'cena', 'Petto di pollo 150 g alla piastra, patate 200 g, insalata'],
+  ['2026-12-31', 'cena', RISO_IMPANATA],
+  ['2027-01-01', 'pranzo', PASTA_GAMBERETTI],
+  ['2027-01-02', 'pranzo', PIADINA_POLLO],
+  ['2027-01-03', 'cena', 'Hamburger di scottona 150 g, pane da hamburger, insalata, pomodori, 1 cucchiaino di maionese'],
+]
+export function conPastiRiletti(p: PianoCibo): PianoCibo {
+  const dopo = RILETTI.reduce((q, [data, pasto, cosa]) => cambiaPasto(q, data, pasto, [cosa], true), p)
+  const idee = p.idee && Object.fromEntries(Object.entries(p.idee).map(([k, v]) => [k, v?.filter((x) => !/^(pasta.*tonno|frittata)/i.test(x)).map((x) => (/^riso bollito.*carne 150/i.test(x) ? RISO_IMPANATA : x))]))
+  // pranzo e merenda di venerdì 1, solo quel giorno
+  const oggi = cambiaPasto({ ...dopo, ...(idee ? { idee } : {}) }, '2027-01-01', 'pranzo', ['Pasta rossa 100 g con gamberetti e panna, 1 mandarino'], false)
+  return cambiaPasto(oggi, '2027-01-01', 'merenda', ['1 misurino di proteine (25 g) con 200 ml di latte, 1 mandarino'], false)
+}

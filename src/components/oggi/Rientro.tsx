@@ -3,7 +3,7 @@ import { Bottone } from '../ui/Bottone'
 import { Card } from '../ui/Card'
 
 /** Dopo i giorni di malattia: il primo allenamento è più leggero, poi si torna ai carichi di prima. */
-export function Rientro({ data, corsa = false }: { data: string; corsa?: boolean }) {
+export function Rientro({ data, corsa = false, fisse = false }: { data: string; corsa?: boolean; fisse?: boolean }) {
   return (
     <Card className="flex flex-wrap items-center gap-x-4 gap-y-3 border-[#4fbf8b]/50!">
       <svg viewBox="0 0 64 64" className="size-16 shrink-0" aria-hidden="true">
@@ -18,7 +18,7 @@ export function Rientro({ data, corsa = false }: { data: string; corsa?: boolean
       </svg>
       <div className="min-w-0 flex-1 basis-48">
         <h3 className="text-lg font-bold">Rientro leggero</h3>
-        <p className="mt-0.5 text-[15px] text-mut">{corsa ? 'Si riparte piano: corsa più corta e tranquilla.' : 'Si riparte piano: un po’ meno peso e una serie in meno.'} Poi torni ai numeri di prima. Se non stai ancora bene, riposa.</p>
+        <p className="mt-0.5 text-[15px] text-mut">{corsa ? 'Si riparte piano: corsa più corta e tranquilla.' : `Si riparte piano: un po’ meno peso${fisse ? '' : ' e una serie in meno'}.`} Poi torni ai numeri di prima. Se non stai ancora bene, riposa.</p>
       </div>
       <Bottone piccolo onClick={() => void saltaRientro(data)}>
         Sto bene, fai come sempre

@@ -15,6 +15,7 @@ import { Card } from '../ui/Card'
 import { festeggia } from '../ui/Festa'
 import { Finestra } from '../ui/Finestra'
 import { UMORI } from '../../lib/diario/diario'
+import { Acqua } from './Acqua'
 import { CheckIn } from './CheckIn'
 import { DalGarmin } from './DalGarmin'
 import { ListaIntegratori } from './ListaIntegratori'
@@ -72,6 +73,7 @@ export function LaGiornata({ d, onAllenamento }: { d: Dati; onAllenamento: () =>
         </Tondo>
       </div>
       {!ROSA && <DalGarmin data={oggi} malato={malato} />}
+      {!ROSA && <Acqua data={oggi} />}
       <h3 className="mt-5 mb-2.5 flex items-center gap-1.5 text-[15px] font-semibold">
         <StellaOro className="size-5" /> Stelle bonus
       </h3>

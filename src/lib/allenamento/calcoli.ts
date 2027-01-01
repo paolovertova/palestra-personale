@@ -1,7 +1,7 @@
 import { ROSA } from '../../app/versione'
 import type { Seduta, Serie, Sensazione } from '../../db/db'
 import type { Esercizio } from '../esercizi/catalogo'
-import type { VocePiano } from './piano'
+import { serieDi, type VocePiano } from './piano'
 
 /** Arrotonda al peso caricabile più vicino (2,5 kg di default). */
 export const arrotonda = (kg: number, passo = 2.5) => Math.round(kg / passo) * passo
@@ -92,7 +92,8 @@ export function consiglioCarico(e: Esercizio, voce: VocePiano, storico: Seduta[]
   if (ultima?.sensazione) c = secondoTe(e, voce, c, ultima.sensazione, unita)
   if (leggera && c.kg > 0) {
     const kg = arrotonda(c.kg * 0.85)
-    return { kg, rip: c.rip, tipo: 'leggera', testo: leggera === 'scarico' ? `Settimana di scarico: ${fmt(kg)} kg e una serie in meno. Recuperi, e la prossima settimana riparti dai tuoi carichi.` : leggera === 'rientro' ? `Rientro leggero: ${fmt(kg)} kg e una serie in meno. Poi torni ai tuoi carichi.` : `Oggi sei ${ROSA ? 'stanca' : 'stanco'}: allenamento leggero a ${fmt(kg)} kg, una serie in meno. Conta più esserci che spingere.` }
+    const meno = voce.fisse ? '' : ' e una serie in meno'
+    return { kg, rip: c.rip, tipo: 'leggera', testo: leggera === 'scarico' ? `Settimana di scarico: ${fmt(kg)} kg${meno}. Recuperi, e la prossima settimana riparti dai tuoi carichi.` : leggera === 'rientro' ? `Rientro leggero: ${fmt(kg)} kg${meno}. Poi torni ai tuoi carichi.` : `Oggi sei ${ROSA ? 'stanca' : 'stanco'}: allenamento leggero a ${fmt(kg)} kg${meno}. Conta più esserci che spingere.` }
   }
   return c
 }
@@ -122,7 +123,7 @@ const fmt = (n: number) => (Math.round(n * 100) / 100).toLocaleString('it-IT')
 
 /** Le serie da mostrare oggi per un esercizio, già compilate col consiglio. */
 export function serieProposte(e: Esercizio, voce: VocePiano, c: Consiglio, conRiscaldamento: boolean, leggera: boolean | 'scarico' | 'rientro' = false): Serie[] {
-  const n = Math.max(1, voce.serie - (leggera ? 1 : 0) + (c.tipo === 'fermo' ? 1 : 0))
+  const n = serieDi(voce, leggera) + (c.tipo === 'fermo' ? 1 : 0)
   const lavoro = Array.from({ length: n }, () => ({ kg: c.kg, rip: c.rip, fatta: false }))
   return [...(conRiscaldamento && e.attrezzo !== 'corpo libero' ? riscaldamento(c.kg) : []), ...lavoro]
 }

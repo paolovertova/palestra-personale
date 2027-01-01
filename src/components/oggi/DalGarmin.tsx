@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Check, Footprints, HeartPulse, Moon, Star, Watch } from 'lucide-react'
 import { useState } from 'react'
-import { leggiAppunti, leggiCampo, leggiSalute, PASSI_AL_GIORNO, salvaAMano, salvaSalute, scriviOre, scriviPassi } from '../../lib/diario/salute'
+import { leggiAppunti, leggiCampo, leggiOre, leggiSalute, PASSI_AL_GIORNO, salvaAMano, salvaSalute, scriviOre, scriviPassi } from '../../lib/diario/salute'
 import { Bottone } from '../ui/Bottone'
 import { festeggia } from '../ui/Festa'
 import { Finestra } from '../ui/Finestra'
@@ -52,8 +52,9 @@ export function DalGarmin({ data, malato }: { data: string; malato: boolean }) {
     await prendi(testo)
   }
 
+  const minuti = s?.sonnoOre && Math.round(s.sonnoOre * 60)
   const voci = [
-    { icona: Moon, colore: '#b9a5ff', nome: 'Sonno', valore: s?.sonnoOre && scriviOre(s.sonnoOre) },
+    { icona: Moon, colore: '#b9a5ff', nome: s?.sonnoMio ? 'Sonno, scritto da te' : 'Sonno', valore: s?.sonnoOre && scriviOre(s.sonnoOre) },
     { icona: Star, colore: '#ffcf5a', nome: 'Punteggio sonno', valore: s?.punteggio },
     { icona: HeartPulse, colore: '#ff7d92', nome: 'HRV', valore: s?.hrv && `${s.hrv} ms` },
   ].filter((v) => v.valore !== undefined)
@@ -77,24 +78,24 @@ export function DalGarmin({ data, malato }: { data: string; malato: boolean }) {
           <Watch aria-hidden="true" /> Prendi dal Garmin
         </Bottone>
         <Bottone variante="trasparente" className="whitespace-nowrap" onClick={() => setMano(true)}>
-          Punteggio e HRV
+          Scrivi a mano
         </Bottone>
       </div>
       {mano && (
-        <Finestra titolo="Punteggio sonno e HRV" onChiudi={() => setMano(false)}>
+        <Finestra titolo="Sonno e HRV a mano" onChiudi={() => setMano(false)}>
           <form
             onSubmit={(e) => {
               e.preventDefault()
               const f = new FormData(e.currentTarget)
-              void salvaAMano(data, { punteggio: leggiCampo(String(f.get('punteggio')), 100), hrv: leggiCampo(String(f.get('hrv')), 300) }).then(() => setMano(false))
+              void salvaAMano(data, { sonnoOre: leggiOre(String(f.get('ore')), String(f.get('minuti'))), punteggio: leggiCampo(String(f.get('punteggio')), 100), hrv: leggiCampo(String(f.get('hrv')), 300) }).then(() => setMano(false))
             }}
           >
-            <p className="mb-4 text-[15px] text-mut">Garmin non li manda all’app Salute: li copi tu dalla Home di Garmin Connect.</p>
+            <p className="mb-4 text-[15px] text-mut">Se il Garmin sbaglia, scrivi tu quanto hai dormito: resta il tuo. Un campo vuoto si toglie; se togli le ore, tornano quelle del Garmin.</p>
             <div className="grid grid-cols-2 gap-3">
-              {([['punteggio', 'Punteggio sonno', 100, s?.punteggio], ['hrv', 'HRV, in ms', 300, s?.hrv]] as const).map(([id, nome, max, valore]) => (
+              {([['ore', 'Ore di sonno', 0, 18, minuti && Math.floor(minuti / 60)], ['minuti', 'Minuti', 0, 59, minuti && minuti % 60], ['punteggio', 'Punteggio sonno', 1, 100, s?.punteggio], ['hrv', 'HRV, in ms', 1, 300, s?.hrv]] as const).map(([id, nome, min, max, valore]) => (
                 <label key={id} className="grid min-w-0 gap-1.5">
                   <span className="text-sm font-semibold">{nome}</span>
-                  <input name={id} type="number" inputMode="numeric" min={1} max={max} defaultValue={valore} className="min-h-14 min-w-0 rounded-xl border border-line bg-s1 px-3 text-center font-titolo text-2xl font-bold" />
+                  <input name={id} type="number" inputMode="numeric" min={min} max={max} defaultValue={valore} className="min-h-14 min-w-0 rounded-xl border border-line bg-s1 px-3 text-center font-titolo text-2xl font-bold" />
                 </label>
               ))}
             </div>
