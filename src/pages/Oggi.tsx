@@ -63,8 +63,10 @@ import { DentroLUovo, Uovo } from '../components/oggi/Uovo'
 import { segnaDopo, siPresenta, uovoRotto } from '../lib/diario/uovo'
 import { Oggetto, OGGETTO_DEL_GIORNO } from '../components/tre/Oggetto'
 import { Benvenuto } from '../components/oggi/Benvenuto'
+import { CuraDelCorpo } from '../components/oggi/CuraDelCorpo'
+import { FineMese } from '../components/oggi/FineMese'
 import { Scarico } from '../components/oggi/Scarico'
-import { kmDiOggi, leggiKmScelti, MINIMO, PASSO, salvaKmScelti } from '../lib/corsa/adattiva'
+import { kmDiOggi, leggiKmScelti, massimoPrudente, MINIMO, PASSO, salvaKmScelti } from '../lib/corsa/adattiva'
 import { cercaEsercizi, trovaEsercizio } from '../lib/esercizi/catalogo'
 import { dopoStessoGruppo } from '../lib/allenamento/aggiunte'
 import { leggiCyclette, minutiCyclette, segnaCyclette } from '../lib/allenamento/cyclette'
@@ -196,7 +198,9 @@ function Schermata({ oggi }: { oggi: string }) {
           </div>
         )}
 
+        {!ROSA && <FineMese data={oggi} />}
         {dati && <Giorno data={scelto} g={giornoDelPiano(dati.d.piano, scelto)} piano={dati.d.piano} settimana={settimana} />}
+        {!ROSA && dati && !eMalato(dati.d.piano, scelto) && <CuraDelCorpo data={scelto} g={giornoDelPiano(dati.d.piano, scelto)} oggi={oggi} />}
         {impegni && impegni.length > 0 && (
           <Card>
             <div className="mb-3 flex items-center justify-between gap-2">
@@ -290,10 +294,12 @@ function Giorno({ data, g, piano, settimana }: { data: string; g: GiornoPiano; p
           {pausa ? <span className="shrink-0 text-4xl leading-none" aria-hidden="true">{festa?.emoji ?? '🎉'}</span> : <BatteryCharging className="mt-0.5 size-6 shrink-0 text-acct" aria-hidden="true" />}
           <div>
             <p className="font-semibold">{pausa ? `${pausa}${festa ? ` · ${festa.nome}` : ''}` : 'Giorno di riposo'}</p>
-            <p className="mt-1 text-[15px] text-mut">{pausa ? 'Niente allenamento oggi: goditi le feste, non conta come giorno saltato.' : 'Recuperare fa parte dell’allenamento. Se ti va: una camminata di 20 minuti o 10 minuti di mobilità.'}</p>
-            <Link to="/mobilita" className={clsx(classiBottone('normale', true), 'mt-3')}>
-              <PersonStanding aria-hidden="true" /> Mobilità leggera
-            </Link>
+            <p className="mt-1 text-[15px] text-mut">{pausa ? 'Niente allenamento oggi: goditi le feste, non conta come giorno saltato.' : 'Recuperare fa parte dell’allenamento. Se ti va, una camminata tranquilla di 20 minuti.'}</p>
+            {ROSA && (
+              <Link to="/mobilita" className={clsx(classiBottone('normale', true), 'mt-3')}>
+                <PersonStanding aria-hidden="true" /> Mobilità leggera
+              </Link>
+            )}
           </div>
           </div>
         </Card>
@@ -627,14 +633,16 @@ function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
         })}
       </ul>
       <Cyclette data={data} />
-      <Link to={`/mobilita/${stretching.id}`} className="flex items-center gap-3 rounded-2xl border border-line bg-s1 p-4 shadow-card">
-        <PersonStanding className="size-6 shrink-0 text-acct" aria-hidden="true" />
-        <span className="min-w-0 flex-1">
-          <span className="block text-[13px] text-mut">Dopo la palestra · circa {durataRoutine(stretching, trovaMovimento)} min</span>
-          <span className="block font-semibold">Stretching</span>
-        </span>
-        {info.mob.includes(stretching.id) ? <span className="text-sm font-semibold text-acct">Fatto ✓</span> : <ChevronRight className="size-5 text-mut" aria-hidden="true" />}
-      </Link>
+      {ROSA && (
+        <Link to={`/mobilita/${stretching.id}`} className="flex items-center gap-3 rounded-2xl border border-line bg-s1 p-4 shadow-card">
+          <PersonStanding className="size-6 shrink-0 text-acct" aria-hidden="true" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[13px] text-mut">Dopo la palestra · circa {durataRoutine(stretching, trovaMovimento)} min</span>
+            <span className="block font-semibold">Stretching</span>
+          </span>
+          {info.mob.includes(stretching.id) ? <span className="text-sm font-semibold text-acct">Fatto ✓</span> : <ChevronRight className="size-5 text-mut" aria-hidden="true" />}
+        </Link>
+      )}
     </div>
   )
 }
@@ -682,6 +690,7 @@ function GiornoCorsa({ data, g }: { data: string; g: GiornoPiano }) {
     return {
       corse,
       adatta: kmDiOggi(g.corsa?.tipo ?? 'facile', data, tutte, g.corsa?.km ?? 3, scelta, g.corsa?.dal, leggero, g.corsa?.fissa),
+      troppi: massimoPrudente(tutte, data),
       scarico: leggero(data),
       prog: corsaDelProgramma(piano, data, prog),
       mob: mob.filter((m) => m.data === data).map((m) => m.routine),
@@ -732,6 +741,7 @@ function GiornoCorsa({ data, g }: { data: string; g: GiornoPiano }) {
                     </Bottone>
                   )}
                 </div>
+                {!fatta && info.adatta.km > info.troppi + 0.01 && <p className="mt-1 text-[14px] font-semibold text-corsa">Oltre il 10% in più della tua corsa più lunga dell’ultimo mese: meglio non superare {numero(Math.floor(info.troppi * 4) / 4)} km.</p>}
                 {!fatta && (
                   <>
                     <p className="mt-1 text-[15px] text-mut">{g.corsa?.testo ?? 'Ritmo in cui riesci a parlare: se hai il fiatone, rallenta.'}</p>
@@ -760,20 +770,22 @@ function GiornoCorsa({ data, g }: { data: string; g: GiornoPiano }) {
         )}
         </div>
       </Card>
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-1 md:content-start">
-        {[
-          { r: prima, quando: 'Prima' },
-          { r: dopo, quando: 'Dopo' },
-        ].map(({ r, quando }) => (
-          <Link key={r.id} to={`/mobilita/${r.id}`} className="flex min-h-14 items-center gap-2.5 rounded-2xl border border-line bg-s1 px-3 py-2 shadow-card max-[359px]:gap-1.5 max-[359px]:px-2">
-            {info.mob.includes(r.id) ? <Check className="size-6 shrink-0 text-acct" strokeWidth={3} aria-label="Fatto" /> : <PersonStanding className="size-6 shrink-0 text-acct" aria-hidden="true" />}
-            <span className="min-w-0 flex-1">
-              <span className="block text-[13px] text-mut">{quando}</span>
-              <span className="block text-[15px] leading-tight font-semibold max-[359px]:text-[13px]">{r.tipo === 'dinamico' ? 'Riscaldamento' : 'Stretching'}</span>
-            </span>
-          </Link>
-        ))}
-      </div>
+      {ROSA && (
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-1 md:content-start">
+          {[
+            { r: prima, quando: 'Prima' },
+            { r: dopo, quando: 'Dopo' },
+          ].map(({ r, quando }) => (
+            <Link key={r.id} to={`/mobilita/${r.id}`} className="flex min-h-14 items-center gap-2.5 rounded-2xl border border-line bg-s1 px-3 py-2 shadow-card max-[359px]:gap-1.5 max-[359px]:px-2">
+              {info.mob.includes(r.id) ? <Check className="size-6 shrink-0 text-acct" strokeWidth={3} aria-label="Fatto" /> : <PersonStanding className="size-6 shrink-0 text-acct" aria-hidden="true" />}
+              <span className="min-w-0 flex-1">
+                <span className="block text-[13px] text-mut">{quando}</span>
+                <span className="block text-[15px] leading-tight font-semibold max-[359px]:text-[13px]">{r.tipo === 'dinamico' ? 'Riscaldamento' : 'Stretching'}</span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

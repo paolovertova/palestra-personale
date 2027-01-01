@@ -40,4 +40,10 @@ describe('corsa che si adatta', () => {
     // non vale per i giorni prima della scelta
     expect(kmDiOggi('facile', '2026-12-17', prima, 3, scelta).km).toBe(4.25)
   })
+  it('mai oltre il 10% in più della corsa più lunga degli ultimi 30 giorni, e dopo una pausa si riparte corti', () => {
+    // l'ultima lunga (8 km) è di due mesi fa; nell'ultimo mese solo 3 km
+    expect(kmDiOggi('lunga', '2027-03-20', [c('2027-01-16', 8, 'lunga'), c('2027-03-10', 3, 'facile')], 5).km).toBe(3.25)
+    expect(kmDiOggi('lunga', '2027-03-20', [c('2027-01-16', 8, 'lunga')], 5).km).toBe(5.5)
+    expect(kmDiOggi('lunga', '2027-01-09', [c('2027-01-02', 10, 'lunga')], 5).km).toBe(10.25)
+  })
 })

@@ -1,3 +1,4 @@
+import { ROSA } from '../app/versione'
 import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ChevronDown, FileUp, PersonStanding } from 'lucide-react'
@@ -106,6 +107,7 @@ export default function Corsa() {
             {[
               { a: 'dinamico', quando: 'Prima di correre', nome: 'Riscaldamento dinamico' },
               { a: 'statico', quando: 'Dopo la corsa', nome: 'Allungamenti' },
+              ...(ROSA ? [] : [{ a: 'ginocchia', quando: 'Nei giorni di riposo', nome: 'Ginocchia forti' }]),
             ].map((x) => (
               <Link key={x.a} to={`/mobilita/${x.a}-${livelloMobilita}`} className="flex items-center gap-3 rounded-xl bg-s2 p-3">
                 <PersonStanding className="size-6 text-acct" aria-hidden="true" />

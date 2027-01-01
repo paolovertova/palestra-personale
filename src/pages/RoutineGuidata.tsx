@@ -11,7 +11,7 @@ import { festeggia } from '../components/ui/Festa'
 import { parla, stopVoce } from '../lib/assistente/voce'
 import { segnaMobilita } from '../lib/coach/dati'
 import { haDuePosizioni } from '../lib/esercizi/figure'
-import { descriviDose, dose, trovaMovimento, type Movimento } from '../lib/mobilita/movimenti'
+import { descriviDose, dose, SCHEDE, trovaMovimento, type Movimento } from '../lib/mobilita/movimenti'
 import { tutteLeRoutine } from '../lib/mobilita/routine'
 import { segnaleConto, segnaleFine } from '../lib/strumenti/suoni'
 import { useImpostazioni } from '../store/impostazioni'
@@ -22,6 +22,7 @@ interface Passo {
   lato?: 'destro' | 'sinistro'
   secondi?: number
   ripetizioni?: number
+  giro: number
 }
 
 /** La routine guidata: un movimento alla volta, con figura che si muove, conto alla rovescia e voce. */
@@ -36,12 +37,13 @@ export default function RoutineGuidata() {
   const [fotogramma, setFotogramma] = useState(false)
   const salvata = useRef(false)
 
-  const passi: Passo[] = (routine?.movimenti ?? []).flatMap((mid) => {
+  const giri = routine?.giri ?? 1
+  const passi: Passo[] = Array.from({ length: giri }, (_, giro) => giro).flatMap((giro) => (routine?.movimenti ?? []).flatMap((mid) => {
     const m = trovaMovimento(mid)
     if (!m || !routine) return []
     const d = dose(m, routine.livello)
-    return m.perLato ? [{ m, lato: 'destro' as const, ...d }, { m, lato: 'sinistro' as const, ...d }] : [{ m, ...d }]
-  })
+    return m.perLato ? [{ m, giro, lato: 'destro' as const, ...d }, { m, giro, lato: 'sinistro' as const, ...d }] : [{ m, giro, ...d }]
+  }))
   const passo = indice >= 0 ? passi[indice] : undefined
 
   // la figura alterna partenza e arrivo: sembra che si muova
@@ -122,7 +124,9 @@ export default function RoutineGuidata() {
       <>
         <Indietro />
         <h1 className="mb-1 text-[clamp(26px,4vw,36px)] leading-[1.1] font-extrabold">{routine.nome}</h1>
-        <p className="mb-4 text-mut">{routine.descrizione}</p>
+        <p className="mb-2 text-mut">{routine.descrizione}</p>
+        {routine.momento && <p className="mb-4 rounded-xl bg-s2 p-3 text-[15px]">{SCHEDE[routine.momento].perche}</p>}
+        {giri > 1 && <p className="mb-2 font-semibold">{giri} giri: finisci la fila, riposa un minuto e ricomincia.</p>}
         <ol className="mb-5 grid gap-2 md:grid-cols-2">
           {routine.movimenti.map((mid, i) => {
             const m = trovaMovimento(mid)
@@ -164,6 +168,7 @@ export default function RoutineGuidata() {
         <div className="grid content-start gap-3">
           <div>
             <p className="text-mut">
+              {giri > 1 && `Giro ${passo.giro + 1} di ${giri} · `}
               {indice + 1} di {passi.length} · {passo.m.zona}
             </p>
             <h1 className="text-[clamp(26px,4vw,36px)] leading-[1.1] font-extrabold">{passo.m.nome}</h1>

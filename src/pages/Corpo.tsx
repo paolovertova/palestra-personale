@@ -36,7 +36,7 @@ export default function Corpo() {
 
   return (
     <>
-      <Testata scena="palestra" titolo="Il mio corpo" sottotitolo="Pesati una volta a settimana, sempre alla stessa ora: conta la tendenza, non il singolo giorno." />
+      <Testata scena="palestra" titolo="Il mio corpo" sottotitolo="Peso e foto una volta al mese, a fine mese: conta la tendenza, non il singolo giorno." />
       <Link to="/impostazioni" className="mb-3 inline-flex min-h-11 items-center gap-1 font-semibold text-acct">
         <ChevronLeft className="size-5" aria-hidden="true" /> Impostazioni
       </Link>

@@ -3,7 +3,7 @@ import { conProteine, type Integratore } from '../diario/diario'
 import { cambiaPasto, pastiDelPiano, scambiaPasto, type PianoCibo } from '../diario/pianoCibo'
 import { CIBO_DAL, conCibo28, conPastiRiletti, piadina26 } from '../diario/cibo28'
 import { dopoStessoGruppo } from './aggiunte'
-import { PIANO_CIBO_PAOLO } from '../diario/pianoCiboPaolo'
+import { NOTA_PESO, PIANO_CIBO_PAOLO } from '../diario/pianoCiboPaolo'
 import { db, leggiMeta, scriviMeta } from '../../db/db'
 import type { Programma } from '../corsa/corsa'
 import { conDueGiorni, conInizioLeggero, conSettimana28, conSabatoLeggero, conSettimana29, conSettimanaNormale, conTreCorseLente, domenicaZavorrati, GIORNI_NORMALI } from './settimana28'
@@ -117,6 +117,16 @@ export function sostituisci(p: Piano, da: string, a: string, zavorra = false): P
   return { ...p, giorni: giorni(p.giorni), ...(p.prossimo ? { prossimo: { ...p.prossimo, giorni: giorni(p.prossimo.giorni) } } : {}) }
 }
 
+/**
+ * La seduta con i dip zavorrati aveva tre spinte e niente per la parte dietro delle spalle:
+ * al posto delle croci il face pull, 3×15 leggero. Se le croci non ci sono più (cambio tuo) non tocca nulla.
+ */
+export function conFacePull(p: Piano): Piano {
+  const giorni = (g: GiornoPiano[]) =>
+    g.map((x) => (x.esercizi.some((v) => v.esercizio === 'dip-zavorrati') && !x.esercizi.some((v) => v.esercizio === 'face-pull') ? { ...x, esercizi: x.esercizi.map((v) => (v.esercizio === 'croci' ? { esercizio: 'face-pull', serie: 3, rip: 15, recupero: 60 } : v)) } : x))
+  return { ...p, giorni: giorni(p.giorni), ...(p.prossimo ? { prossimo: { ...p.prossimo, giorni: giorni(p.prossimo.giorni) } } : {}) }
+}
+
 const CORSA_3_5 = '2026-12-corsa-3-5'
 const SETTIMANA_14_DIC = '2026-12-settimana-14'
 const RIPRISTINA_19_DIC = '2026-12-ripristina-19'
@@ -140,6 +150,8 @@ const PIADINA_26 = '2026-12-26-piadina-pollo'
 const CIBO_28 = '2026-12-28-cibo-nuovi-giorni'
 const SABATO_LEGGERO = '2027-01-02-palestra-leggera'
 const PASTI_RILETTI = '2027-01-01-pasti-riletti'
+const FACE_PULL = '2027-01-02-face-pull'
+const PESO_MESE = '2027-01-02-peso-fine-mese'
 const DUE_GIORNI = '2026-12-28-due-palestra'
 const DOMENICA_27 = '2026-12-27-zavorrati'
 const PIANO_RITROVATO = '2026-12-25-piano-ritrovato'
@@ -221,13 +233,15 @@ export async function applicaSostituzioni(): Promise<void> {
     const normale = ricostruito || !fatte.includes(SETTIMANA_NORMALE)
     const ordine = ricostruito || !fatte.includes(SETTIMANA_29)
     const sabato2 = ricostruito || !fatte.includes(SABATO_LEGGERO)
+    const facePull = ricostruito || !fatte.includes(FACE_PULL)
+    const pesoMese = !fatte.includes(PESO_MESE)
     const lente = ricostruito || !fatte.includes(TRE_LENTE)
     const leggero = ricostruito || !fatte.includes(INIZIO_LEGGERO)
     const piadina = !fatte.includes(PIADINA_26)
     const proteine = !fatte.includes(PROTEINE_WHEY)
     const cibo28 = !fatte.includes(CIBO_28)
     const riletti = !fatte.includes(PASTI_RILETTI)
-    if (!daFare.length && !giorniDaFare.length && !corsa && !adattiva && !treEMezzo && !settimana && !sabato && !cibo && !ciboGiorni && !goblet && !merenda && !pranzo22 && !gobletSu && !pasti2122 && !corsa23 && !natale && !ciboNatale && !tre && !cibo28 && !riletti && !piadina && !leggero && !normale && !lente && !ordine && !sabato2 && !proteine && !dueGiorni && !domenica && fatte.includes(PIANO_RITROVATO)) return
+    if (!daFare.length && !giorniDaFare.length && !corsa && !adattiva && !treEMezzo && !settimana && !sabato && !cibo && !ciboGiorni && !goblet && !merenda && !pranzo22 && !gobletSu && !pasti2122 && !corsa23 && !natale && !ciboNatale && !tre && !cibo28 && !riletti && !piadina && !leggero && !normale && !lente && !ordine && !sabato2 && !facePull && !pesoMese && !proteine && !dueGiorni && !domenica && fatte.includes(PIANO_RITROVATO)) return
     // dicembre 2026: la prossima corsa da 3,5 km (non 4)
     if (treEMezzo) await scriviMeta('corsa-km-scelti', { data: '2026-12-18', km: 3.5 })
     // il piano alimentare di Paolo, da lunedì 21 dicembre (solo se non ne ha già messo uno)
@@ -291,6 +305,11 @@ export async function applicaSostituzioni(): Promise<void> {
       if (c?.prima?.al === CIBO_DAL) await scriviMeta('piano-cibo', conPastiRiletti(c))
       pastiRiletti = !!c
     }
+    // ci si pesa una volta al mese, non più ogni settimana: cambia solo quella regola
+    if (pesoMese) {
+      const c = await leggiMeta<PianoCibo | null>('piano-cibo', null)
+      if (c?.note) await scriviMeta('piano-cibo', { ...c, note: c.note.map((n) => (n.startsWith('Peso: una volta a settimana') ? NOTA_PESO : n)) })
+    }
     // le proteine tra gli integratori, «quando serve»: se la lista non è mai stata cambiata ci sono già
     if (proteine) {
       const l = await leggiMeta<Integratore[] | null>('integratori-lista', null)
@@ -349,9 +368,11 @@ export async function applicaSostituzioni(): Promise<void> {
         const saltati = await leggiMeta<string[]>('rientro-saltati', [])
         await scriviMeta('rientro-saltati', [...new Set([...saltati, ...GIORNI_NORMALI])].filter((x) => x !== '2027-01-02'))
       }
+      // più lavoro dietro le spalle: le croci diventano face pull (sabato 2 resta com'è)
+      if (facePull) dopo = conFacePull(dopo)
       await scriviMeta('piano', dopo)
     }
-    await scriviMeta('sostituzioni', [...fatte, ...daFare.map((s) => s.id), ...giorniDaFare.map((c) => c.id), ...(corsa ? [PROGRAMMA_NUOVO.id] : []), ...(adattiva ? [CORSA_ADATTIVA] : []), ...(treEMezzo ? [CORSA_3_5] : []), ...(settimana ? [SETTIMANA_14_DIC] : []), ...(sabato ? [RIPRISTINA_19_DIC] : []), ...(cibo ? [PIANO_CIBO] : []), ...(ciboGiorni ? [PIANO_CIBO_GIORNI] : []), ...(goblet ? [GOBLET_21] : []), ...(merenda ? [MERENDA_21] : []), ...(pranzo22 ? [PRANZO_22] : []), ...(gobletSu ? [GOBLET_DOPO_GAMBE] : []), ...(pasti2122 ? [PASTI_21_22] : []), ...(corsa23 ? [CORSA_23] : []), ...(natale ? [PAUSA_NATALE] : []), ...(ciboNatale ? [CIBO_NATALE] : []), ...(tre && piano ? [SETTIMANA_28] : []), ...(ciboSpostato ? [CIBO_28] : []), ...(pastiRiletti ? [PASTI_RILETTI] : []), ...(piadina ? [PIADINA_26] : []), ...(proteine ? [PROTEINE_WHEY] : []), ...(leggero && piano ? [INIZIO_LEGGERO] : []), ...(normale && piano ? [SETTIMANA_NORMALE] : []), ...(lente && piano ? [TRE_LENTE] : []), ...(ordine && piano ? [SETTIMANA_29] : []), ...(sabato2 && piano ? [SABATO_LEGGERO] : []), ...(dueGiorni && (piano || ricostruito) ? [DUE_GIORNI] : []), ...(domenica && piano ? [DOMENICA_27] : []), ...(fatte.includes(PIANO_RITROVATO) ? [] : [PIANO_RITROVATO])])
+    await scriviMeta('sostituzioni', [...fatte, ...daFare.map((s) => s.id), ...giorniDaFare.map((c) => c.id), ...(corsa ? [PROGRAMMA_NUOVO.id] : []), ...(adattiva ? [CORSA_ADATTIVA] : []), ...(treEMezzo ? [CORSA_3_5] : []), ...(settimana ? [SETTIMANA_14_DIC] : []), ...(sabato ? [RIPRISTINA_19_DIC] : []), ...(cibo ? [PIANO_CIBO] : []), ...(ciboGiorni ? [PIANO_CIBO_GIORNI] : []), ...(goblet ? [GOBLET_21] : []), ...(merenda ? [MERENDA_21] : []), ...(pranzo22 ? [PRANZO_22] : []), ...(gobletSu ? [GOBLET_DOPO_GAMBE] : []), ...(pasti2122 ? [PASTI_21_22] : []), ...(corsa23 ? [CORSA_23] : []), ...(natale ? [PAUSA_NATALE] : []), ...(ciboNatale ? [CIBO_NATALE] : []), ...(tre && piano ? [SETTIMANA_28] : []), ...(ciboSpostato ? [CIBO_28] : []), ...(pastiRiletti ? [PASTI_RILETTI] : []), ...(piadina ? [PIADINA_26] : []), ...(proteine ? [PROTEINE_WHEY] : []), ...(leggero && piano ? [INIZIO_LEGGERO] : []), ...(normale && piano ? [SETTIMANA_NORMALE] : []), ...(lente && piano ? [TRE_LENTE] : []), ...(ordine && piano ? [SETTIMANA_29] : []), ...(sabato2 && piano ? [SABATO_LEGGERO] : []), ...(facePull && piano ? [FACE_PULL] : []), ...(pesoMese ? [PESO_MESE] : []), ...(dueGiorni && (piano || ricostruito) ? [DUE_GIORNI] : []), ...(domenica && piano ? [DOMENICA_27] : []), ...(fatte.includes(PIANO_RITROVATO) ? [] : [PIANO_RITROVATO])])
     if (ricostruito) await cediAlBackup()
   } catch {
     /* se non riesce ci riprova alla prossima apertura */

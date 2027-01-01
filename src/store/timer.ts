@@ -16,6 +16,9 @@ interface StatoTimer {
   avvia: (secondi: number, prossimo?: string) => void
   aggiungi: (secondi: number) => void
   ferma: () => void
+  /** L'anello del recupero è sullo schermo: la barra in basso sarebbe un doppione. */
+  anello: boolean
+  mostraAnello: (si: boolean) => void
 }
 
 let intervallo: ReturnType<typeof setInterval> | undefined
@@ -33,6 +36,8 @@ export const useTimer = create<StatoTimer>()((set, get) => ({
   durata: 0,
   prossimo: '',
   finiti: 0,
+  anello: false,
+  mostraAnello: (si) => set({ anello: si }),
   avvia: (secondi, prossimo = '') => {
     clearInterval(intervallo)
     ultimoBip = -1

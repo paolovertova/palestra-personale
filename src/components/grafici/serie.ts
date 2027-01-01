@@ -97,7 +97,7 @@ export function serieAndamento(d: Pick<Dati, 'corse' | 'sedute' | 'misure' | 'og
       descrizione: 'Peso del corpo',
       meta: ROSA ? undefined : { x: quando('2027-12-31'), y: (PESO.da + PESO.a) / 2, nome: `${PESO.da}-${PESO.a} kg` },
       cambio: kgCambio(diff(pesi)),
-      vuoto: { testo: 'Pesati una volta a settimana, sempre alla stessa ora.', link: '/corpo', nome: 'Segna il peso' },
+      vuoto: { testo: 'Pesati una volta al mese, a fine mese, la mattina a digiuno.', link: '/corpo', nome: 'Segna il peso' },
     },
   }
 }

@@ -1,3 +1,4 @@
+import { daGiorno, giorno, piuGiorni } from '../allenamento/piano'
 import { leggiMeta, scriviMeta, type Corsa, type Sensazione, type TipoCorsa } from '../../db/db'
 
 /** Il voto da 1 a 10 tradotto per i consigli: da 8 in su si sale, da 4 in giù si resta o si scende. */
@@ -25,6 +26,16 @@ const MASSIMO = 21
 /** Si sale di 250 m alla volta (ogni corsa dello stesso tipo, cioè una volta a settimana). */
 export const PASSO = 0.25
 const quarto = (km: number) => Math.round(km * 4) / 4
+/** Giorni senza correre dopo i quali si riparte più corti. */
+const FERMO = 21
+
+/** La corsa più lunga degli ultimi 30 giorni: superarla di oltre il 10% in un colpo è quello che più spesso porta agli infortuni. */
+export const piuLunga30 = (corse: Corsa[], data: string) => Math.max(0, ...corse.filter((c) => c.data < data && c.data >= giorno(piuGiorni(daGiorno(data), -30))).map((c) => c.km))
+/** Il massimo prudente: +10%, ma almeno un passo di 250 m (sui km piccoli il 10% è niente). */
+export const massimoPrudente = (corse: Corsa[], data: string) => {
+  const lunga = piuLunga30(corse, data)
+  return lunga ? Math.max(lunga * 1.1, lunga + PASSO) : Infinity
+}
 
 /**
  * Quanti km fare oggi, partendo dall'ultima corsa dello stesso tipo: si sale piano, 250 m in più ogni settimana.
@@ -53,8 +64,12 @@ export function kmDiOggi(tipo: TipoCorsa, data: string, corse: Corsa[], dalPiano
   }
   const s = sensazioneDi(ultima)
   const fatti = quarto(ultima.km)
+  const recente = corse.reduce((m, c) => (c.data < data && c.data > m ? c.data : m), '')
+  if (recente < giorno(piuGiorni(daGiorno(data), -FERMO))) return { km: Math.max(MINIMO, quarto(fatti * 0.7)), perche: 'Non corri da più di tre settimane: si riparte più corti e si risale piano.' }
   const n = (km: number) => km.toLocaleString('it-IT')
   if (s === 'difficile') return { km: Math.max(MINIMO, fatti), perche: `L’ultima volta ${n(fatti)} km sono stati duri: oggi resti uguale.` }
+  const tetto = Math.max(MINIMO, Math.floor(massimoPrudente(corse, data) * 4 + 0.001) / 4)
+  if (tetto < fatti + PASSO) return { km: tetto, perche: 'Nell’ultimo mese hai corso più corto: si sale al massimo del 10% alla volta.' }
   const km = Math.min(MASSIMO, fatti + PASSO)
   return { km, perche: `L’ultima volta ${n(fatti)} km: oggi 250 m in più, si sale piano.` }
 }

@@ -10,6 +10,8 @@ const COLAZIONE_ALLENAMENTO = `${COLAZIONE} + 30 g di granola`
 
 const giorno = (colazione: string, pranzo: string, merenda: string, cena: string): Pasti => ({ colazione: [colazione], pranzo: [pranzo], merenda: [merenda], cena: [cena] })
 
+export const NOTA_PESO = 'Peso: una volta al mese, a fine mese, la mattina a digiuno. Se da un mese all’altro non si muove: +30 g di pasta o riso a pranzo. Se sali più di 1 kg al mese: togli i dolci o il pane in più.'
+
 export const PIANO_CIBO_PAOLO: PianoCibo = {
   inizio: '2026-12-21',
   // i giorni seguono la settimana di allenamento: lun palestra, mar riposo, mer corsa, gio palestra,
@@ -35,7 +37,7 @@ export const PIANO_CIBO_PAOLO: PianoCibo = {
     'Corsa: corri almeno 3 ore dopo pranzo. Se hai fame, mezz’ora prima mezza banana.',
     'Verdura: insalata, zucchine o pomodori a pranzo e a cena, quanta ne vuoi.',
     'Scambi: puoi scambiare tra loro i pranzi della settimana. Il poké può andare in qualsiasi giorno di palestra o riposo.',
-    'Peso: una volta a settimana, la mattina a digiuno. Se dopo 3 settimane non si muove: +30 g di pasta o riso a pranzo. Se sali più di 1 kg al mese: togli i dolci o il pane in più.',
+    NOTA_PESO,
     'Piano indicativo, non sostituisce un nutrizionista.',
   ],
 }

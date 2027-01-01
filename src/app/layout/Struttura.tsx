@@ -92,7 +92,8 @@ export function Struttura() {
       </div>
       {/* Su iPhone e iPad la barra di stato (ora, batteria) è trasparente: a schermo largo una fascia copre il contenuto che scorre sotto (sul telefono ci pensa la barra in alto) */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-30 hidden h-[env(safe-area-inset-top)] bg-bg lg:block" />
-      <BarraSchede />
+      {/* durante un esercizio lo schermo è tutto per lui: si torna indietro con la freccia */}
+      {!pathname.startsWith('/allenamento/') && <BarraSchede />}
       {!ROSA && <Crescita />}
       <BarraTimer />
       <ContoGrande />

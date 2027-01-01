@@ -11,25 +11,29 @@ import { Finestra } from '../components/ui/Finestra'
 import { Testata } from '../components/scene/Testata'
 import { Segmentato } from '../components/ui/Segmentato'
 import { db, type EsercizioPersonale } from '../db/db'
-import { giorno, lunediDi } from '../lib/allenamento/piano'
+import { daGiorno, giorno, giornoDelPiano, giornoSettimana, leggiPiano, lunediDi, NOMI_GIORNI, pianoVuoto, piuGiorni } from '../lib/allenamento/piano'
 import { leggiMobilita } from '../lib/coach/dati'
-import { descriviDose, durataRoutine, NOMI_LIVELLO, NOMI_TIPO, trovaMovimento, tuttiIMovimenti, type Livello, type Movimento, type Routine } from '../lib/mobilita/movimenti'
+import { curaDelGiorno } from '../lib/mobilita/cura'
+import { descriviDose, durataRoutine, NOMI_LIVELLO, NOMI_TIPO, SCHEDE, trovaMovimento, tuttiIMovimenti, type Livello, type Momento, type Movimento, type Routine } from '../lib/mobilita/movimenti'
 import { leggiRoutinePersonali, salvaRoutinePersonali, tutteLeRoutine } from '../lib/mobilita/routine'
 import { useImpostazioni } from '../store/impostazioni'
 
 const TIPI = Object.keys(NOMI_TIPO) as Movimento['tipo'][]
-const SPIEGA: Record<Movimento['tipo'], string> = {
-  dinamico: '5–8 minuti in movimento prima di correre: niente allungamenti tenuti a muscoli freddi.',
-  statico: 'Subito dopo la corsa, a muscoli caldi: ogni posizione tenuta respirando con calma.',
-  palestra: 'A fine allenamento, a muscoli caldi: petto, spalle, braccia e schiena, più le gambe.',
-  mobilita: 'Per anche, caviglie e schiena: nei giorni di riposo o la sera, 10–15 minuti.',
-}
+/** Le routine pronte raccolte per occasione. */
+const GRUPPI: { nome: string; momenti: Momento[] }[] = [
+  { nome: 'Ogni giorno', momenti: ['mobilita'] },
+  { nome: 'Quando corri', momenti: ['dinamico', 'statico'] },
+  { nome: 'Quando vai in palestra', momenti: ['primapesi', 'palestra'] },
+  { nome: 'Per ginocchia e spalle', momenti: ['ginocchia', 'postura'] },
+  { nome: 'La sera', momenti: ['sera'] },
+]
 
 export default function Mobilita() {
   const { livelloMobilita: livello, imposta } = useImpostazioni()
   const routine = useLiveQuery(tutteLeRoutine, [])
   const personali = useLiveQuery(() => db.esercizi.where('categoria').equals('mobilita').toArray(), [])
   const fatte = useLiveQuery(leggiMobilita, [])
+  const piano = useLiveQuery(leggiPiano, [])
   const [nuovoMov, setNuovoMov] = useState<EsercizioPersonale | 'nuovo' | null>(null)
   const [editor, setEditor] = useState<Routine | 'nuova' | null>(null)
   const [aperto, setAperto] = useState<string | null>(null)
@@ -38,6 +42,8 @@ export default function Mobilita() {
   const lun = giorno(lunediDi(new Date()))
   const settimana = fatte.filter((f) => f.data >= lun).length
   const mie = routine.filter((r) => r.personale)
+  const oggi = giorno()
+  const settimanaDelPiano = piano && !pianoVuoto(piano) && Array.from({ length: 7 }, (_, i) => giorno(piuGiorni(lunediDi(new Date()), i))).map((data) => ({ data, g: giornoDelPiano(piano, data) }))
 
   return (
     <>
@@ -53,37 +59,68 @@ export default function Mobilita() {
         </div>
       </Card>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {TIPI.map((tipo) => {
-          const r = routine.find((x) => x.id === `${tipo}-${livello}`)!
-          return (
-            <Card key={tipo} className="grid grid-cols-[minmax(0,1fr)] content-start gap-3">
-              <div>
-                <p className="text-[13px] font-semibold tracking-wide text-mut uppercase">{NOMI_TIPO[tipo]}</p>
-                <h2 className="font-titolo text-xl font-bold">{tipo === 'dinamico' ? 'Riscaldamento dinamico' : tipo === 'statico' || tipo === 'palestra' ? 'Stretching' : 'Mobilità'}</h2>
-                <p className="mt-1 text-[15px] text-mut">{SPIEGA[tipo]}</p>
-              </div>
-              <ul className="grid grid-cols-[minmax(0,1fr)] gap-1.5">
-                {r.movimenti.map((id) => {
-                  const m = trovaMovimento(id)
-                  return m ? (
-                    <li key={id} className="flex items-center gap-2 text-[15px]">
-                      <span className="size-12 shrink-0 overflow-hidden rounded-xl bg-fig-sfondo">
-                        <Figura modello={m.modello} muscoli={{ principali: m.principali, secondari: [] }} etichetta={m.nome} />
-                      </span>
-                      <span className="min-w-0 flex-1 truncate">{m.nome}</span>
-                      <span className="shrink-0 text-[13px] text-mut">{descriviDose(m, livello)}</span>
-                    </li>
-                  ) : null
-                })}
-              </ul>
-              <Link to={`/mobilita/${r.id}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-acc font-semibold text-acc-ink">
-                <Play className="size-5" aria-hidden="true" /> Inizia · circa {durataRoutine(r, trovaMovimento)} min
-              </Link>
-            </Card>
-          )
-        })}
-      </div>
+      {settimanaDelPiano && (
+        <Card className="mb-4">
+          <h2 className="text-lg font-bold">La tua settimana</h2>
+          <p className="mt-1 text-[15px] text-mut">Segue il tuo piano: se sposti un allenamento si sposta anche questa. Ogni giorno la trovi in Oggi.</p>
+          <ul className="mt-3 grid">
+            {settimanaDelPiano.map(({ data, g }) => (
+              <li key={data} className={clsx('grid grid-cols-[44px_minmax(0,1fr)] items-baseline gap-2 border-t border-line py-2 text-[15px] first:border-0', data === oggi && 'font-semibold text-acct')}>
+                <span>{NOMI_GIORNI[giornoSettimana(daGiorno(data))].slice(0, 3)}</span>
+                <span className="leading-snug">{curaDelGiorno(g).map((v) => SCHEDE[v.momento].nome).join(' · ')}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+      <Card className="mb-6">
+        <h2 className="text-lg font-bold">La regola del fastidio</h2>
+        <p className="mt-1 text-[15px] text-mut">
+          Un fastidio leggero, fino a 3 su 10, che il mattino dopo è sparito va bene. Se è di più o resta, accorcia il movimento o salta quell’esercizio. Se un ginocchio si gonfia, si blocca o cede, o una spalla fa male di notte, fermati e fatti vedere.
+        </p>
+      </Card>
+
+      {GRUPPI.map((gr) => (
+        <section key={gr.nome} className="mb-6">
+          <h2 className="mb-3 text-2xl font-bold">{gr.nome}</h2>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            {gr.momenti.map((momento) => {
+              const r = routine.find((x) => x.id === `${momento}-${livello}`)!
+              const sc = SCHEDE[momento]
+              return (
+                <Card key={momento} className="grid grid-cols-[minmax(0,1fr)] content-start gap-3">
+                  <div>
+                    <p className="text-[13px] font-semibold text-acct">{sc.quando}</p>
+                    <h3 className="font-titolo text-xl font-bold">{sc.nome}</h3>
+                    <p className="mt-1 text-[15px] text-mut">{sc.descrizione}</p>
+                  </div>
+                  <ul aria-label={`Movimenti di ${sc.nome}`} className="-mx-5 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 [scrollbar-width:none]">
+                    {r.movimenti.map((id) => {
+                      const m = trovaMovimento(id)
+                      return m ? (
+                        <li key={id} className="w-27 shrink-0 snap-start">
+                          <span className="block aspect-[4/3] overflow-hidden rounded-xl bg-fig-sfondo">
+                            <Figura modello={m.modello} muscoli={{ principali: m.principali, secondari: [] }} etichetta={m.nome} />
+                          </span>
+                          <span className="mt-1.5 block text-[13px] leading-tight font-medium">{m.nome}</span>
+                          <span className="block text-[12px] text-mut">{descriviDose(m, livello)}</span>
+                        </li>
+                      ) : null
+                    })}
+                  </ul>
+                  <details className="text-[15px] text-mut">
+                    <summary className="inline-flex min-h-9 cursor-pointer items-center font-semibold text-acct">Perché così?</summary>
+                    <p>{sc.perche}</p>
+                  </details>
+                  <Link to={`/mobilita/${r.id}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-acc font-semibold text-acc-ink">
+                    <Play className="size-5" aria-hidden="true" /> Inizia · {r.giri ? `${r.giri} giri, ` : ''}circa {durataRoutine(r, trovaMovimento)} min
+                  </Link>
+                </Card>
+              )
+            })}
+          </div>
+        </section>
+      ))}
 
       <section className="mt-8">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -124,8 +161,8 @@ export default function Mobilita() {
           </Bottone>
         </div>
         {TIPI.map((tipo) => (
-          <div key={tipo} className="mb-5">
-            <h3 className="mb-2 font-semibold text-mut">{NOMI_TIPO[tipo]}</h3>
+          <details key={tipo} className="mb-2">
+            <summary className="flex min-h-12 cursor-pointer items-center font-semibold">{NOMI_TIPO[tipo]}</summary>
             <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
               {tuttiIMovimenti()
                 .filter((m) => m.tipo === tipo)
@@ -163,7 +200,7 @@ export default function Mobilita() {
                   </li>
                 ))}
             </ul>
-          </div>
+          </details>
         ))}
       </section>
 

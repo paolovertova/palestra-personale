@@ -35,13 +35,19 @@ interface Scena {
   /** I muscoli si colorano solo da questo lato (di lato: sempre il più vicino). */
   solo?: 1 | -1
   /** Il punto che resta fermo tra le due pose. */
-  fermo?: 'a' | 'a2' | 'w' | 'w2' | 'hp'
+  fermo?: 'a' | 'a2' | 'w' | 'w2' | 'hp' | 'k2'
   /** Muro a destra (1) o a sinistra (-1), dove arriva la parte più sporgente. */
   muro?: 1 | -1
   tappeto?: boolean
   sbarra?: boolean
   kettlebell?: boolean
   elastico?: boolean
+  /** L'elastico tra le due mani. */
+  elasticoMani?: boolean
+  /** Il cavo che arriva da destra, all'altezza del viso. */
+  cavo?: boolean
+  /** La gamba lontana sta su un gradino: il punto fermo resta in alto. */
+  gradino?: boolean
   dallAlto?: boolean
   /** Un giro tratteggiato attorno a una spalla o al bacino. */
   giro?: 'spalle' | 'bacino'
@@ -84,9 +90,43 @@ export const SCENE: Record<string, Scena> = {
   ponteUnaGamba: { tappeto: true, fermo: 'a2', A: { t: 180, testa: 184, b: [12, 2], g: [-50, -36, -110], g2: [-50, 80, 0] }, B: { t: 149, testa: 180, b: [10, 0], g: [-24, -24, -100], g2: [-12, 92, 0] } },
   grandeAllungamento: { fermo: 'a2', A: { t: -8, testa: -14, b: [96, 92, 0], b2: [90, 92, 0], g: [148, 160, 76], g2: [6, 94, 0] }, B: { t: -8, testa: -40, b: [-88, -90], b2: [90, 92, 0], g: [148, 160, 76], g2: [6, 94, 0] } },
 
+  /* prima della corsa e prima dei pesi */
+  slanciLaterali: { fronte: true, fermo: 'a2', A: { t: -90, b: [70, 110], b2: [110, 70], g: [104, 102], g2: [93, 90] }, B: { t: -93, b: [40, 20], b2: [140, 160], g: [42, 40], g2: [93, 90] } },
+  affondoDietro: { fermo: 'a2', A: { t: -90, b: [100, 60], b2: [84, 50], g: [92, 90, 0], g2: [88, 90, 0] }, B: { t: -84, b: [-84, -88], b2: [-80, -84], g: [112, 172, 74], g2: [6, 92, 0] } },
+  marcia: { fermo: 'a2', A: { t: -88, b: [60, -40], b2: [125, 70], g: [90, 92, 0], g2: [90, 90, 0] }, B: { t: -88, b: [125, 70], b2: [60, -40], g: [0, 96, 6], g2: [90, 90, 30] } },
+  piegamentiScapole: { tappeto: true, fermo: 'w', A: { t: -14, c: -4, testa: -10, b: [90, 90, 0], g: [164, 162, 82] }, B: { t: -17, c: 6, testa: 4, b: [90, 90, 0], g: [161, 160, 82] } },
+  torsioneQuadrupedia: { tappeto: true, fermo: 'hp', A: { t: -5, testa: 20, b: [110, -30], b2: [90, 90, 0], g: [90, 180, 180] }, B: { t: -12, testa: -40, b: [-112, 14], b2: [90, 90, 0], g: [90, 180, 180] } },
+  squatAlto: { A: { t: -90, b: [-82, -86], g: [88, 92, 0] }, B: { t: -62, testa: -70, b: [-62, -66], g: [-4, 110, 0] } },
+  cerniera: { A: { t: -90, b: [60, 200], b2: [60, 200], g: [88, 92, 0] }, B: { t: -28, testa: -18, b: [110, 262], b2: [110, 262], g: [74, 98, 0] } },
+  sospensioneAttiva: { fronte: true, sbarra: true, A: { t: -90, b: [-74, -84], b2: [-106, -96], g: [88, 90], g2: [92, 90] }, B: { t: -90, b: [-50, -76], b2: [-130, -104], g: [88, 90], g2: [92, 90] } },
+  /* mobilità */
+  scivolamentiMuro: { fronte: true, A: { t: -90, b: [12, -84], b2: [168, -96], g: [84, 88], g2: [96, 92] }, B: { t: -90, b: [-58, -72], b2: [-122, -108], g: [84, 88], g2: [96, 92] } },
+  mentoDietro: { muro: -1, A: { t: -90, testa: -52, b: [92, 86], g: [88, 91, 0] }, B: { t: -90, testa: -94, b: [92, 86], g: [88, 91, 0] } },
+  cerchioAnca: { fronte: true, fermo: 'a2', A: { t: -90, b: [48, 146], b2: [150, 120], g: [70, 96], g2: [92, 90] }, B: { t: -93, b: [48, 146], b2: [150, 120], g: [2, 96], g2: [92, 90] } },
+  dondolio: { tappeto: true, fermo: 'w', A: { t: -5, testa: -12, b: [90, 90, 0], g: [88, 180, 180] }, B: { t: -2, testa: -6, b: [48, 44, 0], g: [44, 180, 180] } },
+  estensioneToracica: { tappeto: true, fermo: 'hp', A: { t: 182, testa: 206, b: [-120, -30], g: [-50, 80, 0] }, B: { t: 176, c: 5, testa: 168, b: [196, 190], g: [-50, 80, 0] } },
+  /* allungamenti */
+  soleoMuro: { muro: 1, B: { t: -74, b: [6, -24], b2: [2, -26], g: [84, 126, 0], g2: [34, 110, 0] } },
+  femoraliSupino: { tappeto: true, fermo: 'hp', A: { t: 180, testa: 186, b: [-50, -40], g: [-76, 40, -40], g2: [0, 0, -86] }, B: { t: 180, testa: 186, b: [-54, -44], g: [-88, -86, 2], g2: [0, 0, -86] } },
+  cucciolo: { tappeto: true, testaSopra: true, B: { t: 32, c: -6, testa: 30, b: [12, 4, 0], g: [92, 180, 180] } },
+  respiro: { tappeto: true, fermo: 'hp', A: { t: 180, testa: 186, b: [6, -22], g: [-88, 2, -88] }, B: { t: 180, c: -3, testa: 186, b: [0, -28], g: [-88, 2, -88] } },
+  gambeMuro: { muro: 1, tappeto: true, B: { t: 180, testa: 186, b: [24, 4], g: [-84, -86, -170] } },
+  /* ginocchia, anche e postura: forza senza pesi */
+  sediaMuro: { muro: -1, B: { t: -90, b: [70, 30], g: [4, 90, 0] } },
+  gradino: { fermo: 'a2', gradino: true, A: { t: -88, b: [60, 10], g: [56, 80, 0], g2: [88, 91, 0] }, B: { t: -74, b: [30, 0], g: [62, 66, -16], g2: [28, 122, 0] } },
+  alzateFianco: { fronte: true, solo: 1, tappeto: true, fermo: 'hp', A: { t: 180, b: [40, 60], b2: [176, 190], g: [2, 2], g2: [24, 150] }, B: { t: 180, b: [40, 60], b2: [176, 190], g: [-32, -32], g2: [24, 150] } },
+  plankFianco: { fronte: true, solo: -1, tappeto: true, B: { t: 197, testa: 197, b: [-98, -98], b2: [90, 178], g: [15, 15], g2: [17, 17] } },
+  polpacciPiegati: { muro: 1, A: { t: -84, b: [10, -20], g: [62, 116, 0] }, B: { t: -84, b: [10, -20], g: [62, 116, 46] } },
+  punteSu: { muro: -1, A: { t: -96, b: [92, 86], g: [74, 74, 0] }, B: { t: -96, b: [92, 86], g: [74, 74, -30] } },
+  cagnolino: { tappeto: true, fermo: 'k2', A: { t: -5, testa: 6, b: [90, 90, 0], b2: [90, 90, 0], g: [90, 180, 180], g2: [90, 180, 180] }, B: { t: -5, testa: 0, b: [90, 90, 0], b2: [-6, -4], g: [176, 178, 96], g2: [90, 180, 180] } },
+  insettoMorto: { tappeto: true, fermo: 'hp', A: { t: 180, testa: 186, b: [-90, -90], b2: [-90, -90], g: [-90, 0, -90], g2: [-90, 0, -90] }, B: { t: 180, testa: 186, b: [-90, -90], b2: [196, 190], g: [-12, -6, -90], g2: [-90, 0, -90] } },
+  braccioY: { tappeto: true, fermo: 'hp', A: { t: 0, testa: 8, b: [14, 2], g: [180, 180, 172] }, B: { t: -9, testa: -4, b: [-30, -32], g: [180, 180, 172] } },
+  aperturaElastico: { fronte: true, elasticoMani: true, A: { t: -90, b: [88, 152], b2: [92, 28], g: [84, 88], g2: [96, 92] }, B: { t: -90, b: [84, 18], b2: [96, 162], g: [84, 88], g2: [96, 92] } },
+
   /* esercizi della palestra senza disegno */
   ginocchiaKettlebell: { tappeto: true, kettlebell: true, fermo: 'hp', A: { t: -126, testa: -108, b: [66, -50], g: [-14, -4, -74] }, B: { t: -112, testa: -94, b: [70, -48], g: [-62, 36, -40] } },
   russianTwist: { tappeto: true, kettlebell: true, fermo: 'hp', A: { t: -118, testa: -98, b: [40, -34], g: [-42, 48, -30] }, B: { t: -118, testa: -98, b: [92, 22], g: [-42, 48, -30] } },
+  facePull: { cavo: true, A: { t: -93, b: [2, -4], g: [82, 94, 0], g2: [98, 92, 0] }, B: { t: -93, b: [172, -24], g: [82, 94, 0], g2: [98, 92, 0] } },
   clamshell: { fronte: true, solo: 1, tappeto: true, elastico: true, fermo: 'hp', A: { t: 180, b: [-30, 40], b2: [176, 190], g: [8, 160], g2: [12, 162] }, B: { t: 180, b: [-30, 40], b2: [176, 190], g: [-46, 122], g2: [12, 162] } },
 }
 
@@ -357,6 +397,8 @@ function disegna(q: PosaCorpo, sc: Scena, m: MuscoliFigura): Disegnato {
 
 const fuori = (p: V[]) => ({ x0: Math.min(...p.map((v) => v[0])), x1: Math.max(...p.map((v) => v[0])), y0: Math.min(...p.map((v) => v[1])), y1: Math.max(...p.map((v) => v[1])) })
 
+/** Quanto è alto il gradino. */
+const GRADINO = 20
 const KETTLEBELL = '<path d="M-6,-1 q-1,-9 6,-9 t6,9" fill="none" stroke="var(--tratto)" stroke-width="5.5"/><path d="M-6,-1 q-1,-9 6,-9 t6,9" fill="none" stroke="#8b96b8" stroke-width="2.6"/><circle cy="9" r="11" fill="#5b6688" stroke="var(--tratto)" stroke-width="2"/><path d="M-6,5 q1.5,-5 6,-5.5" stroke="#c7d0ea" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M-7,17.5 h14" stroke="var(--tratto)" stroke-width="2"/>'
 
 export const haCorpo = (modello: string | undefined): modello is string => !!modello && modello in SCENE
@@ -369,7 +411,7 @@ export function svgCorpo(modello: string, posizione: 'A' | 'B', m: MuscoliFigura
     const d = disegna(q, sc, m)
     const f = fuori(d.punti)
     // i piedi (o la schiena) a terra; appesi o visti dall'alto si allinea il punto fermo
-    const dy = sc.sbarra ? -d.j.w[1] : sc.dallAlto ? 0 : -f.y1
+    const dy = sc.sbarra ? -d.j.w[1] : sc.dallAlto ? 0 : sc.gradino ? -d.j.a2[1] - 6 - GRADINO : -f.y1
     const dx = -(d.j[fermo] ?? [0, 0])[0]
     return { d, dx, dy, f: { x0: f.x0 + dx, x1: f.x1 + dx, y0: f.y0 + dy, y1: f.y1 + dy } }
   })
@@ -378,7 +420,7 @@ export function svgCorpo(modello: string, posizione: 'A' | 'B', m: MuscoliFigura
     x0: Math.min(...pose.map((p) => p.f.x0)) - (sc.muro === -1 ? 10 : 6),
     x1: Math.max(...pose.map((p) => p.f.x1)) + (sc.muro === 1 ? 10 : 6),
     y0: Math.min(...pose.map((p) => p.f.y0)) - 7,
-    y1: Math.max(...pose.map((p) => p.f.y1)) + 9,
+    y1: Math.max(0, ...pose.map((p) => p.f.y1)) + 9,
   }
   const terra = sc.sbarra ? b.y1 + 2 : 0
   const muro = sc.muro === 1 ? b.x1 - 9 : b.x0 + 9
@@ -386,6 +428,7 @@ export function svgCorpo(modello: string, posizione: 'A' | 'B', m: MuscoliFigura
   const attrezzi = sc.dallAlto
     ? `<rect x="${n1(b.x0 - 4)}" y="${n1(b.y0 + 14)}" width="${n1(b.x1 - b.x0 + 8)}" height="${n1(b.y1 - b.y0 - 24)}" rx="8" fill="var(--tappeto)" opacity=".55"/>`
     : `<rect x="-900" y="${terra}" width="1800" height="900" fill="var(--terra)"/>` +
+      (sc.gradino ? `<rect x="-34" y="${-GRADINO}" width="46" height="${GRADINO}" rx="2" fill="var(--tappeto)" stroke="var(--tratto)" stroke-width="1.5"/>` : '') +
       (sc.tappeto ? `<rect x="${n1(b.x0 + 1)}" y="-1" width="${n1(b.x1 - b.x0 - 2)}" height="5" rx="2.5" fill="var(--tappeto)"/>` : '') +
       (sc.muro ? `<rect x="${sc.muro === 1 ? n1(muro) : -900}" y="-900" width="${sc.muro === 1 ? 900 : n1(900 + muro)}" height="${900 + terra}" fill="var(--muro)"/><path d="M${n1(muro)},-900 V${terra}" stroke="var(--tratto)" stroke-width="1.5" opacity=".55"/>` : '')
   const sbarra = sc.sbarra ? `<path d="M${n1(b.x0 - 14)},0 H${n1(b.x1 + 14)}" stroke="var(--tratto)" stroke-width="7" stroke-linecap="round"/><path d="M${n1(b.x0 - 14)},0 H${n1(b.x1 + 14)}" stroke="#8b96b8" stroke-width="3.5" stroke-linecap="round"/>` : ''
@@ -394,7 +437,9 @@ export function svgCorpo(modello: string, posizione: 'A' | 'B', m: MuscoliFigura
     .map(([x, y]) => (sc.giro === 'spalle' ? `<circle cx="${n1(x)}" cy="${n1(y)}" r="50" fill="none" stroke="var(--giro)" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/>` : `<ellipse cx="0" cy="${n1(y)}" rx="30" ry="9" fill="none" stroke="var(--giro)" stroke-width="2.5" stroke-dasharray="1 7" stroke-linecap="round"/>`))
     .join('')
   const elastico = sc.elastico ? `<path d="M${n1(j.k[0] - 7)},${n1(j.k[1])} L${n1(j.k2[0] - 7)},${n1(j.k2[1])}" stroke="var(--tappeto)" stroke-width="5" stroke-linecap="round"/>` : ''
-  const corpo = `<g transform="translate(${n1(scelta.dx)} ${n1(scelta.dy)})">${scelta.d.svg}${elastico}${giri}</g>`
+  const tra = sc.elasticoMani ? `<path d="M${n1(j.w[0])},${n1(j.w[1])} L${n1(j.w2[0])},${n1(j.w2[1])}" stroke="#3ddc97" stroke-width="4" stroke-linecap="round"/>` : ''
+  const cavo = sc.cavo ? `<path d="M${n1(j.w[0] + 5)},${n1(j.w[1] - 1)} L150,${n1(j.w[1] - 4)}" stroke="var(--giro)" stroke-width="2"/><circle cx="${n1(j.w[0] + 4)}" cy="${n1(j.w[1] - 1)}" r="3" fill="var(--giro)"/>` : ''
+  const corpo = `<g transform="translate(${n1(scelta.dx)} ${n1(scelta.dy)})">${scelta.d.svg}${elastico}${tra}${cavo}${giri}</g>`
   const esc = etichetta.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
   return `<svg viewBox="${n1(b.x0)} ${n1(b.y0)} ${n1(b.x1 - b.x0)} ${n1((sc.sbarra ? terra + 6 : b.y1) - b.y0)}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc}">${attrezzi}${sc.sbarra ? corpo + sbarra : corpo}</svg>`
 }

@@ -1,5 +1,6 @@
 import { leggiPianoCibo, pianoCiboTesto, pianoRispettato, tuttiIFatti } from '../diario/pianoCibo'
 import { tutteLeCamminate } from '../diario/camminate'
+import type { Salute } from '../diario/salute'
 import { CICLO, inScarico, leggiRientriSaltati, leggiScarichiSaltati, settimanaCiclo } from '../allenamento/scarico'
 import { db } from '../../db/db'
 import { leggiIntegratori, PASTI, UMORI, tuttiIPasti, tuttiIPresi } from '../diario/diario'
@@ -22,7 +23,8 @@ export async function segnaMobilita(routine: string, data = giorno()) {
 }
 
 export async function caricaDati(oggi = new Date()): Promise<Dati> {
-  const [sedute, corse, misure, benessere, piano, mobilita, pasti, integratori, presi, pianoCibo, ciboFatti, scarichiSaltati, rientriSaltati, camminate] = await Promise.all([
+  const perData = async <T>(prefisso: string) => Object.fromEntries((await db.meta.where('chiave').startsWith(prefisso).toArray()).map((r) => [r.chiave.slice(prefisso.length), r.valore as T])) as Record<string, T>
+  const [sedute, corse, misure, benessere, piano, mobilita, pasti, integratori, presi, pianoCibo, ciboFatti, scarichiSaltati, rientriSaltati, camminate, salute, acqua] = await Promise.all([
     db.sedute.toArray(),
     db.corse.toArray(),
     db.misure.toArray(),
@@ -37,8 +39,10 @@ export async function caricaDati(oggi = new Date()): Promise<Dati> {
     leggiScarichiSaltati(),
     leggiRientriSaltati(),
     tutteLeCamminate(),
+    perData<Salute>('salute:'),
+    perData<number>('acqua:'),
   ])
-  return { sedute, corse, misure, benessere, piano, mobilita, oggi, pasti, integratori, presi, pianoCibo, ciboFatti, scarichiSaltati, rientriSaltati, camminate }
+  return { sedute, corse, misure, benessere, piano, mobilita, oggi, pasti, integratori, presi, pianoCibo, ciboFatti, scarichiSaltati, rientriSaltati, camminate, salute, acqua }
 }
 
 /** I dati della persona in testo, per il coach con l'intelligenza artificiale. */

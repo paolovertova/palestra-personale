@@ -4,14 +4,14 @@ import { useTimer } from '../../store/timer'
 
 /** Il recupero in corso: una barra sopra le schede, visibile in tutta l'app. */
 export function BarraTimer() {
-  const { fine, durata, prossimo, aggiungi, ferma } = useTimer()
+  const { fine, anello, durata, prossimo, aggiungi, ferma } = useTimer()
   const [, setTic] = useState(0)
   useEffect(() => {
     if (!fine) return
     const t = setInterval(() => setTic((x) => x + 1), 250)
     return () => clearInterval(t)
   }, [fine])
-  if (!fine) return null
+  if (!fine || anello) return null
   const resto = Math.max(0, Math.ceil((fine - Date.now()) / 1000))
   const quota = durata ? resto / durata : 0
   return (

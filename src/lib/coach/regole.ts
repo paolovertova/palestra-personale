@@ -3,7 +3,8 @@ import { giorniAllenati, leggeroIl, senzaLeggeri } from '../allenamento/scarico'
 import { giornoSettimana, NOMI_GIORNI } from '../allenamento/piano'
 import { cercaEsercizi, trovaEsercizio } from '../esercizi/catalogo'
 import { tuttiIMovimenti } from '../mobilita/movimenti'
-import { resoconto, type Dati } from './analisi'
+import type { Dati } from './analisi'
+import { resoconto } from './resoconto'
 
 /** Le domande pronte: il coach risponde anche senza intelligenza artificiale. */
 export const DOMANDE = {

@@ -1,7 +1,7 @@
 import clsx from 'clsx'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Scarico } from '../components/oggi/Scarico'
-import { Ruler, Volume2 } from 'lucide-react'
+import { Ruler } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { CartolinaSettimana } from '../components/cartolina/Cartolina'
@@ -10,19 +10,18 @@ import { Colonne } from '../components/grafici/Colonne'
 import { GraficoLinea } from '../components/grafici/Linea'
 import { Fiamma, Medaglione } from '../components/scene/Icone'
 import { Conta } from '../components/ui/Conta'
-import { Bottone, classiBottone } from '../components/ui/Bottone'
+import { classiBottone } from '../components/ui/Bottone'
 import { Oggetto } from '../components/tre/Oggetto'
 import { Card } from '../components/ui/Card'
+import { ResocontoRagionato } from '../components/progressi/Resoconto'
 import { Testata } from '../components/scene/Testata'
 import { Segmentato } from '../components/ui/Segmentato'
 import { kgMassimo, record, serieLavoro } from '../lib/allenamento/calcoli'
 import { dataBreve, daGiorno, giorno, numero, piuGiorni } from '../lib/allenamento/piano'
-import { parla } from '../lib/assistente/voce'
-import { medaglie, puntiForti, resoconto, serieDiGiorni, settimana } from '../lib/coach/analisi'
+import { medaglie, serieDiGiorni, settimana } from '../lib/coach/analisi'
 import { caricaDati } from '../lib/coach/dati'
 import { leggiCorrezioni } from '../lib/obiettivi/anno'
 import { trovaEsercizio } from '../lib/esercizi/catalogo'
-import { useImpostazioni } from '../store/impostazioni'
 
 /** Cosa c'è scritto su ogni medaglia. */
 const SIGLA: Record<string, string> = { primo: '1°', dieci: '10', cinquanta: '50', record5: '5 PR', record25: '25 PR', corsa1: '1°', '5k': '5K', '10k': '10K', mezza: '21K', '100km': '100', mob10: '10', serie7: '7', serie30: '30' }
@@ -32,15 +31,13 @@ type Vista = 'andamento' | 'settimana' | 'palestra' | 'corsa' | 'medaglie'
 export default function Progressi() {
   const d = useLiveQuery(() => caricaDati(), [])
   const correzioni = useLiveQuery(leggiCorrezioni, [])
-  const voce = useImpostazioni((s) => s.voce)
-  const [vista, setVista] = useState<Vista>('andamento')
+  const [vista, setVista] = useState<Vista>('settimana')
   const [scelto, setScelto] = useState('')
   if (!d) return null
 
   const ora = settimana(d, d.oggi)
   const prima = settimana(d, piuGiorni(d.oggi, -7))
   const serie = serieDiGiorni(d)
-  const testoResoconto = resoconto(d)
 
   // le ultime 8 settimane
   const otto = Array.from({ length: 8 }, (_, k) => settimana(d, piuGiorni(d.oggi, -7 * (7 - k))))
@@ -77,8 +74,8 @@ export default function Progressi() {
           valore={vista}
           onCambia={setVista}
           opzioni={[
-            { valore: 'andamento', etichetta: 'Andamento' },
             { valore: 'settimana', etichetta: 'Resoconto' },
+            { valore: 'andamento', etichetta: 'Andamento' },
             { valore: 'palestra', etichetta: 'Palestra' },
             { valore: 'corsa', etichetta: 'Corsa' },
             { valore: 'medaglie', etichetta: 'Medaglie' },
@@ -90,31 +87,8 @@ export default function Progressi() {
       {vista === 'settimana' && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div className="lg:col-span-2">
-            <CartolinaSettimana d={d} />
+            <ResocontoRagionato d={d} />
           </div>
-          <div className="lg:col-span-2">
-            <Scarico data={giorno()} />
-          </div>
-          <Card>
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-lg font-bold">Resoconto della settimana</h2>
-              {voce && (
-                <Bottone piccolo onClick={() => parla(testoResoconto)}>
-                  <Volume2 aria-hidden="true" /> Ascolta
-                </Bottone>
-              )}
-            </div>
-            <p className="mt-2 text-[15px] whitespace-pre-line">{testoResoconto}</p>
-          </Card>
-          <Card>
-            <h2 className="text-lg font-bold">I tuoi punti forti</h2>
-            <ul className="mt-2 grid list-disc gap-1.5 pl-5 text-[15px]">
-              {puntiForti(d).map((p) => (
-                <li key={p}>{p}</li>
-              ))}
-              {puntiForti(d).length === 0 && <li className="list-none text-mut">Allenati qualche giorno e li scopriamo insieme.</li>}
-            </ul>
-          </Card>
           <Card className="lg:col-span-2">
             <h2 className="text-lg font-bold">Piano rispettato, ultime 8 settimane</h2>
             <div className="mt-3">
@@ -125,6 +99,13 @@ export default function Progressi() {
               />
             </div>
           </Card>
+          <div className="lg:col-span-2">
+            <Scarico data={giorno()} />
+          </div>
+          <section className="lg:col-span-2">
+            <h2 className="mb-3 text-xl font-bold">La cartolina della settimana</h2>
+            <CartolinaSettimana d={d} />
+          </section>
         </div>
       )}
 

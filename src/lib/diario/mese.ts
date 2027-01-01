@@ -1,3 +1,4 @@
+import { CURA_DAL } from '../mobilita/cura'
 import type { Dati } from '../coach/analisi'
 import { fattoIl } from '../coach/analisi'
 import { eMalato, giorno, giornoDelPiano, giornoSettimana, pausaDi, pianoDel, type GiornoPiano, type TipoGiorno } from '../allenamento/piano'
@@ -25,10 +26,11 @@ export function giorniDelMese(d: Dati, anno: number, mese: number): { vuoti: num
 export function giornoMese(d: Dati, data: string): GiornoMese {
   const piano = pianoDel(d.piano, data)
   const g = giornoDelPiano(piano, data)
-  const { fatto } = fattoIl({ ...d, piano }, data)
   const palestra = d.sedute.some((s) => s.data === data && serieLavoro(s).length > 0)
   const corsa = d.corse.some((c) => c.data === data)
   const mobilita = d.mobilita.some((m) => m.data === data)
+  // nei riposi la mobilità di ogni giorno non è un allenamento: il giorno resta di riposo
+  const fatto = fattoIl({ ...d, piano }, data).fatto && !(g.tipo === 'riposo' && !palestra && !corsa && data >= CURA_DAL)
   const veri = { palestra, corsa, mobilita, riposo: false }
   const altro: TipoGiorno | undefined = palestra ? 'palestra' : corsa ? 'corsa' : mobilita ? 'mobilita' : undefined
   return { data, g, tipo: veri[g.tipo] ? g.tipo : fatto && altro ? altro : g.tipo, fatto, pausa: pausaDi(piano, data), malato: eMalato(piano, data), gara: g.tipo === 'corsa' && g.corsa?.tipo === 'gara' }

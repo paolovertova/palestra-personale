@@ -1,4 +1,5 @@
 import type { IdPasto } from '../diario/diario'
+import type { Salute } from '../diario/salute'
 import type { PianoCibo } from '../diario/pianoCibo'
 import type { Benessere, Corsa, Misure, Seduta } from '../../db/db'
 import { kgMassimo, record, serieLavoro, volumeSeduta } from '../allenamento/calcoli'
@@ -31,6 +32,10 @@ export interface Dati {
   pianoCibo?: PianoCibo | null
   /** I pasti del piano spuntati, per data. */
   ciboFatti?: Record<string, IdPasto[]>
+  /** Passi, sonno e HRV, per data. */
+  salute?: Record<string, Salute>
+  /** L'acqua bevuta in ml, per data. */
+  acqua?: Record<string, number>
 }
 
 /** Cosa c'era in programma in un giorno e se l'hai fatto. */
@@ -238,28 +243,6 @@ export function puntiForti(d: Dati): string[] {
   const sett = settimana(d, d.oggi)
   if (sett.previsti && sett.fatti === sett.previsti) out.push('Questa settimana finora hai fatto tutto quello che era in programma.')
   return out
-}
-
-/** Il resoconto della settimana in testo (per il coach e la voce). */
-export function resoconto(d: Dati, quando = d.oggi): string {
-  const ora = settimana(d, quando)
-  const prima = settimana(d, piuGiorni(quando, -7))
-  const righe = [
-    `Allenamenti fatti: ${ora.fatti} su ${ora.previsti} previsti finora (la settimana scorsa ${prima.fatti} su ${prima.previsti}).`,
-    ora.volume ? `In palestra hai sollevato ${numero(Math.round(ora.volume / 100) / 10)} tonnellate (scorsa: ${numero(Math.round(prima.volume / 100) / 10)}).` : 'Nessuna seduta di palestra segnata.',
-    ora.km ? `Corsa: ${numero(ora.km)} km in ${ora.corse} ${ora.corse === 1 ? 'uscita' : 'uscite'} (scorsa: ${numero(prima.km)} km).` : 'Nessuna corsa segnata.',
-    `Stretching e mobilità: ${ora.mobilita} ${ora.mobilita === 1 ? 'volta' : 'volte'}.`,
-  ]
-  if (ora.record.length) righe.push(`Nuovi record: ${ora.record.join(', ')}.`)
-  if (ora.sonno) righe.push(`Hai dormito in media ${numero(ora.sonno)} ore.`)
-  const pesi = [...d.misure].filter((m) => m.peso).sort((a, b) => a.id.localeCompare(b.id))
-  if (pesi.length >= 2) {
-    const diff = pesi[pesi.length - 1].peso! - pesi[pesi.length - 2].peso!
-    if (Math.abs(diff) >= 0.1) righe.push(`Peso: ${numero(pesi[pesi.length - 1].peso!)} kg (${diff > 0 ? '+' : ''}${numero(Math.round(diff * 10) / 10)}).`)
-  }
-  const migl = cosaMigliorare(d)[0]
-  if (migl) righe.push(`Prossimo passo: ${migl.testo}`)
-  return righe.join('\n')
 }
 
 /* ---------- medaglie ---------- */
