@@ -95,7 +95,7 @@ function conti(d: Dati, date: string[]) {
   const km = corse.reduce((t, c) => t + c.km, 0)
   return {
     date, previsti: previsti.length, fatti: previsti.filter((f) => f.fatto).length, saltati: previsti.filter((f) => !f.fatto).map((f) => f.x),
-    sedute, giorniPesi: new Set(sedute.map((s) => s.data)).size, volume: sedute.reduce((t, s) => t + volumeSeduta(s), 0),
+    sedute, giorniPesi: new Set(sedute.filter((s) => !s.mini).map((s) => s.data)).size, volume: sedute.reduce((t, s) => t + volumeSeduta(s), 0),
     corse, km, ritmo: km ? minuti / km : 0, notti, passi, acqua, cibo, curaFatta, curaPrevista, risvegli,
   }
 }

@@ -20,6 +20,8 @@ export interface Esercizio {
   /** Esercizi a tempo (secondi al posto delle ripetizioni), es. plank. */
   aTempo?: boolean
   personale?: boolean
+  /** Le ripetizioni sono per ogni gamba. */
+  perGamba?: boolean
 }
 
 const E = (e: Omit<Esercizio, 'salto'> & { salto?: number }): Esercizio => ({ salto: e.kgIniziale >= 60 ? 5 : 2.5, ...e, passi: e.passi.map(testo), errore: testo(e.errore) })
@@ -130,6 +132,19 @@ export const ESERCIZI: Esercizio[] = [
     errore: 'Spingere con la gamba che resta a terra o far cedere il ginocchio verso l’interno.' }),
   E({ id: 'ponte-glutei', nome: 'Ponte glutei', gruppo: 'Gambe', principali: ['glutei'], secondari: ['femorali'], modello: 'ponteGlutei', attrezzo: 'corpo libero', kgIniziale: 0,
     passi: ['Sdraiato, ginocchia piegate, piedi a terra larghi come il bacino.', 'Spingi coi talloni e alza il bacino finché il corpo è dritto dalle spalle alle ginocchia.', 'Stringi i glutei 2 secondi in alto e scendi piano.'], errore: 'Inarcare la schiena invece di salire coi glutei.' }),
+  // gambe a corpo libero, per la mini scheda dopo la corsa
+  E({ id: 'alzate-fianco', nome: 'Alzate della gamba sul fianco', gruppo: 'Gambe', principali: ['glutei'], secondari: [], modello: 'alzateFianco', attrezzo: 'corpo libero', kgIniziale: 0, perGamba: true,
+    passi: ['Sdraiato sul fianco, la gamba sotto piegata e quella sopra tesa.', 'Alza la gamba tesa, un po’ indietro, punta del piede in avanti.', 'Scendi piano. Finisci un lato, poi cambia.'], errore: 'Portare la gamba in avanti: deve restare in linea col corpo o poco dietro.' }),
+  E({ id: 'polpacci-libero', nome: 'Polpacci a corpo libero', gruppo: 'Gambe', principali: ['polpacci'], secondari: [], modello: 'puntePiedi', attrezzo: 'corpo libero', kgIniziale: 0,
+    passi: ['In piedi, una mano al muro per l’equilibrio.', 'Sali sulle punte più in alto che puoi e resta un secondo.', 'Scendi in 3 secondi.'], errore: 'Rimbalzare veloce senza salire fino in cima.' }),
+  E({ id: 'polpacci-piegati', nome: 'Polpacci a ginocchia piegate', gruppo: 'Gambe', principali: ['polpacci'], secondari: [], modello: 'polpacciPiegati', attrezzo: 'corpo libero', kgIniziale: 0,
+    passi: ['Mani al muro, ginocchia un po’ piegate e ferme.', 'Sali sulle punte senza distendere le ginocchia.', 'Scendi in 3 secondi.'], errore: 'Raddrizzare le ginocchia mentre sali.' }),
+  E({ id: 'sedia-muro', nome: 'Sedia al muro', gruppo: 'Gambe', principali: ['quadricipiti'], secondari: ['glutei'], modello: 'sediaMuro', attrezzo: 'corpo libero', kgIniziale: 0, aTempo: true,
+    passi: ['Schiena al muro, piedi avanti.', 'Scendi come se ti sedessi e resta fermo.', 'Peso su tutto il piede, respira.'], errore: 'Scendere troppo subito: se le ginocchia danno fastidio resta più in alto.' }),
+  E({ id: 'ponte-una-gamba', nome: 'Ponte su una gamba', gruppo: 'Gambe', principali: ['glutei'], secondari: ['femorali'], modello: 'ponteUnaGamba', attrezzo: 'corpo libero', kgIniziale: 0, perGamba: true,
+    passi: ['Sdraiato, un piede a terra e l’altra gamba tesa.', 'Spingi sul tallone e alza il bacino.', 'Resta un secondo in alto e scendi piano. Poi cambia gamba.'], errore: 'Bacino che pende da un lato. Se è troppo, usa tutte e due le gambe.' }),
+  E({ id: 'gradino', nome: 'Discesa lenta dal gradino', gruppo: 'Gambe', principali: ['quadricipiti'], secondari: ['glutei'], modello: 'gradino', attrezzo: 'corpo libero', kgIniziale: 0, perGamba: true,
+    passi: ['In piedi su un gradino basso, un piede nel vuoto.', 'Piega la gamba d’appoggio in 3 secondi finché il tallone sfiora terra.', 'Risali. Finisci una gamba, poi cambia.'], errore: 'Ginocchio che cade in dentro. Se dà fastidio, usa un gradino più basso o saltalo.' }),
   E({ id: 'clamshell', nome: 'Clamshell con elastico', gruppo: 'Gambe', principali: ['glutei'], secondari: [], modello: 'clamshell', attrezzo: 'corpo libero', kgIniziale: 0,
     passi: ['Sdraiato su un fianco, ginocchia piegate, elastico sopra le ginocchia.', 'Piedi uniti: apri il ginocchio di sopra come una conchiglia.', 'Il bacino resta fermo, non ruotare all’indietro.', 'Torna piano. Fai tutte le ripetizioni, poi cambia lato.'],
     errore: 'Ruotare il bacino invece di aprire l’anca.' }),

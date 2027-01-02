@@ -21,6 +21,8 @@ export interface Seduta {
   sensazione?: Sensazione
   /** Come ti sentivi da 1 (a pezzi) a 10 (al massimo): da qui si ricava la sensazione. */
   voto?: number
+  /** Fatto nella mini scheda dopo la corsa: non conta come un giorno di palestra. */
+  mini?: boolean
 }
 
 export type Sensazione = 'facile' | 'medio' | 'difficile'

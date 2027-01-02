@@ -30,6 +30,18 @@ const LUNEDI: GiornoPiano = { tipo: 'corsa', nome: 'Corsa facile', esercizi: [],
 const GIOVEDI: GiornoPiano = { tipo: 'corsa', nome: 'Corsa media', esercizi: [], corsa: { tipo: 'facile', km: 3.25, dal: DAL_28, testo: LENTA, fissa: true } }
 const SABATO: GiornoPiano = { tipo: 'corsa', nome: 'Corsa lunga', esercizi: [], corsa: { tipo: 'lunga', km: 3.75, dal: DAL_28, testo: LENTA } }
 
+/** Le gambe dopo le due corse brevi, a corpo libero: il lunedì poco (il giorno dopo ci sono leg press e squat), il giovedì di più. */
+const GAMBE: Record<number, VocePiano[]> = {
+  0: [v('ponte-glutei', 2, 12, 45), v('alzate-fianco', 2, 12, 45), v('polpacci-libero', 2, 15, 45)],
+  3: [v('sedia-muro', 2, 30, 45), v('ponte-una-gamba', 2, 8, 45), v('gradino', 2, 8, 45), v('polpacci-piegati', 2, 15, 45)],
+}
+/** Aggiunge la mini scheda di gambe alle corse di lunedì e giovedì; mai alla lunga. */
+export function conGambeDopoCorsa(p: Piano): Piano {
+  const metti = (giorni: GiornoPiano[]) => giorni.map((g, i) => (GAMBE[i] && g.tipo === 'corsa' && g.corsa?.tipo !== 'lunga' && !g.mini ? { ...g, mini: true, esercizi: GAMBE[i] } : g))
+  if (p.prossimo?.dal === DAL_28) return { ...p, prossimo: { ...p.prossimo, giorni: metti(p.prossimo.giorni) } }
+  return p.prima?.al === DAL_28 ? { ...p, giorni: metti(p.giorni) } : p
+}
+
 export const GIORNI_28: GiornoPiano[] = [
   LUNEDI,
   MARTEDI,

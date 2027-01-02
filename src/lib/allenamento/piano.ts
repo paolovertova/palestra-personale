@@ -31,7 +31,11 @@ export interface GiornoPiano {
   corsa?: { tipo: TipoCorsa; km: number; testo?: string; dal?: string; fissa?: boolean }
   /** Routine di mobilità o stretching del giorno (id di routinePronte o personale). */
   routine?: string
+  /** Nei giorni di corsa: gli esercizi sono una mini scheda da fare dopo. */
+  mini?: boolean
 }
+
+export const haMiniScheda = (g: GiornoPiano) => g.tipo === 'corsa' && !!g.mini && g.esercizi.length > 0
 
 export interface Piano {
   giorni: GiornoPiano[]

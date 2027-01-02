@@ -41,7 +41,7 @@ export interface Dati {
 /** Cosa c'era in programma in un giorno e se l'hai fatto. */
 export function fattoIl(d: Dati, data: string): { previsto: boolean; fatto: boolean } {
   const g = giornoDelPiano(d.piano, data)
-  const palestra = d.sedute.some((s) => s.data === data && serieLavoro(s).length > 0)
+  const palestra = d.sedute.some((s) => s.data === data && !s.mini && serieLavoro(s).length > 0)
   const corsa = d.corse.some((c) => c.data === data)
   const mob = d.mobilita.some((m) => m.data === data)
   if (g.tipo === 'riposo') return { previsto: false, fatto: palestra || corsa || mob }
@@ -71,7 +71,7 @@ export function serieDiGiorni(d: Dati): number {
 }
 
 const tra = <T extends { data: string }>(lista: T[], da: string, a: string) => lista.filter((x) => x.data >= da && x.data < a)
-const giorniPalestra = (sedute: Seduta[]) => new Set(sedute.filter((s) => serieLavoro(s).length).map((s) => s.data)).size
+const giorniPalestra = (sedute: Seduta[]) => new Set(sedute.filter((s) => !s.mini && serieLavoro(s).length).map((s) => s.data)).size
 
 export interface Settimana {
   da: string

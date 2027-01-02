@@ -41,7 +41,7 @@ export interface Crescita {
 }
 
 export function crescita(d: Dati, stelle: Record<string, string[]>): Crescita {
-  const palestre = new Set(d.sedute.filter((s) => serieLavoro(s).length > 0).map((s) => s.data))
+  const palestre = new Set(d.sedute.filter((s) => !s.mini && serieLavoro(s).length > 0).map((s) => s.data))
   const perGiorno = new Map<string, number>()
   const piu = (data: string, n: number) => perGiorno.set(data, (perGiorno.get(data) ?? 0) + n)
   palestre.forEach((x) => piu(x, PUNTI.palestra))

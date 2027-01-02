@@ -86,7 +86,7 @@ export default function Allenamento() {
     // 0 = voto tolto; senza voto resta la scelta di quando c'erano facile, medio e difficile
     const sensazione = x ? sensazioneDelVoto(x) : x === 0 ? undefined : info.seduta?.sensazione
     setSerie(nuove)
-    void db.sedute.put({ id: `${data}|${e.id}`, data, esercizio: e.id, serie: nuove, note: n || undefined, ...(sensazione ? { sensazione } : {}), ...(x ? { voto: x } : {}) })
+    void db.sedute.put({ id: `${data}|${e.id}`, data, esercizio: e.id, serie: nuove, note: n || undefined, ...(sensazione ? { sensazione } : {}), ...(x ? { voto: x } : {}), ...(g.tipo === 'corsa' ? { mini: true } : {}) })
   }
   const scegli = (x: number | undefined, el?: Element) => {
     setVoto(x)
@@ -154,7 +154,7 @@ export default function Allenamento() {
     if (restano === 0) {
       const prossimo = g.esercizi[i + 1] && trovaEsercizio(g.esercizi[i + 1].esercizio)
       setAvviso(prossimo ? '' : testo('Allenamento finito, bravo!'))
-      if (prossimo && imp.timerAutomatico) avviaTimer(Math.max(voce.recupero, 90), prossimo.nome)
+      if (prossimo && imp.timerAutomatico) avviaTimer(Math.max(voce.recupero, g.tipo === 'corsa' ? 0 : 90), prossimo.nome)
     }
   }
 
@@ -250,7 +250,7 @@ export default function Allenamento() {
               </p>
               <div className={clsx('grid gap-2.5', conKg ? 'grid-cols-2' : 'grid-cols-[minmax(0,1fr)]')}>
                 {conKg && <Numero valore={attiva.kg} passo={e.salto >= 5 ? 2.5 : 1.25} unita="kg" etichetta={`${nomeSerie(qui)}, chili`} onCambia={(kg) => cambiaKg(qui, kg)} />}
-                <Numero valore={attiva.rip} passo={e.aTempo ? 5 : 1} unita={e.aTempo ? 'secondi' : 'ripetizioni'} etichetta={`${nomeSerie(qui)}, ${e.aTempo ? 'secondi' : 'ripetizioni'}`} onCambia={(rip) => cambia(qui, { rip })} />
+                <Numero valore={attiva.rip} passo={e.aTempo ? 5 : 1} unita={e.aTempo ? 'secondi' : e.perGamba ? 'per gamba' : 'ripetizioni'} etichetta={`${nomeSerie(qui)}, ${e.aTempo ? 'secondi' : 'ripetizioni'}`} onCambia={(rip) => cambia(qui, { rip })} />
               </div>
               {ultimaVolta && !attiva.riscaldamento && (
                 <p className="mt-2.5 text-center text-[14px] text-white/70">

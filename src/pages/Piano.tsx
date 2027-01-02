@@ -10,7 +10,7 @@ import { Testata } from '../components/scene/Testata'
 import { Segmentato } from '../components/ui/Segmentato'
 import type { TipoCorsa } from '../db/db'
 import { leggiProgramma, salvaProgramma } from '../lib/allenamento/oggi'
-import { dataBreve, giorno, leggiPiano, lunediDi, numero, piuGiorni, NOMI_GIORNI, NOMI_TIPO_GIORNO, PIANO_INIZIALE, salvaPiano, type GiornoPiano, type Piano as TPiano, type TipoGiorno, type VocePiano } from '../lib/allenamento/piano'
+import { dataBreve, giorno, haMiniScheda, leggiPiano, lunediDi, numero, piuGiorni, NOMI_GIORNI, NOMI_TIPO_GIORNO, PIANO_INIZIALE, salvaPiano, type GiornoPiano, type Piano as TPiano, type TipoGiorno, type VocePiano } from '../lib/allenamento/piano'
 import { NOMI_CORSA, PROGRAMMI, programmaDi, settimanaProgramma } from '../lib/corsa/corsa'
 import { GRUPPI, trovaEsercizio, tuttiGliEsercizi } from '../lib/esercizi/catalogo'
 import { tutteLeRoutine } from '../lib/mobilita/routine'
@@ -177,7 +177,7 @@ export default function Piano() {
 
 function riassunto(g: GiornoPiano, nomeRoutine?: string): string {
   if (g.tipo === 'palestra') return g.esercizi.map((v) => trovaEsercizio(v.esercizio)?.nome ?? v.esercizio).join(' · ') || 'Nessun esercizio'
-  if (g.tipo === 'corsa') return `${NOMI_CORSA[g.corsa?.tipo ?? 'facile']}, ${numero(g.corsa?.km ?? 5)} km · stretching prima e dopo`
+  if (g.tipo === 'corsa') return `${NOMI_CORSA[g.corsa?.tipo ?? 'facile']}, ${numero(g.corsa?.km ?? 5)} km${haMiniScheda(g) ? ' · poi gambe a corpo libero' : ''} · stretching prima e dopo`
   if (g.tipo === 'mobilita') return nomeRoutine ?? 'Mobilità'
   return 'Recupero'
 }
@@ -196,6 +196,8 @@ function EditorGiorno({ g, onCambia, routine }: { g: GiornoPiano; onCambia: (g: 
       tipo,
       nome: g.nome === NOMI_TIPO_GIORNO[g.tipo] || !g.nome ? NOMI_TIPO_GIORNO[tipo] : g.nome,
       corsa: tipo === 'corsa' ? (g.corsa ?? { tipo: 'facile', km: 5 }) : g.corsa,
+      // gli esercizi della palestra non diventano la mini scheda della corsa, e viceversa
+      ...(g.mini && tipo !== 'corsa' ? { mini: undefined, esercizi: [] } : {}),
       routine: tipo === 'mobilita' ? (g.routine ?? 'mobilita-1') : g.routine,
     })
   const tutti = tuttiGliEsercizi()
@@ -208,8 +210,9 @@ function EditorGiorno({ g, onCambia, routine }: { g: GiornoPiano; onCambia: (g: 
         <input value={g.nome} onChange={(e) => onCambia({ ...g, nome: e.target.value })} className={campo} />
       </label>
 
-      {g.tipo === 'palestra' && (
+      {(g.tipo === 'palestra' || (g.tipo === 'corsa' && g.mini)) && (
         <>
+          {g.tipo === 'corsa' && <p className="font-semibold">Gambe dopo la corsa</p>}
           <ul className="grid grid-cols-[minmax(0,1fr)] gap-2">
             {g.esercizi.map((v, i) => {
               const e = trovaEsercizio(v.esercizio)

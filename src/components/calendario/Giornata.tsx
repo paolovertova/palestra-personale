@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowRight, Check, Plus } from 'lucide-react'
 import { Link } from 'react-router'
 import { volumeSeduta, serieLavoro } from '../../lib/allenamento/calcoli'
-import { dataLunga, numero, type TipoGiorno } from '../../lib/allenamento/piano'
+import { dataLunga, haMiniScheda, numero, type TipoGiorno } from '../../lib/allenamento/piano'
 import type { Dati } from '../../lib/coach/analisi'
 import { formatoDurata, formatoRitmo, NOMI_CORSA, ritmo } from '../../lib/corsa/corsa'
 import type { Appuntamento } from '../../lib/diario/calendario'
@@ -88,7 +88,7 @@ export function Giornata({ x, d, oggi, impegni, onNuovo, onModifica }: { x: Gior
             {x.gara ? 'Il giorno che aspettavi: parti piano e goditela.' : `${NOMI_CORSA[x.g.corsa?.tipo ?? 'facile']}. ${x.g.corsa?.fissa ? `${numero(x.g.corsa.km)} km, a ritmo tranquillo.` : 'I km li decide l’app dalle tue ultime corse.'}`}
           </p>
         )}
-        {x.g.tipo === 'palestra' && !cambiato && (
+        {(x.g.tipo === 'palestra' || (haMiniScheda(x.g) && x.data >= oggi)) && !cambiato && (
           <ul className="-mx-5 flex snap-x scroll-px-5 gap-2.5 overflow-x-auto px-5 [scrollbar-width:none]">
             {x.g.esercizi.map((v, i) => {
               const e = trovaEsercizio(v.esercizio)

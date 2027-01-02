@@ -29,7 +29,7 @@ export function passiFatti(d: Pick<Dati, 'corse' | 'sedute'>): Passo[] {
     const l = d.corse.filter((c) => c.data === data)
     passi.push({ data, tipo: 'corsa', testo: `${NOMI_CORSA[l[0].tipo] ?? 'Corsa'}, ${numero(Math.round(l.reduce((t, c) => t + c.km, 0) * 100) / 100)} km`, voto: l.find((c) => c.voto)?.voto })
   }
-  const sedute = d.sedute.filter((s) => serieLavoro(s).length)
+  const sedute = d.sedute.filter((s) => !s.mini && serieLavoro(s).length)
   for (const data of new Set(sedute.map((s) => s.data))) {
     const l = sedute.filter((s) => s.data === data)
     const voti = l.flatMap((s) => s.voto ?? [])

@@ -26,7 +26,7 @@ export function giorniDelMese(d: Dati, anno: number, mese: number): { vuoti: num
 export function giornoMese(d: Dati, data: string): GiornoMese {
   const piano = pianoDel(d.piano, data)
   const g = giornoDelPiano(piano, data)
-  const palestra = d.sedute.some((s) => s.data === data && serieLavoro(s).length > 0)
+  const palestra = d.sedute.some((s) => s.data === data && !s.mini && serieLavoro(s).length > 0)
   const corsa = d.corse.some((c) => c.data === data)
   const mobilita = d.mobilita.some((m) => m.data === data)
   // nei riposi la mobilità di ogni giorno non è un allenamento: il giorno resta di riposo

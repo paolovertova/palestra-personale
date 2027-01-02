@@ -29,6 +29,7 @@ import { consiglioCarico, serieLavoro } from '../lib/allenamento/calcoli'
 import { avvisoDolore, corsaDelProgramma, impostaLeggera, leggiProgramma } from '../lib/allenamento/oggi'
 import {
   conAggiunta,
+  haMiniScheda,
   conCambio,
   daGiorno,
   eMalato,
@@ -286,6 +287,11 @@ function Giorno({ data, g, piano, settimana }: { data: string; g: GiornoPiano; p
       {g.tipo === 'palestra' && <GiornoPalestra data={data} g={g} />}
       {g.tipo === 'palestra' && <AggiuntaDelGiorno data={data} piano={piano} />}
       {g.tipo === 'corsa' && <GiornoCorsa data={data} g={g} />}
+      {haMiniScheda(g) && data >= GAMBE_DAL && (
+        <div className="mt-3">
+          <GiornoPalestra data={data} g={g} mini />
+        </div>
+      )}
       {g.tipo === 'mobilita' && <GiornoMobilita g={g} />}
       {g.tipo === 'riposo' && (
         <Card className="overflow-hidden p-0!">
@@ -523,7 +529,11 @@ function Riserva({ data, piano }: { data: string; piano: Piano }) {
   )
 }
 
-function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
+/** Da quando c'è la mini scheda di gambe dopo le corse brevi. */
+const GAMBE_DAL = '2027-01-04'
+
+/** La scheda di palestra del giorno; `mini` = le gambe a corpo libero dopo la corsa, sotto alla corsa. */
+function GiornoPalestra({ data, g, mini }: { data: string; g: GiornoPiano; mini?: boolean }) {
   const info = useLiveQuery(async () => {
     const [sedute, storico, leggera, b, foto, mob, leggero] = await Promise.all([
       db.sedute.where('data').equals(data).toArray(),
@@ -548,12 +558,12 @@ function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
   // il primo esercizio non ancora finito: è lì che porta «Inizia»
   const prossimo = g.esercizi.findIndex((v) => info.sedute.filter((s) => s.esercizio === v.esercizio).reduce((t, s) => t + serieLavoro(s).length, 0) < serieDi(v))
   const finito = prossimo < 0 && fatte > 0
-  const minuti = Math.round(g.esercizi.reduce((t, v) => t + serieDi(v) * (40 + v.recupero), 0) / 300) * 5
+  const minuti = Math.round(g.esercizi.reduce((t, v) => t + serieDi(v) * (40 + v.recupero), 0) / (mini ? 60 : 300)) * (mini ? 1 : 5)
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
-      {info.leggera === 'scarico' && <p className="text-[15px] text-mut">Settimana di scarico: pesi all’85% e una serie in meno, già calcolati qui sotto.</p>}
-      {info.leggera === true && (
+      {!mini && info.leggera === 'scarico' && <p className="text-[15px] text-mut">Settimana di scarico: pesi all’85% e una serie in meno, già calcolati qui sotto.</p>}
+      {!mini && info.leggera === true && (
         <Card className="flex flex-wrap items-center gap-3 border-acc py-4">
           <TriangleAlert className="size-5 text-corsa" aria-hidden="true" />
           <p className="min-w-0 flex-1 text-[15px]">Giornata leggera attiva: pesi al 85% e una serie in meno.</p>
@@ -562,13 +572,14 @@ function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
           </button>
         </Card>
       )}
-      {info.leggera === 'rientro' && <Rientro data={data} fisse={g.esercizi.every((v) => v.fisse)} />}
+      {!mini && info.leggera === 'rientro' && <Rientro data={data} fisse={g.esercizi.every((v) => v.fisse)} />}
       <Card className="overflow-hidden p-0!">
-        {!finito && <Disegno scena="palestra" className="block aspect-[390/145] w-full sm:aspect-[390/110]" />}
+        {!finito && !mini && <Disegno scena="palestra" className="block aspect-[390/145] w-full sm:aspect-[390/110]" />}
         <div className="p-5 pt-4">
+          {mini && <p className="mb-1 text-[13px] text-mut">Dopo la corsa, prima dello stretching</p>}
           <div className="flex items-end justify-between gap-3">
             <p>
-              <b className="block font-titolo text-2xl leading-tight font-extrabold">{finito ? 'Allenamento finito!' : `${g.esercizi.length} esercizi`}</b>
+              <b className="block font-titolo text-2xl leading-tight font-extrabold">{mini ? (finito ? 'Gambe fatte!' : 'Gambe a corpo libero') : finito ? 'Allenamento finito!' : `${g.esercizi.length} esercizi`}</b>
               <span className="text-[15px] text-mut">
                 {fatte} di {totali} serie{!fatte && ` · circa ${minuti} min`}
               </span>
@@ -581,6 +592,7 @@ function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
               <Play className="fill-current" aria-hidden="true" /> {fatte ? `Continua: ${trovaEsercizio(g.esercizi[prossimo].esercizio)?.nome ?? ''}` : 'Inizia'}
             </Link>
           )}
+          {mini && !finito && <p className="mt-3 text-[14px] text-mut">Fermati quando potresti farne ancora 3 o 4. Se correndo qualcosa ti ha fatto male, oggi saltala.</p>}
         </div>
       </Card>
       <ul aria-label="Esercizi" className="-mx-[clamp(16px,3vw,40px)] flex snap-x scroll-px-4 gap-2.5 overflow-x-auto px-[clamp(16px,3vw,40px)] pb-1 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-4 md:px-0">
@@ -612,7 +624,7 @@ function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
                 <span className="mt-2 block font-titolo text-[16px] leading-tight font-bold">{e.nome}</span>
                 <span className="mt-0.5 mb-2 block text-[14px] text-mut">
                   {nSerie} × {c.rip}
-                  {e.aTempo ? ' s' : ''}
+                  {e.aTempo ? ' s' : e.perGamba ? ' per gamba' : ''}
                   {c.kg ? (
                     <>
                       {' '}
@@ -632,7 +644,7 @@ function GiornoPalestra({ data, g }: { data: string; g: GiornoPiano }) {
           )
         })}
       </ul>
-      <Cyclette data={data} />
+      {!mini && <Cyclette data={data} />}
       {ROSA && (
         <Link to={`/mobilita/${stretching.id}`} className="flex items-center gap-3 rounded-2xl border border-line bg-s1 p-4 shadow-card">
           <PersonStanding className="size-6 shrink-0 text-acct" aria-hidden="true" />

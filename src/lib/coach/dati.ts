@@ -5,7 +5,7 @@ import { CICLO, inScarico, leggiRientriSaltati, leggiScarichiSaltati, settimanaC
 import { db } from '../../db/db'
 import { leggiIntegratori, PASTI, UMORI, tuttiIPasti, tuttiIPresi } from '../diario/diario'
 import { kgMassimo, record } from '../allenamento/calcoli'
-import { eMalato, giorno, leggiPiano, NOMI_GIORNI, NOMI_TIPO_GIORNO, numero, piuGiorni } from '../allenamento/piano'
+import { eMalato, giorno, haMiniScheda, leggiPiano, NOMI_GIORNI, NOMI_TIPO_GIORNO, numero, piuGiorni } from '../allenamento/piano'
 import { formatoRitmo, NOMI_CORSA, ritmo } from '../corsa/corsa'
 import { trovaEsercizio } from '../esercizi/catalogo'
 import { puntiForti, serieDiGiorni, settimana, type Dati } from './analisi'
@@ -57,7 +57,7 @@ export function profiloTesto(d: Dati, nome: string, eta?: number): string {
       g.tipo === 'palestra'
         ? g.esercizi.map((v) => `${trovaEsercizio(v.esercizio)?.nome ?? v.esercizio} ${v.serie}×${v.rip}${v.superserie ? ` (superserie ${v.superserie})` : ''}`).join(', ')
         : g.tipo === 'corsa'
-          ? `${NOMI_CORSA[g.corsa?.tipo ?? 'facile']} ${g.corsa?.km ?? 0} km`
+          ? `${NOMI_CORSA[g.corsa?.tipo ?? 'facile']} ${g.corsa?.km ?? 0} km${haMiniScheda(g) ? `, poi gambe a corpo libero: ${g.esercizi.map((v) => `${trovaEsercizio(v.esercizio)?.nome ?? v.esercizio} ${v.serie}×${v.rip}`).join(', ')}` : ''}`
           : ''
     r.push(`- ${NOMI_GIORNI[i]}: ${NOMI_TIPO_GIORNO[g.tipo]}${g.nome && g.nome !== NOMI_TIPO_GIORNO[g.tipo] ? ` «${g.nome}»` : ''}${dett ? `: ${dett}` : ''}`)
   })
