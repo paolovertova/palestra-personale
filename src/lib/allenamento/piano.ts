@@ -46,6 +46,8 @@ export interface Piano {
   aggiunte?: Record<string, Aggiunta[]>
   /** Esercizi spostati in fondo solo per una data: data → esercizi. Serie e pesi segnati restano com'erano. */
   inFondo?: Record<string, string[]>
+  /** Un esercizio al posto di un altro solo per una data: data → esercizio tolto → voce nuova. */
+  alPosto?: Record<string, Record<string, VocePiano>>
   /** Il nome della pausa nei giorni messi a riposo per un motivo (es. «Pausa festività»): data → nome. */
   pause?: Record<string, string>
   /** Una data con un allenamento tutto suo (es. una camminata al posto della corsa): un cambio di giorno lo toglie. */
@@ -91,9 +93,11 @@ export const pausaDi = (piano: Piano, data: string): string | undefined => (eMal
 /** L'allenamento di una data: quello del suo giorno della settimana, o quello scelto al suo posto. */
 export function giornoDelPiano(piano: Piano, data: string): GiornoPiano {
   const g = giornoConAggiunte(piano, data)
-  const fondo = piano.inFondo?.[data]
-  if (!fondo?.length || g.tipo !== 'palestra') return g
-  return { ...g, esercizi: [...g.esercizi.filter((v) => !fondo.includes(v.esercizio)), ...g.esercizi.filter((v) => fondo.includes(v.esercizio))] }
+  const fondo = piano.inFondo?.[data] ?? []
+  const nuovi = piano.alPosto?.[data] ?? {}
+  if (g.tipo !== 'palestra' || (!fondo.length && !Object.keys(nuovi).length)) return g
+  const inOrdine = [...g.esercizi.filter((v) => !fondo.includes(v.esercizio)), ...g.esercizi.filter((v) => fondo.includes(v.esercizio))]
+  return { ...g, esercizi: inOrdine.map((v) => nuovi[v.esercizio] ?? v) }
 }
 
 function giornoConAggiunte(piano: Piano, data: string): GiornoPiano {
