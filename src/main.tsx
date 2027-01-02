@@ -4,6 +4,7 @@ import '@fontsource-variable/inter/wght.css'
 import '@fontsource-variable/inter-tight/wght.css'
 import './styles/index.css'
 import App from './App'
+import { preparaDaSola } from './app/aggiornamento'
 import { ricaricaPerAggiornamento } from './app/caricamento'
 import { applicaSostituzioni } from './lib/allenamento/sostituzioni'
 
@@ -17,6 +18,9 @@ void applicaSostituzioni()
 
 // le foto della montagna di prova: 8 MB che non servono più
 if ('caches' in window) void caches.delete('cervino').catch(() => {})
+
+// la versione nuova si scarica mentre usi l'app, così «Aggiorna» è veloce
+preparaDaSola()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
