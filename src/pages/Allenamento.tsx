@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Camera, Check, ChevronLeft, ChevronRight, Flame, Minus, Plus, Timer, Trash2 } from 'lucide-react'
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import { Cyclette } from '../components/allenamento/Cyclette'
 import { AnelloRecupero } from '../components/allenamento/AnelloRecupero'
 import { Bilanciere } from '../components/scene/Icone'
 import { LegendaMuscoli, MappaMuscoli } from '../components/figure/Figura'
@@ -316,6 +317,9 @@ export default function Allenamento() {
           <Voto voto={voto} onVoto={scegli} nota="Da 8 in su la prossima volta provi a salire, da 4 in giù resti o scendi." />
         </Card>
       )}
+
+      {/* ultimo esercizio: manca solo la cyclette */}
+      {g.tipo === 'palestra' && i === g.esercizi.length - 1 && <Cyclette data={data} className="mt-4" />}
 
       <nav className="mt-4 flex gap-2.5" aria-label="Cambia esercizio">
         <Bottone disabled={i === 0} aria-label="Esercizio precedente" className="min-h-14 px-4!" onClick={() => vai(`/allenamento/${data}/${i - 1}`)}>
