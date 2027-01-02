@@ -151,6 +151,7 @@ const CIBO_28 = '2026-12-28-cibo-nuovi-giorni'
 const SABATO_LEGGERO = '2027-01-02-palestra-leggera'
 const PASTI_RILETTI = '2027-01-01-pasti-riletti'
 const FACE_PULL = '2027-01-02-face-pull'
+const LEG_CURL_IN_FONDO = '2027-01-02-leg-curl-in-fondo'
 const PESO_MESE = '2027-01-02-peso-fine-mese'
 const DUE_GIORNI = '2026-12-28-due-palestra'
 const DOMENICA_27 = '2026-12-27-zavorrati'
@@ -183,6 +184,14 @@ export function ripristina19(p: Piano): Piano {
     if (fonteDelGiorno(p, d) === DOMENICA) cambi[d] = d === '2026-12-16' ? RIPOSO : null
   if (fonteDelGiorno(p, '2026-12-19') !== DOMENICA) Object.assign(cambi, { '2026-12-19': DOMENICA, '2026-12-20': RIPOSO })
   return Object.keys(cambi).length ? conCambio(p, cambi) : p
+}
+
+/** Sabato 2 gennaio, solo quel giorno: 3 serie di squat con la kettlebell in più e il leg curl per ultimo. */
+export function conLegCurlInFondo(p: Piano): Piano {
+  const data = '2027-01-02'
+  const gia = giornoDelPiano(p, data).esercizi.some((v) => v.esercizio === 'goblet-squat')
+  const dopo = gia ? p : conAggiunta(p, data, { esercizio: 'goblet-squat', serie: 3, rip: 10, recupero: 90, kg: 14, fisse: true })
+  return { ...dopo, inFondo: { ...dopo.inFondo, [data]: ['leg-curl'] } }
 }
 
 /**
@@ -244,6 +253,7 @@ async function cambiaTutto(): Promise<boolean> {
   const ordine = ricostruito || !fatte.includes(SETTIMANA_29)
   const sabato2 = ricostruito || !fatte.includes(SABATO_LEGGERO)
   const facePull = ricostruito || !fatte.includes(FACE_PULL)
+  const legCurl = ricostruito || !fatte.includes(LEG_CURL_IN_FONDO)
   const pesoMese = !fatte.includes(PESO_MESE)
   const lente = ricostruito || !fatte.includes(TRE_LENTE)
   const leggero = ricostruito || !fatte.includes(INIZIO_LEGGERO)
@@ -251,7 +261,7 @@ async function cambiaTutto(): Promise<boolean> {
   const proteine = !fatte.includes(PROTEINE_WHEY)
   const cibo28 = !fatte.includes(CIBO_28)
   const riletti = !fatte.includes(PASTI_RILETTI)
-  if (!daFare.length && !giorniDaFare.length && !corsa && !adattiva && !treEMezzo && !settimana && !sabato && !cibo && !ciboGiorni && !goblet && !merenda && !pranzo22 && !gobletSu && !pasti2122 && !corsa23 && !natale && !ciboNatale && !tre && !cibo28 && !riletti && !piadina && !leggero && !normale && !lente && !ordine && !sabato2 && !facePull && !pesoMese && !proteine && !dueGiorni && !domenica && fatte.includes(PIANO_RITROVATO)) return false
+  if (!daFare.length && !giorniDaFare.length && !corsa && !adattiva && !treEMezzo && !settimana && !sabato && !cibo && !ciboGiorni && !goblet && !merenda && !pranzo22 && !gobletSu && !pasti2122 && !corsa23 && !natale && !ciboNatale && !tre && !cibo28 && !riletti && !piadina && !leggero && !normale && !lente && !ordine && !sabato2 && !facePull && !legCurl && !pesoMese && !proteine && !dueGiorni && !domenica && fatte.includes(PIANO_RITROVATO)) return false
   // dicembre 2026: la prossima corsa da 3,5 km (non 4)
   if (treEMezzo) await scriviMeta('corsa-km-scelti', { data: '2026-12-18', km: 3.5 })
   // il piano alimentare di Paolo, da lunedì 21 dicembre (solo se non ne ha già messo uno)
@@ -380,8 +390,9 @@ async function cambiaTutto(): Promise<boolean> {
     }
     // più lavoro dietro le spalle: le croci diventano face pull (sabato 2 resta com'è)
     if (facePull) dopo = conFacePull(dopo)
+    if (legCurl) dopo = conLegCurlInFondo(dopo)
     await scriviMeta('piano', dopo)
   }
-  await scriviMeta('sostituzioni', [...fatte, ...daFare.map((s) => s.id), ...giorniDaFare.map((c) => c.id), ...(corsa ? [PROGRAMMA_NUOVO.id] : []), ...(adattiva ? [CORSA_ADATTIVA] : []), ...(treEMezzo ? [CORSA_3_5] : []), ...(settimana ? [SETTIMANA_14_DIC] : []), ...(sabato ? [RIPRISTINA_19_DIC] : []), ...(cibo ? [PIANO_CIBO] : []), ...(ciboGiorni ? [PIANO_CIBO_GIORNI] : []), ...(goblet ? [GOBLET_21] : []), ...(merenda ? [MERENDA_21] : []), ...(pranzo22 ? [PRANZO_22] : []), ...(gobletSu ? [GOBLET_DOPO_GAMBE] : []), ...(pasti2122 ? [PASTI_21_22] : []), ...(corsa23 ? [CORSA_23] : []), ...(natale ? [PAUSA_NATALE] : []), ...(ciboNatale ? [CIBO_NATALE] : []), ...(tre && piano ? [SETTIMANA_28] : []), ...(ciboSpostato ? [CIBO_28] : []), ...(pastiRiletti ? [PASTI_RILETTI] : []), ...(piadina ? [PIADINA_26] : []), ...(proteine ? [PROTEINE_WHEY] : []), ...(leggero && piano ? [INIZIO_LEGGERO] : []), ...(normale && piano ? [SETTIMANA_NORMALE] : []), ...(lente && piano ? [TRE_LENTE] : []), ...(ordine && piano ? [SETTIMANA_29] : []), ...(sabato2 && piano ? [SABATO_LEGGERO] : []), ...(facePull && piano ? [FACE_PULL] : []), ...(pesoMese ? [PESO_MESE] : []), ...(dueGiorni && (piano || ricostruito) ? [DUE_GIORNI] : []), ...(domenica && piano ? [DOMENICA_27] : []), ...(fatte.includes(PIANO_RITROVATO) ? [] : [PIANO_RITROVATO])])
+  await scriviMeta('sostituzioni', [...fatte, ...daFare.map((s) => s.id), ...giorniDaFare.map((c) => c.id), ...(corsa ? [PROGRAMMA_NUOVO.id] : []), ...(adattiva ? [CORSA_ADATTIVA] : []), ...(treEMezzo ? [CORSA_3_5] : []), ...(settimana ? [SETTIMANA_14_DIC] : []), ...(sabato ? [RIPRISTINA_19_DIC] : []), ...(cibo ? [PIANO_CIBO] : []), ...(ciboGiorni ? [PIANO_CIBO_GIORNI] : []), ...(goblet ? [GOBLET_21] : []), ...(merenda ? [MERENDA_21] : []), ...(pranzo22 ? [PRANZO_22] : []), ...(gobletSu ? [GOBLET_DOPO_GAMBE] : []), ...(pasti2122 ? [PASTI_21_22] : []), ...(corsa23 ? [CORSA_23] : []), ...(natale ? [PAUSA_NATALE] : []), ...(ciboNatale ? [CIBO_NATALE] : []), ...(tre && piano ? [SETTIMANA_28] : []), ...(ciboSpostato ? [CIBO_28] : []), ...(pastiRiletti ? [PASTI_RILETTI] : []), ...(piadina ? [PIADINA_26] : []), ...(proteine ? [PROTEINE_WHEY] : []), ...(leggero && piano ? [INIZIO_LEGGERO] : []), ...(normale && piano ? [SETTIMANA_NORMALE] : []), ...(lente && piano ? [TRE_LENTE] : []), ...(ordine && piano ? [SETTIMANA_29] : []), ...(sabato2 && piano ? [SABATO_LEGGERO] : []), ...(facePull && piano ? [FACE_PULL] : []), ...(legCurl && piano ? [LEG_CURL_IN_FONDO] : []), ...(pesoMese ? [PESO_MESE] : []), ...(dueGiorni && (piano || ricostruito) ? [DUE_GIORNI] : []), ...(domenica && piano ? [DOMENICA_27] : []), ...(fatte.includes(PIANO_RITROVATO) ? [] : [PIANO_RITROVATO])])
   return ricostruito
 }

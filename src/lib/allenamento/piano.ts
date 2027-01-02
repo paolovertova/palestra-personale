@@ -44,6 +44,8 @@ export interface Piano {
   cambi?: Record<string, number>
   /** Esercizi in più solo per una data (es. «oggi aggiungo il goblet squat»): data → voci, in fondo al giorno. */
   aggiunte?: Record<string, Aggiunta[]>
+  /** Esercizi spostati in fondo solo per una data: data → esercizi. Serie e pesi segnati restano com'erano. */
+  inFondo?: Record<string, string[]>
   /** Il nome della pausa nei giorni messi a riposo per un motivo (es. «Pausa festività»): data → nome. */
   pause?: Record<string, string>
   /** Una data con un allenamento tutto suo (es. una camminata al posto della corsa): un cambio di giorno lo toglie. */
@@ -88,6 +90,13 @@ export const pausaDi = (piano: Piano, data: string): string | undefined => (eMal
 
 /** L'allenamento di una data: quello del suo giorno della settimana, o quello scelto al suo posto. */
 export function giornoDelPiano(piano: Piano, data: string): GiornoPiano {
+  const g = giornoConAggiunte(piano, data)
+  const fondo = piano.inFondo?.[data]
+  if (!fondo?.length || g.tipo !== 'palestra') return g
+  return { ...g, esercizi: [...g.esercizi.filter((v) => !fondo.includes(v.esercizio)), ...g.esercizi.filter((v) => fondo.includes(v.esercizio))] }
+}
+
+function giornoConAggiunte(piano: Piano, data: string): GiornoPiano {
   const f = fonteDelGiorno(piano, data)
   const pausa = pausaDi(piano, data)
   const g = f === RIPOSO ? (pausa ? { ...GIORNO_RIPOSO, nome: pausa } : GIORNO_RIPOSO) : ((piano.cambi?.[data] === undefined && piano.speciali?.[data]) || giorniDi(piano, data)[f])
